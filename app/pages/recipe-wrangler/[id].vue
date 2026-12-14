@@ -452,32 +452,23 @@
       <!-- Improve nudge for low Nutri-Score recipes -->
       <div
         v-if="showImproveNudge"
-        class="mb-6 rounded-2xl border border-brandg-200 dark:border-brandg-700 bg-gradient-to-r from-brandg-50 to-brandg-100 dark:from-brandg-900/30 dark:to-brandg-900/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3"
+        class="mb-6 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
       >
-        <div class="flex items-start gap-3 flex-1 min-w-0">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
           <span
             :class="['w-9 h-9 rounded-lg flex items-center justify-center text-base font-black text-white flex-shrink-0', getNutriScoreColorBg(nutriScoreGrade || '')]"
           >
             {{ nutriScoreGrade }}
           </span>
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-zinc-900 dark:text-white">
-              {{ t('recipeWrangler.detail.adaptation.cta') }}
-            </p>
-            <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-              {{ nudgeTopSuggestion || t('recipeWrangler.detail.adaptation.panelSubtitle') }}
-            </p>
-          </div>
+          <p class="text-sm text-zinc-700 dark:text-zinc-200">
+            {{ nudgeTopSuggestion || t('recipeWrangler.detail.adaptation.nudgeNoSwap', { grade: nutriScoreGrade }) }}
+          </p>
         </div>
         <button
           type="button"
-          class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors"
+          class="flex-shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium border border-brandg-600 text-brandg-700 hover:bg-brandg-50 dark:border-brandg-500 dark:text-brandg-300 dark:hover:bg-brandg-900/30 transition-colors"
           @click="openAdaptModal"
         >
-          <UIcon
-            name="i-lucide-sparkles"
-            class="w-4 h-4"
-          />
           {{ t('recipeWrangler.detail.adaptation.cta') }}
         </button>
       </div>
@@ -939,10 +930,6 @@
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-full text-xs font-medium bg-brandg-50 dark:bg-brandg-900/30 text-brandg-700 dark:text-brandg-300 border border-brandg-200 dark:border-brandg-700 hover:bg-brandg-100 dark:hover:bg-brandg-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     @click="openAdaptModal"
                   >
-                    <UIcon
-                      name="i-lucide-sparkles"
-                      class="w-3.5 h-3.5"
-                    />
                     {{ t('recipeWrangler.detail.adaptation.cta') }}
                   </button>
                 </UTooltip>
@@ -1588,11 +1575,7 @@
         <template #content>
           <div class="p-6 sm:p-7 bg-white dark:bg-zinc-900 max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div class="mb-5">
-              <h3 class="text-xl font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                <UIcon
-                  name="i-lucide-sparkles"
-                  class="w-5 h-5 text-brandg-600 dark:text-brandg-400"
-                />
+              <h3 class="text-2xl font-claude text-zinc-900 dark:text-white">
                 {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
               </h3>
               <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
@@ -1600,7 +1583,7 @@
               </p>
             </div>
 
-            <!-- Mode tabs -->
+            <!-- Goal, budget and time -->
             <RecipesAdaptationControls
               v-model:goal="adaptGoal"
               v-model:cost="adaptCost"
@@ -1641,12 +1624,13 @@
                       type="button"
                       data-flows="recipes-adapt-save"
                       :disabled="adaptSaving"
-                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60"
                       @click="adaptResult && saveAdaptedRecipe(adaptResult)"
                     >
                       <UIcon
-                        :name="adaptSaving ? 'i-lucide-loader-2' : 'i-lucide-bookmark-plus'"
-                        :class="['w-3.5 h-3.5', adaptSaving ? 'animate-spin' : '']"
+                        v-if="adaptSaving"
+                        name="i-lucide-loader-2"
+                        class="w-4 h-4 animate-spin"
                       />
                       {{ t('recipeWrangler.detail.adaptation.save') }}
                     </button>
@@ -1654,11 +1638,7 @@
                 </template>
               </RecipesAdaptationResult>
 
-              <p class="text-xs text-zinc-400 dark:text-zinc-500 flex items-start gap-1.5">
-                <UIcon
-                  name="i-lucide-info"
-                  class="w-3.5 h-3.5 flex-shrink-0 mt-0.5"
-                />
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">
                 {{ t('recipeWrangler.detail.adaptation.note') }}
               </p>
             </div>
@@ -1693,7 +1673,7 @@ import type {
 } from '~/services/recipeApi'
 import type { MemberAdaptedRecipe } from '~/services/memberAdaptedRecipesApi'
 import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
-import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation } from '~/utils/adaptation'
+import { adaptationHeadlines, adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation } from '~/utils/adaptation'
 import { getCostLevel } from '~/utils/costCategory'
 import { getSustainabilityLevel } from '~/utils/sustainabilityLevel'
 import { formatDishTypeLabel, getDishTypeIcon, normalizeDishTypes } from '~/utils/dishTypes'
@@ -2795,13 +2775,11 @@ const showImproveNudge = computed(() =>
   adaptAvailable.value && (nutriScoreGrade.value === 'D' || nutriScoreGrade.value === 'E')
 )
 
-// The nutrition result's own tip, with the grade it would reach when that
-// beats the current one.
+// The nutrition result's first swap sentence (never `benefit.tip`, which
+// carries raw food-database names).
 const nudgeTopSuggestion = computed(() => {
   const result = adaptGoal.value === 'nutrition' ? adaptResult.value : null
-  const headline = result?.status === 'adapted' ? result.benefit?.tip || '' : ''
-  if (!headline) return ''
-  return headline
+  return result?.status === 'adapted' ? adaptationHeadlines(result)[0] ?? '' : ''
 })
 
 // --- Save / remove the adapted recipe (owner-scoped) ---

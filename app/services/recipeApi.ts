@@ -677,6 +677,8 @@ export interface RecipeAdaptationSwap {
   position?: number
   source_line?: string
   candidate_label?: string
+  /** One sentence on why, in the member's words ("use wholemeal pasta in place of white pasta"). */
+  reason?: string
   [key: string]: unknown
 }
 

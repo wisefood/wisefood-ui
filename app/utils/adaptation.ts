@@ -20,6 +20,42 @@ const firstSwap = (adaptation: RecipeAdaptation): RecipeAdaptationSwap | null =>
   return swap ?? null
 }
 
+const swapList = (adaptation: RecipeAdaptation): RecipeAdaptationSwap[] => {
+  const swap = adaptation.swap
+  if (Array.isArray(swap)) return swap.filter(Boolean)
+  return swap ? [swap] : []
+}
+
+const capitalise = (text: string): string => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+
+/**
+ * One sentence per swap, for the headline of an adapted answer. The swap's own
+ * `reason` is the sentence; without one, "<line> → <new food>". `benefit.tip`
+ * is never used: the backend fills it with raw food-database names.
+ */
+export const adaptationHeadlines = (adaptation: RecipeAdaptation | null | undefined): string[] => {
+  if (!adaptation) return []
+  const lines: string[] = []
+  for (const swap of swapList(adaptation)) {
+    const reason = String(swap.reason ?? '').trim()
+    if (reason) {
+      lines.push(capitalise(reason))
+      continue
+    }
+    const from = String(swap.source_line || '').trim()
+    const to = String(swap.candidate_label || '').trim()
+    if (to) lines.push(from ? `${from} → ${to}` : to)
+  }
+  if (!lines.length) {
+    for (const pair of adaptation.benefit?.swap ?? []) {
+      const from = String(pair?.from || '').trim()
+      const to = String(pair?.to || '').trim()
+      if (to) lines.push(from ? `${from} → ${to}` : to)
+    }
+  }
+  return [...new Set(lines)]
+}
+
 /** Only a result that found a change can be saved. */
 export const canSaveAdaptation = (adaptation: RecipeAdaptation | null | undefined): boolean =>
   adaptation?.status === 'adapted' && Boolean(adaptation.adapted?.lines?.length)
