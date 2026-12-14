@@ -556,9 +556,9 @@ const hu: HelpContent = {
           title: 'Legyen egészségesebb vagy zöldebb',
           body: 'Kérj javaslatokat a recept javítására, és mentsd el a saját változatodat.',
           steps: [
-            'Kattints a hozzávalók mellett: [[recipeWrangler.detail.adaptation.improve]].',
-            'Válassz: [[recipeWrangler.detail.adaptation.modeNutrition]], [[recipeWrangler.detail.adaptation.modeSustainability]] vagy [[recipeWrangler.detail.adaptation.modeReduce]].',
-            'Nézd át a javasolt változtatásokat.',
+            'Kattints az oldal tetején: [[recipeWrangler.detail.adaptation.cta]], vagy görgess a panelhez.',
+            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]], és ha szeretnéd, adj meg költségkeretet és időkorlátot.',
+            'Nézd át a javasolt változtatást, majd kattints ide: [[recipeWrangler.detail.adaptation.showAdapted]], és a hozzávalók és lépések között látod.',
             'Kattints ide: [[recipeWrangler.detail.adaptation.save]].'
           ],
           note: 'Akkor érhető el, amikor a recept tápértéke már elkészült.'
