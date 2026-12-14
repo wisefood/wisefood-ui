@@ -61,7 +61,7 @@ promoted across environments.
 ## Prerequisites
 
 - **Node.js 22+**
-- **pnpm 10.23+** (the repo pins `pnpm@10.23.0` via `packageManager`;
+- **pnpm 12** (the repo pins `pnpm@12.27.0` via `packageManager`;
   `corepack enable` will provision the correct version automatically)
 
 ## Getting started
