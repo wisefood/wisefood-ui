@@ -50,23 +50,41 @@
       v-else-if="recipe"
       class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10"
     >
-      <!-- Hero: photo left, the facts and the one thing to do right -->
-      <section class="mb-8 grid grid-cols-1 gap-6 sm:mb-10 lg:grid-cols-2 lg:items-center lg:gap-10">
+      <!-- Hero Section with Image -->
+      <div class="mb-8 sm:mb-10">
+        <!-- Image -->
+        <!--
+          On a phone the photo is 4:3 and the title sits under it in the
+          page's own colours; from sm up the title moves onto the photo. A
+          16:7 photo at phone width is 160px tall, and a two-line title, three
+          meta pills and the report button do not fit on 160px of anything.
+        -->
         <div
           v-if="recipeImageUrl"
-          class="relative aspect-[4/3] overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-100 shadow-lg dark:border-zinc-700 dark:bg-zinc-800"
+          class="relative mb-6"
         >
-          <img
-            :src="recipeImageUrl"
-            :alt="recipe.title"
-            class="h-full w-full object-cover"
-            referrerpolicy="no-referrer"
-            @error="handleImageError"
-          >
-          <!-- Reachable the moment something looks wrong, and quiet: a corner of the photo. -->
+          <div class="relative aspect-[4/3] sm:aspect-[16/6] rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 shadow-xl">
+            <img
+              :src="recipeImageUrl"
+              :alt="recipe.title"
+              class="w-full h-full object-cover"
+              referrerpolicy="no-referrer"
+              @error="handleImageError"
+            >
+            <div class="absolute inset-0 hidden sm:block bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          </div>
+
+          <!--
+            Top right of the image. It used to sit under the ingredients,
+            which is a long way down a recipe and past the part most people
+            came to read — so the report nobody filed was mostly the report
+            nobody found. Up here it is reachable the moment something looks
+            wrong, and it is still visually quiet: the title and the meta row
+            own the bottom of the image, this owns a corner.
+          -->
           <div
             v-if="recipeId"
-            class="absolute left-3 top-3 sm:left-4 sm:top-4"
+            class="absolute right-3 top-3 sm:right-4 sm:top-4"
           >
             <ReportProblemButton
               :recipe-id="recipeId"
@@ -74,206 +92,352 @@
               data-flows="recipes-report-problem"
             />
           </div>
-          <div class="absolute right-3 top-3 flex gap-2 sm:right-4 sm:top-4">
-            <button
-              type="button"
-              :class="overlayButtonClass"
-              :aria-label="isFavorite ? t('recipeWrangler.recipe.removeFromFavorites') : t('recipeWrangler.recipe.addToFavorites')"
-              :aria-pressed="isFavorite"
-              @click="toggleFavorite"
-            >
-              <FavoriteHeart
-                :active="isFavorite"
-                :class="['h-5 w-5 transition-colors', isFavorite ? 'text-red-500' : '']"
-              />
-            </button>
-            <button
-              type="button"
-              :class="overlayButtonClass"
-              :aria-label="t('recipeWrangler.detail.share')"
-              @click="shareRecipe"
-            >
-              <UIcon
-                name="i-lucide-share-2"
-                class="h-5 w-5"
-              />
-            </button>
-          </div>
-        </div>
 
-        <div :class="['min-w-0 space-y-5', recipeImageUrl ? '' : 'lg:col-span-2']">
-          <!-- Eyebrow: dish type and where it came from -->
-          <div
-            v-if="dishTypeChips.length || recipe.source"
-            class="flex flex-wrap items-center gap-2"
-          >
-            <span
-              v-for="chip in dishTypeChips"
-              :key="`dish-${chip.value}`"
-              class="inline-flex items-center gap-1.5 rounded-full border border-brandg-200 bg-brandg-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brandg-800 dark:border-brandg-700 dark:bg-brandg-900/40 dark:text-brandg-200"
-            >
-              <UIcon
-                :name="chip.icon"
-                class="h-3.5 w-3.5"
-              />
-              {{ chip.label }}
-            </span>
-            <NuxtLink
-              v-if="recipe.source"
-              :to="recipe.source_id ? `/recipe-wrangler/collections/${encodeURIComponent(recipe.source_id)}` : undefined"
-              :class="recipe.source_id ? 'cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700' : ''"
-              class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-xs font-medium text-zinc-600 transition-colors dark:border-zinc-700 dark:text-zinc-300"
-            >
-              <UIcon
-                name="i-lucide-database"
-                class="h-3.5 w-3.5"
-              />
-              Source: {{ recipe.source }}
-              <UIcon
-                v-if="recipe.source_id"
-                name="i-lucide-arrow-up-right"
-                class="h-3 w-3 opacity-70"
-              />
-            </NuxtLink>
-          </div>
-
-          <div class="flex items-start justify-between gap-4">
+          <!-- Title: in flow under the photo on phones, overlaid from sm up -->
+          <div class="mt-4 sm:mt-0 sm:absolute sm:bottom-0 sm:left-0 sm:right-0 sm:p-6 md:p-8">
             <h1
               translate="yes"
-              class="font-serif text-3xl font-bold leading-tight text-zinc-900 sm:text-4xl xl:text-5xl dark:text-white"
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-zinc-900 dark:text-white sm:text-white mb-3 sm:drop-shadow-lg"
             >
               {{ recipe.title }}
             </h1>
-            <!-- No image to sit on, so it keeps the title's corner. -->
+
+            <!-- Meta Info -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-zinc-600 dark:text-zinc-400 sm:text-white/90 sm:dark:text-white/90">
+              <div
+                v-if="recipe.duration"
+                class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 sm:bg-white/20 sm:dark:bg-white/20 sm:backdrop-blur-sm px-3 py-1.5 rounded-full"
+              >
+                <UIcon
+                  name="i-lucide-clock"
+                  class="w-4 h-4"
+                />
+                <span class="text-xs sm:text-sm font-medium">{{ recipe.duration }} {{ t('recipeWrangler.recipe.minuteShort') }}</span>
+              </div>
+              <div
+                v-if="recipe.serves"
+                class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 sm:bg-white/20 sm:dark:bg-white/20 sm:backdrop-blur-sm px-3 py-1.5 rounded-full"
+              >
+                <UIcon
+                  name="i-lucide-users"
+                  class="w-4 h-4"
+                />
+                <span class="text-xs sm:text-sm font-medium">{{ displayedServes }} {{ t('recipeWrangler.recipe.servings', displayedServes || 1) }}</span>
+              </div>
+              <NuxtLink
+                v-if="recipe.source"
+                :to="recipe.source_id ? `/recipe-wrangler/collections/${encodeURIComponent(recipe.source_id)}` : undefined"
+                :class="recipe.source_id ? 'hover:bg-zinc-200 dark:hover:bg-zinc-700 sm:hover:bg-white/30 sm:dark:hover:bg-white/30 transition-colors cursor-pointer' : ''"
+                class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 sm:bg-white/20 sm:dark:bg-white/20 sm:backdrop-blur-sm px-3 py-1.5 rounded-full"
+              >
+                <UIcon
+                  name="i-lucide-database"
+                  class="w-4 h-4"
+                />
+                <span class="text-xs sm:text-sm font-medium">Source: {{ recipe.source }}</span>
+                <UIcon
+                  v-if="recipe.source_id"
+                  name="i-lucide-arrow-up-right"
+                  class="w-3 h-3 opacity-75"
+                />
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+        <div
+          v-else
+          class="mb-6"
+        >
+          <div class="mb-4 flex items-start justify-between gap-4">
+            <h1
+              translate="yes"
+              class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-zinc-900 dark:text-white"
+            >
+              {{ recipe.title }}
+            </h1>
+            <!-- No image to sit on, so it keeps the same corner. -->
             <ReportProblemButton
-              v-if="!recipeImageUrl && recipeId"
+              v-if="recipeId"
               :recipe-id="recipeId"
               class="shrink-0"
               data-flows="recipes-report-problem"
             />
           </div>
-
-          <!-- Fact tiles; a tile with no data is not drawn -->
-          <dl class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <!-- Meta Info for no-image case -->
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-zinc-600 dark:text-zinc-400">
             <div
               v-if="recipe.duration"
-              :class="factTileClass"
+              class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full"
             >
-              <dt :class="factLabelClass">
-                <UIcon
-                  name="i-lucide-clock"
-                  class="h-3.5 w-3.5"
-                />
-                {{ t('recipeWrangler.detail.hero.time') }}
-              </dt>
-              <dd :class="factValueClass">
-                {{ recipe.duration }} <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ t('recipeWrangler.recipe.minuteShort') }}</span>
-              </dd>
+              <UIcon
+                name="i-lucide-clock"
+                class="w-4 h-4 text-brandg-600 dark:text-brandg-400"
+              />
+              <span class="text-xs sm:text-sm font-medium">{{ recipe.duration }} {{ t('recipeWrangler.recipe.minuteShort') }}</span>
             </div>
-
             <div
               v-if="recipe.serves"
-              :class="factTileClass"
+              class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full"
             >
-              <dt :class="factLabelClass">
-                <UIcon
-                  name="i-lucide-users"
-                  class="h-3.5 w-3.5"
-                />
-                {{ t('recipeWrangler.detail.hero.servings') }}
-              </dt>
-              <dd :class="factValueClass">
-                {{ displayedServes }}
-              </dd>
+              <UIcon
+                name="i-lucide-users"
+                class="w-4 h-4 text-brandg-600 dark:text-brandg-400"
+              />
+              <span class="text-xs sm:text-sm font-medium">{{ displayedServes }} {{ t('recipeWrangler.recipe.servings', displayedServes || 1) }}</span>
             </div>
-
-            <div
-              v-if="nutriScoreGrade"
-              :class="factTileClass"
-              data-flows="recipes-detail-nutriscore"
+            <NuxtLink
+              v-if="recipe.source"
+              :to="recipe.source_id ? `/recipe-wrangler/collections/${encodeURIComponent(recipe.source_id)}` : undefined"
+              :class="recipe.source_id ? 'hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer' : ''"
+              class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full"
             >
-              <dt :class="factLabelClass">
-                <UIcon
-                  name="i-lucide-award"
-                  class="h-3.5 w-3.5"
-                />
-                Nutri-Score
-                <UTooltip
-                  v-if="nutriBreakdown"
-                  text="How was this score calculated?"
-                >
-                  <button
-                    type="button"
-                    class="-m-1 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:text-brandg-600 focus-visible:outline-2 focus-visible:outline-brandg-500 pointer-coarse:-m-3 pointer-coarse:h-11 pointer-coarse:w-11 dark:text-zinc-500 dark:hover:text-brandg-400"
-                    aria-label="How was this score calculated?"
-                    @click="showNutriScoreDetails = true"
-                  >
-                    <UIcon
-                      name="i-lucide-circle-help"
-                      class="h-4 w-4"
-                    />
-                  </button>
-                </UTooltip>
-              </dt>
-              <dd class="flex items-center gap-2">
-                <span :class="['flex h-9 w-9 items-center justify-center rounded-lg text-xl font-black', getNutriScoreColorBg(nutriScoreGrade), nutriScoreGrade === 'C' ? 'text-zinc-900' : 'text-white']">{{ nutriScoreGrade }}</span>
-                <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ selectedRegion }}</span>
-              </dd>
+              <UIcon
+                name="i-lucide-database"
+                class="w-4 h-4 text-brandg-600 dark:text-brandg-400"
+              />
+              <span class="text-xs sm:text-sm font-medium">Source: {{ recipe.source }}</span>
+              <UIcon
+                v-if="recipe.source_id"
+                name="i-lucide-arrow-up-right"
+                class="w-3 h-3 text-brandg-500 dark:text-brandg-400"
+              />
+            </NuxtLink>
+            <div class="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full">
+              <UIcon
+                name="i-lucide-award"
+                class="w-4 h-4 text-brandg-600 dark:text-brandg-400"
+              />
+              <span class="text-xs sm:text-sm font-medium">Nutri-Score {{ nutriScoreGrade || 'N/A' }}</span>
             </div>
+          </div>
+        </div>
 
-            <div
-              v-if="sustainabilityLevel"
-              :class="factTileClass"
-            >
-              <dt :class="factLabelClass">
-                <UIcon
-                  name="i-lucide-leaf"
-                  class="h-3.5 w-3.5"
-                />
-                {{ t('recipeWrangler.detail.hero.footprint') }}
-              </dt>
-              <dd class="space-y-1">
-                <span :class="factValueClass">
-                  {{ formatNumber(sustainabilityPerServing) }} <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">kg CO₂e</span>
-                </span>
-                <span :class="['block text-xs font-semibold', sustainabilityLevel.textClass]">
-                  {{ t(`recipeWrangler.detail.sustainability.levels.${sustainabilityLevel.key}`) }}
-                </span>
-              </dd>
-            </div>
-
-            <div
-              v-if="costLevel"
-              :class="factTileClass"
-            >
-              <dt :class="factLabelClass">
-                <UIcon
-                  name="i-lucide-coins"
-                  class="h-3.5 w-3.5"
-                />
-                {{ t('recipeWrangler.recipe.cost.label') }}
-              </dt>
-              <dd class="space-y-1">
-                <span
-                  :class="[factValueClass, costLevel.textClass]"
-                  aria-hidden="true"
-                >{{ costLevel.symbol }}</span>
-                <span :class="['block text-xs font-semibold', costLevel.textClass]">
-                  {{ t(`recipeWrangler.recipe.cost.levels.${costLevel.key}`) }}
-                </span>
-              </dd>
-            </div>
-          </dl>
-
-          <!-- Cuisine, mood, flavour, food group and free tags. Not links: the catalog list ignores those filters. -->
+        <!-- Tags + Nutri-Score strip + Sustainability bar -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 justify-between">
+          <!-- Dish types -->
           <div
-            v-if="heroChips.length"
+            v-if="dishTypeChips.length"
             class="flex flex-wrap items-center gap-2"
           >
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Dish</span>
             <span
-              v-for="chip in visibleHeroChips"
-              :key="chip.key"
-              class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+              v-for="chip in dishTypeChips"
+              :key="`dish-${chip.value}`"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-brandg-50 dark:bg-brandg-900/40 text-brandg-700 dark:text-brandg-200 border border-brandg-200 dark:border-brandg-700"
+            >
+              <UIcon
+                :name="chip.icon"
+                class="w-3 h-3"
+              />
+              {{ chip.label }}
+            </span>
+          </div>
+
+          <!-- Tags -->
+          <div
+            v-if="displayRecipeTags.length"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Tags</span>
+            <span
+              v-for="(tag, idx) in displayRecipeTags"
+              :key="`tag-${tag.raw}-${idx}`"
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-brandg-100/70 dark:bg-brandg-900/40 text-brandg-800 dark:text-brandg-200 border border-brandg-200 dark:border-brandg-700"
+            >
+              {{ tag.label }}
+            </span>
+          </div>
+
+          <!-- Divider -->
+          <div
+            v-if="displayRecipeTags.length"
+            class="h-4 w-px bg-zinc-300 dark:bg-zinc-600 hidden sm:block"
+          />
+
+          <!-- Nutri-Score mini strip -->
+          <div
+            class="flex items-center gap-2"
+            data-flows="recipes-detail-nutriscore"
+          >
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Nutri-Score</span>
+            <div class="flex gap-0.5">
+              <span
+                v-for="grade in ['A', 'B', 'C', 'D', 'E']"
+                :key="grade"
+                :class="[
+                  'flex items-center justify-center font-black text-white text-xs rounded-sm transition-all select-none',
+                  nutriScoreGrade === grade ? 'w-7 h-7 opacity-100 ring-2 ring-offset-1 ring-zinc-400/50 dark:ring-zinc-500/50' : 'w-5 h-6 opacity-40',
+                  getNutriScoreColorBg(grade)
+                ]"
+              >{{ grade }}</span>
+            </div>
+            <UTooltip
+              v-if="nutriBreakdown"
+              text="How was this score calculated?"
+            >
+              <button
+                type="button"
+                class="flex items-center justify-center w-4 h-4 pointer-coarse:w-10 pointer-coarse:h-10 pointer-coarse:-m-3 rounded-full text-zinc-400 dark:text-zinc-500 hover:text-brandg-600 dark:hover:text-brandg-400 transition-colors cursor-pointer"
+                @click="showNutriScoreDetails = true"
+              >
+                <UIcon
+                  name="i-lucide-circle-help"
+                  class="w-4 h-4"
+                />
+              </button>
+            </UTooltip>
+          </div>
+
+          <!-- Divider -->
+          <div
+            v-if="sustainabilityLevel"
+            class="h-5 w-px bg-zinc-300 dark:bg-zinc-600 hidden sm:block"
+          />
+
+          <!-- Sustainability progress bar (hidden when no footprint data).
+               The figure behind the bar is printed, not tucked in a tooltip:
+               a tooltip never opens under a finger. -->
+          <div
+            v-if="sustainabilityLevel"
+            class="flex flex-wrap items-center gap-x-2 gap-y-1"
+          >
+            <UIcon
+              name="i-lucide-leaf"
+              class="w-3.5 h-3.5 text-brandg-500 dark:text-brandg-400 flex-shrink-0"
+            />
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              {{ t('recipeWrangler.detail.sustainability.label') }}
+            </span>
+            <div class="w-24 h-2 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
+              <div
+                :class="['h-full bg-gradient-to-r rounded-full', sustainabilityLevel.barClass]"
+                :style="{ width: `${sustainabilityLevel.pct}%` }"
+              />
+            </div>
+            <span :class="['text-xs font-medium', sustainabilityLevel.textClass]">
+              {{ t(`recipeWrangler.detail.sustainability.levels.${sustainabilityLevel.key}`) }}
+            </span>
+            <span class="text-[0.6875rem] text-zinc-500 dark:text-zinc-400">
+              {{ t('recipeWrangler.detail.sustainability.perServing', { value: formatNumber(sustainabilityPerServing) }) }}
+            </span>
+          </div>
+
+          <!-- Divider -->
+          <div
+            v-if="costLevel"
+            class="h-5 w-px bg-zinc-300 dark:bg-zinc-600 hidden sm:block"
+          />
+
+          <!-- Cost band (hidden when the catalog has none, which is most
+               recipes until the restore lands — never an "unknown"). -->
+          <div
+            v-if="costLevel"
+            class="flex items-center gap-2"
+          >
+            <UIcon
+              name="i-lucide-coins"
+              class="w-3.5 h-3.5 text-brandg-500 dark:text-brandg-400 flex-shrink-0"
+            />
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              {{ t('recipeWrangler.recipe.cost.label') }}
+            </span>
+            <span
+              :class="['text-xs font-black tracking-tight', costLevel.textClass]"
+              aria-hidden="true"
+            >{{ costLevel.symbol }}</span>
+            <span :class="['text-xs font-medium', costLevel.textClass]">
+              {{ t(`recipeWrangler.recipe.cost.levels.${costLevel.key}`) }}
+            </span>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="ml-auto flex items-center gap-2">
+            <NuxtLink
+              v-if="recipe && recipe.recipe_id && authStore.hasAnyRole(['expert', 'admin'])"
+              :to="`/console/assets/recipes/${encodeURIComponent(recipe.recipe_id)}`"
+              class="flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all"
+            >
+              <UIcon
+                name="i-lucide-pencil"
+                class="w-4 h-4 text-brandg-600 dark:text-brandg-400"
+              />
+              <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                {{ t('recipeWrangler.recipe.editInConsole') }}
+              </span>
+            </NuxtLink>
+
+            <!-- Share: the phone's own share sheet, or the link on the clipboard -->
+            <button
+              v-if="recipe"
+              type="button"
+              class="flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all"
+              @click="shareRecipe"
+            >
+              <UIcon
+                name="i-lucide-share-2"
+                class="w-4 h-4 text-zinc-500 dark:text-zinc-400"
+              />
+              <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                {{ t('recipeWrangler.detail.share') }}
+              </span>
+            </button>
+
+            <!-- Save button -->
+            <button
+              v-if="recipe"
+              type="button"
+              data-flows="recipes-detail-save"
+              class="flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-all"
+              @click="toggleFavorite"
+            >
+              <FavoriteHeart
+                :active="isFavorite"
+                :class="['w-4 h-4 transition-colors', isFavorite ? 'text-red-500' : 'text-zinc-500 dark:text-zinc-400']"
+              />
+              <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                {{ isFavorite ? t('recipeWrangler.recipe.saved') : t('recipeWrangler.recipe.save') }}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Annotation facets: cuisine, mood, flavour, food group.
+           Its own block rather than more chips in the hero strip, which
+           already carries dish type, tags, Nutri-Score and sustainability —
+           a recipe with four flavours and six food groups would push the
+           score out of view.
+
+           The whole block and each row inside it disappear when the recipe
+           carries no annotations, so a recipe the pipeline has not classified
+           reads as "not applicable" rather than as a broken empty panel.
+
+           Chips are deliberately not links to a pre-filtered catalog. The
+           catalog list is served by `/param_search`, which ignores the
+           annotation filters entirely, so "other Thai recipes" would land on
+           an unfiltered list — worse than no affordance at all. Make them
+           links once that endpoint honours `cuisines` and friends. -->
+      <div
+        v-if="annotationGroups.length"
+        class="mb-6 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-4 sm:p-5"
+      >
+        <div class="flex flex-col gap-3">
+          <div
+            v-for="group in annotationGroups"
+            :key="group.key"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <span class="inline-flex items-center gap-1.5 w-28 flex-shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <UIcon
+                :name="group.icon"
+                class="w-3.5 h-3.5 text-brandg-500"
+              />
+              {{ group.title }}
+            </span>
+            <span
+              v-for="chip in group.chips"
+              :key="`${group.key}-${chip.value}`"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-600"
             >
               <span
                 v-if="chip.emoji"
@@ -281,180 +445,470 @@
               >{{ chip.emoji }}</span>
               {{ chip.label }}
             </span>
-            <button
-              v-if="heroChips.length > HERO_CHIP_LIMIT"
-              type="button"
-              class="inline-flex min-h-7 items-center rounded-full px-2.5 py-1 text-xs font-semibold text-brandg-700 transition-colors hover:bg-brandg-50 focus-visible:outline-2 focus-visible:outline-brandg-500 pointer-coarse:min-h-11 dark:text-brandg-300 dark:hover:bg-brandg-900/30"
-              :aria-expanded="showAllChips"
-              @click="showAllChips = !showAllChips"
-            >
-              {{ showAllChips ? t('recipeWrangler.detail.hero.fewerTags') : t('recipeWrangler.detail.hero.moreTags', { n: heroChips.length - HERO_CHIP_LIMIT }) }}
-            </button>
-          </div>
-
-          <!-- The one thing to do, and Save -->
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <UButton
-              size="xl"
-              color="primary"
-              icon="i-lucide-sparkles"
-              data-flows="recipes-detail-improve"
-              @click="scrollToAdapt"
-            >
-              {{ t('recipeWrangler.detail.adaptation.cta') }}
-            </UButton>
-            <UButton
-              v-if="recipe"
-              size="xl"
-              color="neutral"
-              variant="outline"
-              data-flows="recipes-detail-save"
-              :aria-pressed="isFavorite"
-              @click="toggleFavorite"
-            >
-              <template #leading>
-                <FavoriteHeart
-                  :active="isFavorite"
-                  :class="['h-5 w-5 transition-colors', isFavorite ? 'text-red-500' : '']"
-                />
-              </template>
-              {{ isFavorite ? t('recipeWrangler.recipe.saved') : t('recipeWrangler.recipe.save') }}
-            </UButton>
-            <UButton
-              v-if="!recipeImageUrl"
-              size="xl"
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-share-2"
-              @click="shareRecipe"
-            >
-              {{ t('recipeWrangler.detail.share') }}
-            </UButton>
-            <NuxtLink
-              v-if="recipe && recipe.recipe_id && authStore.hasAnyRole(['expert', 'admin'])"
-              :to="`/console/assets/recipes/${encodeURIComponent(recipe.recipe_id)}`"
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <UIcon
-                name="i-lucide-pencil"
-                class="h-4 w-4 text-brandg-600 dark:text-brandg-400"
-              />
-              {{ t('recipeWrangler.recipe.editInConsole') }}
-            </NuxtLink>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Make it yours: the adaptation, inline -->
-      <section
-        id="adapt"
-        data-flows="recipes-detail-adapt"
-        aria-labelledby="adapt-title"
-        class="mb-8 scroll-mt-24 overflow-hidden rounded-3xl border border-brandg-200 bg-gradient-to-br from-brandg-50 via-white to-white p-5 shadow-lg sm:mb-10 sm:p-8 dark:border-brandg-700/60 dark:from-brandg-900/25 dark:via-zinc-800 dark:to-zinc-800"
+      <!-- Improve nudge for low Nutri-Score recipes -->
+      <div
+        v-if="showImproveNudge"
+        class="mb-6 rounded-2xl border border-brandg-200 dark:border-brandg-700 bg-gradient-to-r from-brandg-50 to-brandg-100 dark:from-brandg-900/30 dark:to-brandg-900/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3"
       >
-        <header class="mb-5 flex items-start gap-3 sm:mb-6 sm:gap-4">
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brandg-500 text-white shadow-sm">
-            <UIcon
-              name="i-lucide-sparkles"
-              class="h-6 w-6"
-            />
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <span
+            :class="['w-9 h-9 rounded-lg flex items-center justify-center text-base font-black text-white flex-shrink-0', getNutriScoreColorBg(nutriScoreGrade || '')]"
+          >
+            {{ nutriScoreGrade }}
           </span>
           <div class="min-w-0">
-            <h2
-              id="adapt-title"
-              class="font-claude text-xl text-zinc-900 sm:text-2xl dark:text-white"
-            >
-              {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
-            </h2>
-            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-              {{ t('recipeWrangler.detail.adaptation.panelSubtitle') }}
+            <p class="text-sm font-semibold text-zinc-900 dark:text-white">
+              {{ t('recipeWrangler.detail.adaptation.cta') }}
             </p>
-          </div>
-        </header>
-
-        <p
-          v-if="!adaptAvailable"
-          class="rounded-2xl bg-zinc-50 p-4 text-sm text-zinc-600 dark:bg-zinc-900/40 dark:text-zinc-300"
-        >
-          {{ t('recipeWrangler.detail.adaptation.unavailable') }}
-        </p>
-
-        <div
-          v-else
-          class="grid gap-6 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-10"
-        >
-          <RecipesAdaptationControls
-            v-model:goal="adaptGoal"
-            v-model:cost="adaptCost"
-            v-model:time="adaptTime"
-            :restrictions="adaptRestrictions ?? undefined"
-          />
-
-          <div
-            class="min-w-0"
-            data-flows="recipes-adapt-results"
-          >
-            <RecipesAdaptationResult
-              :adaptation="adaptResult"
-              :loading="adaptLoading || !adaptStarted"
-              :pending="adaptPending"
-              :error="adaptError"
-              :region="selectedRegion"
-              can-view-adapted
-              :viewing-adapted="showingAdapted"
-              @retry="retryAdaptation"
-              @toggle-adapted="viewingAdapted = !viewingAdapted"
-            >
-              <template
-                v-if="currentMemberId && canSaveAdaptation(adaptResult)"
-                #actions
-              >
-                <div class="flex flex-col items-end gap-1">
-                  <UButton
-                    color="neutral"
-                    variant="outline"
-                    data-flows="recipes-adapt-save"
-                    :icon="adaptSaving ? 'i-lucide-loader-2' : 'i-lucide-bookmark-plus'"
-                    :disabled="adaptSaving"
-                    :ui="adaptSaving ? { leadingIcon: 'animate-spin' } : undefined"
-                    @click="adaptResult && saveAdaptedRecipe(adaptResult)"
-                  >
-                    {{ t('recipeWrangler.detail.adaptation.save') }}
-                  </UButton>
-                  <p
-                    v-if="adaptSaveError"
-                    class="text-xs text-red-600 dark:text-red-400"
-                  >
-                    {{ adaptSaveError }}
-                  </p>
-                  <p class="text-right text-xs text-zinc-500 dark:text-zinc-400">
-                    {{ savedAdaptation
-                      ? t('recipeWrangler.detail.adaptation.saveHintReplace')
-                      : t('recipeWrangler.detail.adaptation.saveHint') }}
-                  </p>
-                </div>
-              </template>
-            </RecipesAdaptationResult>
-
-            <p class="mt-3 flex items-start gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-              <UIcon
-                name="i-lucide-info"
-                class="mt-0.5 h-3.5 w-3.5 shrink-0"
-              />
-              {{ t('recipeWrangler.detail.adaptation.note') }}
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+              {{ nudgeTopSuggestion || t('recipeWrangler.detail.adaptation.panelSubtitle') }}
             </p>
           </div>
         </div>
-      </section>
+        <button
+          type="button"
+          class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors"
+          @click="openAdaptModal"
+        >
+          <UIcon
+            name="i-lucide-sparkles"
+            class="w-4 h-4"
+          />
+          {{ t('recipeWrangler.detail.adaptation.cta') }}
+        </button>
+      </div>
 
-      <!-- Cook: ingredients (sticky) beside the steps -->
-      <section
-        id="cook"
-        class="mb-8 grid grid-cols-1 gap-6 sm:mb-10 lg:grid-cols-5 lg:items-start lg:gap-8"
-      >
-        <div class="lg:col-span-2">
-          <section class="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto dark:border-zinc-700 dark:bg-zinc-800">
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+        <!-- Main Content (Left Column) -->
+        <div class="lg:col-span-3 space-y-6 sm:space-y-8">
+          <!-- Nutrition Information -->
+          <section
+            data-flows="recipes-detail-nutrition"
+            class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 lg:p-10 border border-zinc-200 dark:border-zinc-700 shadow-lg"
+          >
+            <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
+              <h2 class="text-xl font-claude text-zinc-900 dark:text-white flex items-center gap-3">
+                <UIcon
+                  name="i-lucide-activity"
+                  class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
+                />
+                {{ t('recipeWrangler.detail.nutritionalInfo') }}
+              </h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- Basis switcher: per serving / per 100 g -->
+                <div
+                  v-if="canShowPer100g"
+                  class="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 p-1 gap-1"
+                  role="tablist"
+                  :aria-label="t('recipeWrangler.detail.nutritionalInfo')"
+                >
+                  <button
+                    v-for="basis in NUTRITION_BASES"
+                    :key="basis.key"
+                    type="button"
+                    role="tab"
+                    :aria-selected="nutritionBasis === basis.key"
+                    :class="[
+                      'px-3 py-1 rounded-lg text-xs font-semibold transition-colors',
+                      nutritionBasis === basis.key
+                        ? 'bg-brandg-500 text-white'
+                        : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                    ]"
+                    @click="setNutritionBasis(basis.key)"
+                  >
+                    {{ t(basis.labelKey) }}
+                  </button>
+                </div>
+                <!-- Region switcher -->
+                <div class="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 p-1 gap-1">
+                  <button
+                    v-for="region in SUPPORTED_REGIONS"
+                    :key="region"
+                    type="button"
+                    :disabled="regionReloading"
+                    :class="[
+                      'px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50',
+                      selectedRegion === region
+                        ? 'bg-brandg-500 text-white'
+                        : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                    ]"
+                    @click="changeRegion(region)"
+                  >
+                    {{ region }}
+                  </button>
+                </div>
+                <button
+                  class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brandg-50 to-brandg-100 dark:from-brandg-900/30 dark:to-brandg-800/30 border border-brandg-200 dark:border-brandg-700 hover:from-brandg-100 hover:to-brandg-200 dark:hover:from-brandg-900/50 dark:hover:to-brandg-800/50 transition-all group"
+                  @click="toggleNutrientView"
+                >
+                  <UIcon
+                    :name="showRadarChart ? 'i-lucide-layout-grid' : 'i-lucide-radar'"
+                    class="w-5 h-5 text-brandg-600 dark:text-brandg-400 group-hover:scale-110 transition-transform"
+                  />
+                  <span class="text-sm font-medium text-brandg-700 dark:text-brandg-300">
+                    {{ showRadarChart ? t('recipeWrangler.detail.gridView') : t('recipeWrangler.detail.chartView') }}
+                  </span>
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8">
+              {{ basisLabel }}
+              <span v-if="servingWeightLabel">· {{ servingWeightLabel }}</span>
+              ·
+              <NuxtLink
+                v-if="compositionTable"
+                :to="`/recipe-wrangler/fctables/${encodeURIComponent(compositionTable.urn)}`"
+                class="italic underline decoration-dotted underline-offset-2 hover:text-brandg-600 dark:hover:text-brandg-400 transition-colors"
+              >
+                {{ compositionTableLabel }}
+                <UIcon name="i-lucide-arrow-up-right" class="w-3 h-3 inline-block align-text-top opacity-70" />
+              </NuxtLink>
+              <span v-else class="italic">{{ compositionTableLabel }}</span>
+            </p>
+
+            <!-- Profile still being computed in the background -->
+            <div
+              v-if="profilePending"
+              class="rounded-xl bg-zinc-50 dark:bg-white/4 p-6 flex flex-col items-start gap-4"
+            >
+              <div class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+                <UIcon
+                  name="i-lucide-loader-2"
+                  class="w-4 h-4 animate-spin text-brandg-600 dark:text-brandg-400"
+                />
+                <span>{{ t('recipeWrangler.detail.profilePending.message') }}</span>
+              </div>
+              <button
+                type="button"
+                :disabled="profileReloading"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                @click="reloadProfile"
+              >
+                <UIcon
+                  name="i-lucide-rotate-cw"
+                  :class="['w-4 h-4', profileReloading ? 'animate-spin' : '']"
+                />
+                {{ t('recipeWrangler.detail.profilePending.reload') }}
+              </button>
+            </div>
+
+            <!-- Animated Container for View Switching -->
+            <div
+              v-else
+              class="relative overflow-hidden"
+            >
+              <!-- Grid View -->
+              <Transition
+                enter-active-class="transition-all duration-500 ease-out"
+                enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition-all duration-500 ease-out absolute inset-0"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-95"
+              >
+                <div
+                  v-if="!showRadarChart"
+                  class="space-y-6"
+                >
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
+                      <div class="flex items-center gap-1.5 mb-2">
+                        <UIcon
+                          name="i-lucide-flame"
+                          class="w-4 h-4 text-brand-500 dark:text-brand-400"
+                        />
+                        <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
+                          {{ t('recipeWrangler.detail.calories') }}
+                        </p>
+                      </div>
+                      <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetric(displayCalories, 0) }}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
+                      <div class="flex items-center gap-1.5 mb-2">
+                        <UIcon
+                          name="i-lucide-dumbbell"
+                          class="w-4 h-4 text-brandg-500 dark:text-brandg-400"
+                        />
+                        <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
+                          {{ t('recipeWrangler.detail.protein') }}
+                        </p>
+                      </div>
+                      <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displayProtein, 1, 'g') }}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
+                      <div class="flex items-center gap-1.5 mb-2">
+                        <UIcon
+                          name="i-lucide-wheat"
+                          class="w-4 h-4 text-brandp-400 dark:text-brandp-300"
+                        />
+                        <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
+                          {{ t('recipeWrangler.detail.carbs') }}
+                        </p>
+                      </div>
+                      <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displayCarbs, 1, 'g') }}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
+                      <div class="flex items-center gap-1.5 mb-2">
+                        <UIcon
+                          name="i-lucide-droplet"
+                          class="w-4 h-4 text-terracotta dark:text-orange-400"
+                        />
+                        <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
+                          {{ t('recipeWrangler.detail.fat') }}
+                        </p>
+                      </div>
+                      <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displayFat, 1, 'g') }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Additional Nutrition -->
+                  <div class="grid grid-cols-3 gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                    <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
+                      <div class="flex items-center gap-1.5 mb-1.5">
+                        <UIcon
+                          name="i-lucide-leaf"
+                          class="w-3.5 h-3.5 text-brandg-500 dark:text-brandg-400"
+                        />
+                        <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
+                          Fiber
+                        </p>
+                      </div>
+                      <p class="text-lg font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displayFiber, 1, 'g') }}
+                      </p>
+                    </div>
+                    <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
+                      <div class="flex items-center gap-1.5 mb-1.5">
+                        <UIcon
+                          name="i-lucide-candy"
+                          class="w-3.5 h-3.5 text-brand-400 dark:text-brand-300"
+                        />
+                        <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
+                          Sugar
+                        </p>
+                      </div>
+                      <p class="text-lg font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displaySugar, 1, 'g') }}
+                      </p>
+                    </div>
+                    <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
+                      <div class="flex items-center gap-1.5 mb-1.5">
+                        <UIcon
+                          name="i-lucide-droplets"
+                          class="w-3.5 h-3.5 text-brandp-400 dark:text-brandp-300"
+                        />
+                        <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
+                          Sodium
+                        </p>
+                      </div>
+                      <p class="text-lg font-bold text-zinc-900 dark:text-white">
+                        {{ formatMetricWithUnit(displaySodium, 0, 'mg') }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Transition>
+
+              <!-- Radar Chart View -->
+              <Transition
+                enter-active-class="transition-all duration-500 ease-out"
+                enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition-all duration-500 ease-out absolute inset-0"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-95"
+              >
+                <div
+                  v-if="showRadarChart"
+                  class="py-4"
+                >
+                  <NutrientRadarChart
+                    :calories="toNumber(displayCalories)"
+                    :protein="toNumber(displayProtein)"
+                    :carbs="toNumber(displayCarbs)"
+                    :fat="toNumber(displayFat)"
+                    :fiber="toNumber(displayFiber)"
+                    :sugar="toNumber(displaySugar)"
+                    :sodium="toNumber(displaySodium)"
+                  />
+                </div>
+              </Transition>
+            </div>
+
+            <div
+              v-if="displayNutrientRows.length"
+              class="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-700"
+            >
+              <button
+                type="button"
+                class="w-full flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 bg-zinc-50/70 dark:bg-zinc-900/30 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-colors"
+                @click="showAllNutrients = !showAllNutrients"
+              >
+                <div class="text-left">
+                  <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
+                    Detailed Nutrition
+                  </h3>
+                  <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    {{ showAllNutrients ? 'Hide full nutrient list' : 'Show full nutrient list' }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-200/80 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300">
+                    {{ showingPer100g ? t('recipeWrangler.detail.basisPer100g') : t('recipeWrangler.detail.basisPerServing') }}
+                  </span>
+                  <UIcon
+                    :name="showAllNutrients ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+                    class="w-5 h-5 text-zinc-600 dark:text-zinc-300"
+                  />
+                </div>
+              </button>
+
+              <Transition
+                enter-active-class="transition-all duration-300 ease-out"
+                enter-from-class="opacity-0 -translate-y-1"
+                enter-to-class="opacity-100 translate-y-0"
+                leave-active-class="transition-all duration-200 ease-in"
+                leave-from-class="opacity-100 translate-y-0"
+                leave-to-class="opacity-0 -translate-y-1"
+              >
+                <div
+                  v-if="showAllNutrients"
+                  class="mt-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-700 shadow-sm bg-white/60 dark:bg-zinc-900/30"
+                >
+                  <table class="min-w-full text-sm">
+                    <thead class="bg-zinc-50/90 dark:bg-zinc-900/70">
+                      <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-zinc-700 dark:text-zinc-300">
+                          Nutrient
+                        </th>
+                        <th class="px-4 py-3 text-right font-semibold text-zinc-700 dark:text-zinc-300">
+                          {{ showingPer100g ? t('recipeWrangler.detail.basisPer100g') : t('recipeWrangler.detail.basisPerServing') }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="(nutrient, index) in displayNutrientRows"
+                        :key="`${nutrient.nutrient_code || nutrient.nutrient_name || 'n'}-${index}`"
+                        class="border-t border-zinc-200/80 dark:border-zinc-700 odd:bg-transparent even:bg-zinc-50/45 dark:even:bg-zinc-800/35"
+                      >
+                        <td class="px-4 py-2.5 text-zinc-800 dark:text-zinc-200 font-medium">
+                          {{ nutrient.display_label }}
+                        </td>
+                        <td class="px-4 py-2 text-right font-medium text-zinc-900 dark:text-white">
+                          {{ formatNutrientAmount(nutrientAmountOnBasis(nutrient.amount_per_serving), nutrient.unit_name, nutrient) }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </Transition>
+            </div>
+
+            <div
+              v-if="!profilePending"
+              class="mt-6"
+            >
+              <button
+                v-if="(!showProfilingDetails || profilingLoading) && profilingDetailRows.length === 0"
+                type="button"
+                :disabled="profilingLoading"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                @click="toggleNutritionProfilingDetails"
+              >
+                <UIcon
+                  :name="profilingLoading ? 'i-lucide-loader-2' : 'i-lucide-microscope'"
+                  :class="['w-4 h-4', profilingLoading ? 'animate-spin' : '']"
+                />
+                <span>{{ profilingLoading ? 'Loading profiling data…' : 'Load ingredient profiling' }}</span>
+              </button>
+              <p
+                v-if="profilingError"
+                class="mt-2 text-xs text-red-600 dark:text-red-400"
+              >
+                {{ profilingError }}
+              </p>
+            </div>
+          </section>
+
+          <!-- Recipe text is stored English — there is no generation step to
+               ask for Hungarian, the way there is for a FoodScholar tip. The
+               notice says so and offers a machine translation. -->
+          <TranslationNotice />
+
+          <!-- Instructions -->
+          <section class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 lg:p-10 border border-zinc-200 dark:border-zinc-700 shadow-lg">
+            <h2 class="text-xl font-claude text-zinc-900 dark:text-white mb-8 flex items-center gap-3">
+              <UIcon
+                name="i-lucide-chef-hat"
+                class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
+              />
+              {{ t('recipeWrangler.detail.instructions') }}
+            </h2>
+
+            <TranslatableContent>
+              <ol class="space-y-6">
+                <li
+                  v-for="(instruction, index) in recipe.instructions"
+                  :key="index"
+                  class="flex gap-5 group cursor-pointer"
+                  @click="toggleInstruction(index)"
+                >
+                  <div
+                    :class="[
+                      'flex-shrink-0 w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-base shadow-md transition-all',
+                      checkedInstructions[index]
+                        ? 'bg-zinc-400 dark:bg-zinc-600 group-hover:scale-100'
+                        : 'bg-gradient-to-br from-brandg-500 to-brandg-600 dark:from-brandg-600 dark:to-brandg-700 group-hover:scale-110'
+                    ]"
+                  >
+                    <UIcon
+                      v-if="checkedInstructions[index]"
+                      name="i-lucide-check"
+                      class="w-5 h-5"
+                    />
+                    <span v-else>{{ index + 1 }}</span>
+                  </div>
+                  <p
+                    :class="[
+                      'flex-1 text-base leading-relaxed pt-2 transition-all',
+                      checkedInstructions[index]
+                        ? 'line-through text-zinc-400 dark:text-zinc-600'
+                        : 'text-zinc-700 dark:text-zinc-300'
+                    ]"
+                  >
+                    {{ instruction }}
+                  </p>
+                </li>
+              </ol>
+            </TranslatableContent>
+          </section>
+        </div>
+
+        <!--
+          Sidebar (Right Column). First in the flow below lg: on a phone the
+          columns stack, and the ingredients are what a cook reaches for
+          before the nutrition and every instruction.
+        -->
+        <div class="lg:col-span-2 space-y-6 sm:space-y-8 order-first lg:order-none">
+          <!-- Ingredients -->
+          <section class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 border border-zinc-200 dark:border-zinc-700 shadow-lg lg:sticky lg:top-24 z-0">
+            <div class="mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-xl font-claude text-zinc-900 dark:text-white flex items-center gap-3">
                 <UIcon
                   name="i-lucide-shopping-basket"
@@ -462,39 +916,45 @@
                 />
                 {{ t('recipeWrangler.detail.ingredients') }}
               </h2>
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-full text-xs font-medium bg-zinc-50 dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition-colors"
-                @click="copyRecipeForAnalyzer"
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-full text-xs font-medium bg-zinc-50 dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition-colors"
+                  @click="copyRecipeForAnalyzer"
+                >
+                  <UIcon
+                    :name="recipeCopied ? 'i-lucide-check' : 'i-lucide-copy'"
+                    class="w-3.5 h-3.5"
+                  />
+                  {{ recipeCopied ? t('recipeWrangler.detail.copiedRecipe') : t('recipeWrangler.detail.copyRecipe') }}
+                </button>
+                <UTooltip
+                  :text="t('recipeWrangler.detail.adaptation.cta')"
+                  :disabled="!adaptAvailable"
+                >
+                  <button
+                    type="button"
+                    :disabled="!adaptAvailable"
+                    data-flows="recipes-detail-improve"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-full text-xs font-medium bg-brandg-50 dark:bg-brandg-900/30 text-brandg-700 dark:text-brandg-300 border border-brandg-200 dark:border-brandg-700 hover:bg-brandg-100 dark:hover:bg-brandg-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    @click="openAdaptModal"
+                  >
+                    <UIcon
+                      name="i-lucide-sparkles"
+                      class="w-3.5 h-3.5"
+                    />
+                    {{ t('recipeWrangler.detail.adaptation.cta') }}
+                  </button>
+                </UTooltip>
+              </div>
+              <!-- Why Improve is off. A disabled button raises no hover, so a
+                   tooltip on it was never going to say. -->
+              <p
+                v-if="!adaptAvailable"
+                class="basis-full text-xs text-zinc-500 dark:text-zinc-400"
               >
-                <UIcon
-                  :name="recipeCopied ? 'i-lucide-check' : 'i-lucide-copy'"
-                  class="w-3.5 h-3.5"
-                />
-                {{ recipeCopied ? t('recipeWrangler.detail.copiedRecipe') : t('recipeWrangler.detail.copyRecipe') }}
-              </button>
-            </div>
-
-            <!-- The adapted version is on screen: say so, and the way back -->
-            <div
-              v-if="showingAdapted"
-              class="sticky top-16 z-10 -mx-1 mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-brandg-300 bg-brandg-50/95 px-3 py-2 shadow-sm backdrop-blur lg:top-0 dark:border-brandg-600 dark:bg-brandg-900/80"
-              role="status"
-            >
-              <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-brandg-900 dark:text-brandg-100">
-                <UIcon
-                  name="i-lucide-sparkles"
-                  class="h-4 w-4"
-                />
-                {{ t('recipeWrangler.detail.adaptation.viewingAdapted') }}
-              </span>
-              <button
-                type="button"
-                class="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-brandg-800 underline underline-offset-2 hover:text-brandg-950 focus-visible:outline-2 focus-visible:outline-brandg-500 pointer-coarse:min-h-11 dark:text-brandg-200 dark:hover:text-white"
-                @click="viewingAdapted = false"
-              >
-                {{ t('recipeWrangler.detail.adaptation.backToOriginal') }}
-              </button>
+                {{ t('recipeWrangler.detail.adaptation.unavailable') }}
+              </p>
             </div>
 
             <!-- Servings (Round 2 row 10) -->
@@ -600,45 +1060,12 @@
               </p>
             </div>
 
-            <p
-              v-if="showingAdapted && adaptedLinesAligned && isScaled && changedLineSet.size"
-              class="mb-3 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300"
-            >
-              <UIcon
-                name="i-lucide-info"
-                class="mt-0.5 h-3.5 w-3.5 shrink-0"
-              />
-              {{ t('recipeWrangler.detail.adaptation.unscaledNote', { n: originalServes }) }}
-            </p>
-
-            <ul
-              v-if="showingAdapted && !adaptedLinesAligned"
-              class="space-y-1.5"
-            >
-              <li
-                v-for="(line, index) in adaptedAnswer?.adapted?.lines ?? []"
-                :key="`adapted-${index}`"
-                :class="[
-                  'rounded-xl px-3 py-2.5 text-base',
-                  changedLineSet.has(index)
-                    ? 'bg-brandg-50 font-semibold text-brandg-900 ring-1 ring-brandg-200 dark:bg-brandg-900/20 dark:text-brandg-100 dark:ring-brandg-700'
-                    : 'text-zinc-800 dark:text-zinc-100'
-                ]"
-              >
-                <span translate="yes">{{ line }}</span>
-              </li>
-            </ul>
-            <ul
-              v-else
-              class="space-y-1"
-            >
+            <ul class="space-y-1">
               <li
                 v-for="(ingredient, index) in recipe.ingredients"
                 :key="index"
                 class="rounded-xl transition-colors"
-                :class="adaptedLineFor(index)
-                  ? 'bg-brandg-50 ring-1 ring-brandg-200 dark:bg-brandg-900/20 dark:ring-brandg-700'
-                  : expandedIngredient === index ? 'bg-zinc-50 dark:bg-zinc-700/30' : ''"
+                :class="expandedIngredient === index ? 'bg-zinc-50 dark:bg-zinc-700/30' : ''"
               >
                 <!-- Main ingredient row -->
                 <div
@@ -664,52 +1091,31 @@
                          through Vue, so a translated measurement is the one
                          node here that would collide. The name only changes
                          when the page navigates. -->
-                    <!-- Adapted view: the changed line in place, the original struck through under it -->
-                    <template v-if="adaptedLineFor(index)">
-                      <p
-                        translate="yes"
-                        :class="[
-                          'font-semibold text-base transition-all',
-                          checkedIngredients[index]
-                            ? 'line-through text-zinc-400 dark:text-zinc-600'
-                            : 'text-brandg-900 dark:text-brandg-100'
-                        ]"
-                      >
-                        {{ adaptedLineFor(index) }}
-                      </p>
-                      <p class="mt-0.5 text-sm text-zinc-500 line-through dark:text-zinc-400">
-                        <span translate="yes">{{ ingredient.name }}</span><template v-if="ingredient.measurement">
-                          · {{ measurementFor(index, ingredient.measurement) }}
-                        </template>
-                      </p>
-                    </template>
-                    <template v-else>
-                      <p
-                        translate="yes"
-                        :class="[
-                          'font-medium text-base transition-all',
-                          checkedIngredients[index]
-                            ? 'line-through text-zinc-400 dark:text-zinc-600'
-                            : 'text-zinc-900 dark:text-white'
-                        ]"
-                      >
-                        {{ ingredient.name }}
-                      </p>
-                      <p
-                        v-if="ingredient.measurement"
-                        :class="[
-                          'text-sm mt-0.5 transition-all',
-                          checkedIngredients[index]
-                            ? 'line-through text-zinc-400 dark:text-zinc-600'
-                            : 'text-zinc-500 dark:text-zinc-400'
-                        ]"
-                      >
-                        {{ measurementFor(index, ingredient.measurement) }}
-                      </p>
-                    </template>
+                    <p
+                      translate="yes"
+                      :class="[
+                        'font-medium text-base transition-all',
+                        checkedIngredients[index]
+                          ? 'line-through text-zinc-400 dark:text-zinc-600'
+                          : 'text-zinc-900 dark:text-white'
+                      ]"
+                    >
+                      {{ ingredient.name }}
+                    </p>
+                    <p
+                      v-if="ingredient.measurement"
+                      :class="[
+                        'text-sm mt-0.5 transition-all',
+                        checkedIngredients[index]
+                          ? 'line-through text-zinc-400 dark:text-zinc-600'
+                          : 'text-zinc-500 dark:text-zinc-400'
+                      ]"
+                    >
+                      {{ measurementFor(index, ingredient.measurement) }}
+                    </p>
                     <!-- Profiling summary pill (visible when loaded, not expanded) -->
                     <div
-                      v-if="!adaptedLineFor(index) && showProfilingDetails && profilingFor(ingredient.name) && expandedIngredient !== index"
+                      v-if="showProfilingDetails && profilingFor(ingredient.name) && expandedIngredient !== index"
                       class="mt-1.5 flex items-center gap-1.5 flex-wrap"
                     >
                       <span
@@ -741,7 +1147,7 @@
                   </UTooltip>
                   <!-- Expand toggle for profiling (only when data is loaded) -->
                   <button
-                    v-if="!adaptedLineFor(index) && showProfilingDetails && profilingFor(ingredient.name)"
+                    v-if="showProfilingDetails && profilingFor(ingredient.name)"
                     type="button"
                     class="flex-shrink-0 mt-0.5 p-1 pointer-coarse:w-11 pointer-coarse:h-11 pointer-coarse:-my-2 pointer-coarse:-mr-2 pointer-coarse:flex pointer-coarse:items-center pointer-coarse:justify-center rounded-md text-zinc-400 dark:text-zinc-500 hover:text-brandg-600 dark:hover:text-brandg-400 hover:bg-brandg-50 dark:hover:bg-brandg-900/20 transition-colors"
                     @click.stop="expandedIngredient = expandedIngredient === index ? null : index"
@@ -864,475 +1270,10 @@
             </ul>
           </section>
         </div>
-
-        <div class="space-y-4 lg:col-span-3">
-          <!-- Recipe text is stored English — there is no generation step to
-               ask for Hungarian, the way there is for a FoodScholar tip. The
-               notice says so and offers a machine translation. -->
-          <TranslationNotice />
-
-          <!-- Instructions -->
-          <section class="rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-800">
-            <h2 class="text-xl font-claude text-zinc-900 dark:text-white mb-6 sm:mb-8 flex items-center gap-3">
-              <UIcon
-                name="i-lucide-chef-hat"
-                class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
-              />
-              {{ t('recipeWrangler.detail.instructions') }}
-              <span
-                v-if="showingAdapted"
-                class="rounded-full bg-brandg-100 px-2.5 py-0.5 font-sans text-xs font-semibold text-brandg-800 dark:bg-brandg-900/40 dark:text-brandg-200"
-              >{{ t('recipeWrangler.detail.adaptation.adaptedBadge') }}</span>
-            </h2>
-
-            <TranslatableContent>
-              <ol class="space-y-5 sm:space-y-6">
-                <li
-                  v-for="(step, index) in stepRows"
-                  :key="index"
-                  :class="[
-                    'group flex cursor-pointer gap-4 rounded-2xl sm:gap-5',
-                    step.changed ? 'bg-brandg-50 p-3 ring-1 ring-brandg-200 dark:bg-brandg-900/20 dark:ring-brandg-700' : ''
-                  ]"
-                  @click="toggleInstruction(index)"
-                >
-                  <div
-                    :class="[
-                      'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm transition-all sm:h-10 sm:w-10 sm:text-base',
-                      checkedInstructions[index]
-                        ? 'bg-zinc-400 dark:bg-zinc-600'
-                        : 'bg-gradient-to-br from-brandg-500 to-brandg-600 dark:from-brandg-600 dark:to-brandg-700 group-hover:scale-110'
-                    ]"
-                  >
-                    <UIcon
-                      v-if="checkedInstructions[index]"
-                      name="i-lucide-check"
-                      class="h-5 w-5"
-                    />
-                    <span v-else>{{ index + 1 }}</span>
-                  </div>
-                  <div class="min-w-0 flex-1 pt-1 sm:pt-1.5">
-                    <p
-                      :class="[
-                        'text-base leading-relaxed transition-all sm:text-lg sm:leading-8',
-                        checkedInstructions[index]
-                          ? 'line-through text-zinc-400 dark:text-zinc-600'
-                          : step.changed ? 'font-medium text-brandg-950 dark:text-brandg-50' : 'text-zinc-700 dark:text-zinc-300'
-                      ]"
-                    >
-                      {{ step.text }}
-                    </p>
-                    <p
-                      v-if="step.original"
-                      class="mt-1.5 text-sm leading-relaxed text-zinc-500 line-through dark:text-zinc-400"
-                    >
-                      {{ step.original }}
-                    </p>
-                  </div>
-                </li>
-              </ol>
-            </TranslatableContent>
-          </section>
-        </div>
-      </section>
-
-      <section
-        data-flows="recipes-detail-nutrition"
-        class="mb-8 sm:mb-10 rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-800"
-      >
-        <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
-          <h2 class="text-xl font-claude text-zinc-900 dark:text-white flex items-center gap-3">
-            <UIcon
-              name="i-lucide-activity"
-              class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
-            />
-            {{ t('recipeWrangler.detail.nutritionFootprint') }}
-          </h2>
-          <div class="flex items-center gap-2 flex-wrap">
-            <!-- Basis switcher: per serving / per 100 g -->
-            <div
-              v-if="canShowPer100g"
-              class="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 p-1 gap-1"
-              role="tablist"
-              :aria-label="t('recipeWrangler.detail.nutritionalInfo')"
-            >
-              <button
-                v-for="basis in NUTRITION_BASES"
-                :key="basis.key"
-                type="button"
-                role="tab"
-                :aria-selected="nutritionBasis === basis.key"
-                :class="[
-                  'px-3 py-1 rounded-lg text-xs font-semibold transition-colors',
-                  nutritionBasis === basis.key
-                    ? 'bg-brandg-500 text-white'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                ]"
-                @click="setNutritionBasis(basis.key)"
-              >
-                {{ t(basis.labelKey) }}
-              </button>
-            </div>
-            <!-- Region switcher -->
-            <div class="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 p-1 gap-1">
-              <button
-                v-for="region in SUPPORTED_REGIONS"
-                :key="region"
-                type="button"
-                :disabled="regionReloading"
-                :class="[
-                  'px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50',
-                  selectedRegion === region
-                    ? 'bg-brandg-500 text-white'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                ]"
-                @click="changeRegion(region)"
-              >
-                {{ region }}
-              </button>
-            </div>
-            <button
-              class="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brandg-50 to-brandg-100 dark:from-brandg-900/30 dark:to-brandg-800/30 border border-brandg-200 dark:border-brandg-700 hover:from-brandg-100 hover:to-brandg-200 dark:hover:from-brandg-900/50 dark:hover:to-brandg-800/50 transition-all group"
-              @click="toggleNutrientView"
-            >
-              <UIcon
-                :name="showRadarChart ? 'i-lucide-layout-grid' : 'i-lucide-radar'"
-                class="w-5 h-5 text-brandg-600 dark:text-brandg-400 group-hover:scale-110 transition-transform"
-              />
-              <span class="text-sm font-medium text-brandg-700 dark:text-brandg-300">
-                {{ showRadarChart ? t('recipeWrangler.detail.gridView') : t('recipeWrangler.detail.chartView') }}
-              </span>
-            </button>
-          </div>
-        </div>
-        <!-- Footprint: the band and the figure behind it, printed (a tooltip never opens under a finger) -->
-        <div
-          v-if="sustainabilityLevel"
-          class="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/4"
-        >
-          <UIcon
-            name="i-lucide-leaf"
-            class="h-4 w-4 shrink-0 text-brandg-500 dark:text-brandg-400"
-          />
-          <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-            {{ t('recipeWrangler.detail.sustainability.label') }}
-          </span>
-          <div class="h-2 w-24 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-            <div
-              :class="['h-full rounded-full bg-gradient-to-r', sustainabilityLevel.barClass]"
-              :style="{ width: `${sustainabilityLevel.pct}%` }"
-            />
-          </div>
-          <span :class="['text-xs font-medium', sustainabilityLevel.textClass]">
-            {{ t(`recipeWrangler.detail.sustainability.levels.${sustainabilityLevel.key}`) }}
-          </span>
-          <span class="text-xs text-zinc-500 dark:text-zinc-400">
-            {{ t('recipeWrangler.detail.sustainability.perServing', { value: formatNumber(sustainabilityPerServing) }) }}
-          </span>
-        </div>
-
-        <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-8">
-          {{ basisLabel }}
-          <span v-if="servingWeightLabel">· {{ servingWeightLabel }}</span>
-          ·
-          <NuxtLink
-            v-if="compositionTable"
-            :to="`/recipe-wrangler/fctables/${encodeURIComponent(compositionTable.urn)}`"
-            class="italic underline decoration-dotted underline-offset-2 hover:text-brandg-600 dark:hover:text-brandg-400 transition-colors"
-          >
-            {{ compositionTableLabel }}
-            <UIcon
-              name="i-lucide-arrow-up-right"
-              class="w-3 h-3 inline-block align-text-top opacity-70"
-            />
-          </NuxtLink>
-          <span
-            v-else
-            class="italic"
-          >{{ compositionTableLabel }}</span>
-        </p>
-
-        <!-- Profile still being computed in the background -->
-        <div
-          v-if="profilePending"
-          class="rounded-xl bg-zinc-50 dark:bg-white/4 p-6 flex flex-col items-start gap-4"
-        >
-          <div class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-            <UIcon
-              name="i-lucide-loader-2"
-              class="w-4 h-4 animate-spin text-brandg-600 dark:text-brandg-400"
-            />
-            <span>{{ t('recipeWrangler.detail.profilePending.message') }}</span>
-          </div>
-          <button
-            type="button"
-            :disabled="profileReloading"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            @click="reloadProfile"
-          >
-            <UIcon
-              name="i-lucide-rotate-cw"
-              :class="['w-4 h-4', profileReloading ? 'animate-spin' : '']"
-            />
-            {{ t('recipeWrangler.detail.profilePending.reload') }}
-          </button>
-        </div>
-
-        <!-- Animated Container for View Switching -->
-        <div
-          v-else
-          class="relative overflow-hidden"
-        >
-          <!-- Grid View -->
-          <Transition
-            enter-active-class="transition-all duration-500 ease-out"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition-all duration-500 ease-out absolute inset-0"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95"
-          >
-            <div
-              v-if="!showRadarChart"
-              class="space-y-6"
-            >
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
-                  <div class="flex items-center gap-1.5 mb-2">
-                    <UIcon
-                      name="i-lucide-flame"
-                      class="w-4 h-4 text-brand-500 dark:text-brand-400"
-                    />
-                    <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
-                      {{ t('recipeWrangler.detail.calories') }}
-                    </p>
-                  </div>
-                  <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetric(displayCalories, 0) }}
-                  </p>
-                </div>
-
-                <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
-                  <div class="flex items-center gap-1.5 mb-2">
-                    <UIcon
-                      name="i-lucide-dumbbell"
-                      class="w-4 h-4 text-brandg-500 dark:text-brandg-400"
-                    />
-                    <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
-                      {{ t('recipeWrangler.detail.protein') }}
-                    </p>
-                  </div>
-                  <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displayProtein, 1, 'g') }}
-                  </p>
-                </div>
-
-                <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
-                  <div class="flex items-center gap-1.5 mb-2">
-                    <UIcon
-                      name="i-lucide-wheat"
-                      class="w-4 h-4 text-brandp-400 dark:text-brandp-300"
-                    />
-                    <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
-                      {{ t('recipeWrangler.detail.carbs') }}
-                    </p>
-                  </div>
-                  <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displayCarbs, 1, 'g') }}
-                  </p>
-                </div>
-
-                <div class="rounded-xl bg-zinc-50 dark:bg-white/4 p-4 sm:p-5">
-                  <div class="flex items-center gap-1.5 mb-2">
-                    <UIcon
-                      name="i-lucide-droplet"
-                      class="w-4 h-4 text-terracotta dark:text-orange-400"
-                    />
-                    <p class="text-[0.6875rem] font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
-                      {{ t('recipeWrangler.detail.fat') }}
-                    </p>
-                  </div>
-                  <p class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displayFat, 1, 'g') }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Additional Nutrition -->
-              <div class="grid grid-cols-3 gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
-                  <div class="flex items-center gap-1.5 mb-1.5">
-                    <UIcon
-                      name="i-lucide-leaf"
-                      class="w-3.5 h-3.5 text-brandg-500 dark:text-brandg-400"
-                    />
-                    <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
-                      Fiber
-                    </p>
-                  </div>
-                  <p class="text-lg font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displayFiber, 1, 'g') }}
-                  </p>
-                </div>
-                <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
-                  <div class="flex items-center gap-1.5 mb-1.5">
-                    <UIcon
-                      name="i-lucide-candy"
-                      class="w-3.5 h-3.5 text-brand-400 dark:text-brand-300"
-                    />
-                    <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
-                      Sugar
-                    </p>
-                  </div>
-                  <p class="text-lg font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displaySugar, 1, 'g') }}
-                  </p>
-                </div>
-                <div class="rounded-lg bg-zinc-50 dark:bg-white/4 px-3 py-3">
-                  <div class="flex items-center gap-1.5 mb-1.5">
-                    <UIcon
-                      name="i-lucide-droplets"
-                      class="w-3.5 h-3.5 text-brandp-400 dark:text-brandp-300"
-                    />
-                    <p class="text-[0.625rem] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">
-                      Sodium
-                    </p>
-                  </div>
-                  <p class="text-lg font-bold text-zinc-900 dark:text-white">
-                    {{ formatMetricWithUnit(displaySodium, 0, 'mg') }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Transition>
-
-          <!-- Radar Chart View -->
-          <Transition
-            enter-active-class="transition-all duration-500 ease-out"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition-all duration-500 ease-out absolute inset-0"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95"
-          >
-            <div
-              v-if="showRadarChart"
-              class="py-4"
-            >
-              <NutrientRadarChart
-                :calories="toNumber(displayCalories)"
-                :protein="toNumber(displayProtein)"
-                :carbs="toNumber(displayCarbs)"
-                :fat="toNumber(displayFat)"
-                :fiber="toNumber(displayFiber)"
-                :sugar="toNumber(displaySugar)"
-                :sodium="toNumber(displaySodium)"
-              />
-            </div>
-          </Transition>
-        </div>
-
-        <div
-          v-if="displayNutrientRows.length"
-          class="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-700"
-        >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 bg-zinc-50/70 dark:bg-zinc-900/30 hover:bg-zinc-100 dark:hover:bg-zinc-800/50 transition-colors"
-            @click="showAllNutrients = !showAllNutrients"
-          >
-            <div class="text-left">
-              <h3 class="text-base font-semibold text-zinc-900 dark:text-white">
-                Detailed Nutrition
-              </h3>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                {{ showAllNutrients ? 'Hide full nutrient list' : 'Show full nutrient list' }}
-              </p>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-zinc-200/80 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300">
-                {{ showingPer100g ? t('recipeWrangler.detail.basisPer100g') : t('recipeWrangler.detail.basisPerServing') }}
-              </span>
-              <UIcon
-                :name="showAllNutrients ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-                class="w-5 h-5 text-zinc-600 dark:text-zinc-300"
-              />
-            </div>
-          </button>
-
-          <Transition
-            enter-active-class="transition-all duration-300 ease-out"
-            enter-from-class="opacity-0 -translate-y-1"
-            enter-to-class="opacity-100 translate-y-0"
-            leave-active-class="transition-all duration-200 ease-in"
-            leave-from-class="opacity-100 translate-y-0"
-            leave-to-class="opacity-0 -translate-y-1"
-          >
-            <div
-              v-if="showAllNutrients"
-              class="mt-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-700 shadow-sm bg-white/60 dark:bg-zinc-900/30"
-            >
-              <table class="min-w-full text-sm">
-                <thead class="bg-zinc-50/90 dark:bg-zinc-900/70">
-                  <tr>
-                    <th class="px-4 py-3 text-left font-semibold text-zinc-700 dark:text-zinc-300">
-                      Nutrient
-                    </th>
-                    <th class="px-4 py-3 text-right font-semibold text-zinc-700 dark:text-zinc-300">
-                      {{ showingPer100g ? t('recipeWrangler.detail.basisPer100g') : t('recipeWrangler.detail.basisPerServing') }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(nutrient, index) in displayNutrientRows"
-                    :key="`${nutrient.nutrient_code || nutrient.nutrient_name || 'n'}-${index}`"
-                    class="border-t border-zinc-200/80 dark:border-zinc-700 odd:bg-transparent even:bg-zinc-50/45 dark:even:bg-zinc-800/35"
-                  >
-                    <td class="px-4 py-2.5 text-zinc-800 dark:text-zinc-200 font-medium">
-                      {{ nutrient.display_label }}
-                    </td>
-                    <td class="px-4 py-2 text-right font-medium text-zinc-900 dark:text-white">
-                      {{ formatNutrientAmount(nutrientAmountOnBasis(nutrient.amount_per_serving), nutrient.unit_name, nutrient) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </Transition>
-        </div>
-
-        <div
-          v-if="!profilePending"
-          class="mt-6"
-        >
-          <button
-            v-if="(!showProfilingDetails || profilingLoading) && profilingDetailRows.length === 0"
-            type="button"
-            :disabled="profilingLoading"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            @click="toggleNutritionProfilingDetails"
-          >
-            <UIcon
-              :name="profilingLoading ? 'i-lucide-loader-2' : 'i-lucide-microscope'"
-              :class="['w-4 h-4', profilingLoading ? 'animate-spin' : '']"
-            />
-            <span>{{ profilingLoading ? 'Loading profiling data…' : 'Load ingredient profiling' }}</span>
-          </button>
-          <p
-            v-if="profilingError"
-            class="mt-2 text-xs text-red-600 dark:text-red-400"
-          >
-            {{ profilingError }}
-          </p>
-        </div>
-      </section>
+      </div>
 
       <!-- More like this -->
-      <div
-        v-if="showRelated"
-        class="mt-2 sm:mt-4"
-      >
+      <div v-if="showRelated" class="mt-10 sm:mt-12">
         <RecipesRecipeStrip
           :title="relatedTitle"
           :subtitle="relatedSubtitle"
@@ -1639,6 +1580,92 @@
           </div>
         </template>
       </UModal>
+
+      <UModal
+        v-model:open="showAdaptModal"
+        :ui="{ content: 'max-w-2xl' }"
+      >
+        <template #content>
+          <div class="p-6 sm:p-7 bg-white dark:bg-zinc-900 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div class="mb-5">
+              <h3 class="text-xl font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
+                <UIcon
+                  name="i-lucide-sparkles"
+                  class="w-5 h-5 text-brandg-600 dark:text-brandg-400"
+                />
+                {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
+              </h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                {{ t('recipeWrangler.detail.adaptation.panelSubtitle') }}
+              </p>
+            </div>
+
+            <!-- Mode tabs -->
+            <RecipesAdaptationControls
+              v-model:goal="adaptGoal"
+              v-model:cost="adaptCost"
+              v-model:time="adaptTime"
+              :restrictions="adaptRestrictions ?? undefined"
+              class="mb-5"
+            />
+
+            <div
+              class="space-y-3"
+              data-flows="recipes-adapt-results"
+            >
+              <RecipesAdaptationResult
+                :adaptation="adaptResult"
+                :loading="adaptLoading || !adaptStarted"
+                :pending="adaptPending"
+                :error="adaptError"
+                :region="selectedRegion"
+                @retry="retryAdaptation"
+              >
+                <template
+                  v-if="currentMemberId && canSaveAdaptation(adaptResult)"
+                  #actions
+                >
+                  <div class="flex flex-col items-end gap-1">
+                    <p
+                      v-if="adaptSaveError"
+                      class="text-xs text-red-600 dark:text-red-400"
+                    >
+                      {{ adaptSaveError }}
+                    </p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                      {{ savedAdaptation
+                        ? t('recipeWrangler.detail.adaptation.saveHintReplace')
+                        : t('recipeWrangler.detail.adaptation.saveHint') }}
+                    </p>
+                    <button
+                      type="button"
+                      data-flows="recipes-adapt-save"
+                      :disabled="adaptSaving"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60"
+                      @click="adaptResult && saveAdaptedRecipe(adaptResult)"
+                    >
+                      <UIcon
+                        :name="adaptSaving ? 'i-lucide-loader-2' : 'i-lucide-bookmark-plus'"
+                        :class="['w-3.5 h-3.5', adaptSaving ? 'animate-spin' : '']"
+                      />
+                      {{ t('recipeWrangler.detail.adaptation.save') }}
+                    </button>
+                  </div>
+                </template>
+              </RecipesAdaptationResult>
+
+              <p class="text-xs text-zinc-400 dark:text-zinc-500 flex items-start gap-1.5">
+                <UIcon
+                  name="i-lucide-info"
+                  class="w-3.5 h-3.5 flex-shrink-0 mt-0.5"
+                />
+                {{ t('recipeWrangler.detail.adaptation.note') }}
+              </p>
+            </div>
+          </div>
+        </template>
+      </UModal>
+
     </main>
   </div>
 </template>
@@ -1666,7 +1693,7 @@ import type {
 } from '~/services/recipeApi'
 import type { MemberAdaptedRecipe } from '~/services/memberAdaptedRecipesApi'
 import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
-import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, defaultAdaptationGoal } from '~/utils/adaptation'
+import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation } from '~/utils/adaptation'
 import { getCostLevel } from '~/utils/costCategory'
 import { getSustainabilityLevel } from '~/utils/sustainabilityLevel'
 import { formatDishTypeLabel, getDishTypeIcon, normalizeDishTypes } from '~/utils/dishTypes'
@@ -1750,6 +1777,7 @@ const compositionTableLabel = computed(() => COMPOSITION_TABLES[selectedRegion.v
  */
 const { table: compositionTable, resolve: resolveCompositionTable } = useRegionCompositionTable()
 
+
 const checkedIngredients = ref<Record<number, boolean>>({})
 const checkedInstructions = ref<Record<number, boolean>>({})
 const showRadarChart = ref(false)
@@ -1771,31 +1799,13 @@ const substituteError = ref<string | null>(null)
 const substituteResult = ref<RecipeSubstituteResult | null>(null)
 const substituteTarget = ref<string>('')
 
-// --- Recipe adaptation: the inline "Make it yours" panel ---
-// Asked automatically once the recipe has loaded; cached per goal, budget,
-// time, region and restrictions, and a superseded request is aborted.
+// --- Recipe adaptation (improvement suggestions) ---
+const showAdaptModal = ref(false)
 const {
-  goal: adaptGoal,
-  cost: adaptCost,
-  time: adaptTime,
-  restrictions: adaptRestrictions,
-  result: adaptResult,
-  loading: adaptLoading,
-  pending: adaptPending,
-  error: adaptError,
-  started: adaptStarted,
-  start: startAdaptation,
-  reset: resetAdaptation,
-  retry: retryAdaptation
-} = useRecipeAdaptation({
-  recipeId: () => recipeId.value,
-  region: () => selectedRegion.value
-})
-// Whether the ingredients and steps below show the adapted version.
-const viewingAdapted = ref(false)
-// The recipe the opening goal was picked for, so a region switch keeps the member's choice.
-let adaptGoalPickedFor: string | null = null
-const showAllChips = ref(false)
+  goal: adaptGoal, cost: adaptCost, time: adaptTime, restrictions: adaptRestrictions,
+  result: adaptResult, loading: adaptLoading, pending: adaptPending, error: adaptError,
+  started: adaptStarted, start: startAdaptation, reset: resetAdaptation, retry: retryAdaptation
+} = useRecipeAdaptation({ recipeId: () => recipeId.value, region: () => selectedRegion.value })
 
 // --- Saved adapted recipe (owner-scoped, per household member) ---
 const savedAdaptation = ref<MemberAdaptedRecipe | null>(null)
@@ -2543,8 +2553,8 @@ const loadRecipe = async () => {
     showSubstituteModal.value = false
     substituteResult.value = null
     substituteError.value = null
+    showAdaptModal.value = false
     resetAdaptation()
-    viewingAdapted.value = false
     savedAdaptation.value = null
     adaptSaveError.value = null
 
@@ -2555,11 +2565,13 @@ const loadRecipe = async () => {
       if (profilingDetailRows.value.length > 0) {
         showProfilingDetails.value = true
       }
-      // Owner-scoped extra: the member's saved adaptation of this recipe.
+      // Owner-scoped extras: the member's saved adaptation of this recipe,
+      // and (for low Nutri-Score recipes) prefetched improvement suggestions
+      // so the nudge can surface the top one.
       void loadSavedAdaptation()
-      // The default answer: an unrestricted request with no options is served
-      // from storage, so it is there almost at once.
-      void beginAdaptation()
+      if (showImproveNudge.value) {
+        void startAdaptation('nutrition')
+      }
       // Below the fold, and neither blocks the recipe: the strip has its own
       // loading state and the table link only decorates a line that already
       // reads correctly without it.
@@ -2767,81 +2779,30 @@ const substitutionSourceLabel = computed(() => {
 })
 
 // Adaptation needs a persisted profiling trace (per-ingredient details) —
-// exactly what the backgrounded profiling job produces. Until it lands, the
-// adapt endpoints 404, so the panel waits for it.
+// exactly what the backgrounded profiling job produces.
 const adaptAvailable = computed(() =>
   !profilePending.value && (recipe.value?.nutrition_profiling_details?.length ?? 0) > 0
 )
 
-const beginAdaptation = async () => {
-  if (!adaptAvailable.value || !recipe.value) return
-  const id = recipe.value.recipe_id
-  // Nutrition for a C, D or E recipe; combined for the rest.
-  const openingGoal = adaptGoalPickedFor === id ? undefined : defaultAdaptationGoal(nutriScoreGrade.value)
-  adaptGoalPickedFor = id
-  await startAdaptation(openingGoal)
+const openAdaptModal = () => {
+  if (!adaptAvailable.value) return
+  showAdaptModal.value = true
+  if (!adaptStarted.value) void startAdaptation('nutrition')
 }
 
-const scrollToAdapt = () => {
-  const target = document.getElementById('adapt')
-  if (!target) return
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  // Hand the keyboard to the panel, so Tab goes to its controls.
-  target.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus({ preventScroll: true })
-}
-
-// --- The adapted version, in place ---
-const adaptedAnswer = computed<RecipeAdaptation | null>(() =>
-  canSaveAdaptation(adaptResult.value) ? adaptResult.value : null
+// --- Improve nudge (low Nutri-Score recipes) ---
+const showImproveNudge = computed(() =>
+  adaptAvailable.value && (nutriScoreGrade.value === 'D' || nutriScoreGrade.value === 'E')
 )
-const showingAdapted = computed(() => viewingAdapted.value && adaptedAnswer.value !== null)
-const changedLineSet = computed(() => new Set(adaptedAnswer.value?.adapted?.changed_positions ?? []))
 
-// Adapted lines are whole lines ("200 g brown rice"), index-aligned with the
-// ingredients. The server's scaler works on a measurement, not a whole line, so
-// a changed line keeps the quantities of the recipe's own servings (the page
-// says so) while every unchanged row scales as before.
-// When the lines do not line up one to one with the ingredients (rare), the
-// adapted lines are listed as they are instead of being laid over the originals.
-const adaptedLinesAligned = computed(() =>
-  (adaptedAnswer.value?.adapted?.lines?.length ?? 0) === (recipe.value?.ingredients?.length ?? -1))
-const adaptedLineFor = (index: number): string | null => {
-  if (!showingAdapted.value || !adaptedLinesAligned.value || !changedLineSet.value.has(index)) return null
-  const line = adaptedAnswer.value?.adapted?.lines?.[index]
-  return line ? String(line) : null
-}
-
-const stepRows = computed<Array<{ text: string, original: string, changed: boolean }>>(() => {
-  const original = (recipe.value?.instructions ?? []).map(step => String(step ?? ''))
-  const adaptedSteps = showingAdapted.value ? adaptedAnswer.value?.adapted?.steps : null
-  if (!adaptedSteps?.length) return original.map(text => ({ text, original: '', changed: false }))
-  const marked = new Set(adaptedAnswer.value?.adapted?.changed_steps ?? [])
-  const aligned = adaptedSteps.length === original.length
-  return adaptedSteps.map((text, index) => {
-    const differs = aligned && text !== original[index]
-    const changed = marked.has(index) || differs
-    return { text: String(text), original: changed && differs ? original[index] ?? '' : '', changed }
-  })
+// The nutrition result's own tip, with the grade it would reach when that
+// beats the current one.
+const nudgeTopSuggestion = computed(() => {
+  const result = adaptGoal.value === 'nutrition' ? adaptResult.value : null
+  const headline = result?.status === 'adapted' ? result.benefit?.tip || '' : ''
+  if (!headline) return ''
+  return headline
 })
-
-// Hero chips: cuisine, mood, flavour, food group, then the free tags.
-const HERO_CHIP_LIMIT = 6
-const heroChips = computed(() => [
-  ...annotationGroups.value.flatMap(group => group.chips.map(chip => ({
-    key: `${group.key}-${chip.value}`,
-    label: chip.label,
-    emoji: chip.emoji
-  }))),
-  ...displayRecipeTags.value.map(tag => ({ key: `tag-${tag.raw}`, label: tag.label, emoji: '' }))
-])
-const visibleHeroChips = computed(() =>
-  showAllChips.value ? heroChips.value : heroChips.value.slice(0, HERO_CHIP_LIMIT))
-
-const overlayButtonClass = 'flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-md backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brandg-500 pointer-coarse:h-11 pointer-coarse:w-11 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:bg-zinc-900'
-const factTileClass = 'flex flex-col gap-1.5 rounded-2xl border border-zinc-200 bg-white px-3.5 py-3 dark:border-zinc-700 dark:bg-zinc-800'
-const factLabelClass = 'flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400'
-const factValueClass = 'text-2xl font-bold leading-none text-zinc-900 dark:text-white'
 
 // --- Save / remove the adapted recipe (owner-scoped) ---
 const currentMemberId = computed(() => householdStore.currentMember?.id || null)
