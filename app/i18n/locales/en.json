@@ -607,21 +607,11 @@
         "note": "Substitutes keep the original quantity — adjust to taste."
       },
       "adaptation": {
-        "improve": "Improve",
-        "unavailable": "Available once the nutrition profile is ready — check the nutrients box above",
-        "action": "Get smart suggestions to improve this recipe",
-        "title": "Improve This Recipe",
-        "subtitle": "Suggestions for nutrition, sustainability, cost and cooking time, checked against your allergies and diet",
-        "modeNutrition": "Nutrition",
-        "modeSustainability": "Sustainability",
-        "loading": "Analyzing the recipe… this can take up to a minute",
+        "unavailable": "Available once the nutrition profile is ready. Check the nutrition card below.",
+        "loading": "Looking for the best change…",
         "error": "No suggestions are available for this recipe.",
         "retry": "Try again",
-        "note": "Suggestions are estimates based on ingredient data — use your judgement when cooking.",
-        "nudgeTitle": "This recipe could be healthier",
-        "nudgeSubtitle": "Learn how to improve this recipe with smart ingredient suggestions.",
-        "nudgeSuggestion": "{headline} — could reach Nutri-Score {grade}.",
-        "nudgeCta": "See how",
+        "note": "Suggestions are estimates based on ingredient data. Use your judgement when cooking.",
         "adaptedSuffix": "(adapted)",
         "save": "Save adapted recipe",
         "saveHint": "Saves your personal version — only you can see it.",
@@ -630,8 +620,6 @@
         "savedBanner": "You saved an adapted version:",
         "savedNote": "FoodChat will use your adapted version when planning meals.",
         "remove": "Remove",
-        "modeCost": "Cost",
-        "modeTime": "Time",
         "noSuggestion": "We found nothing worth changing for this goal.",
         "notScored": "This recipe could not be assessed for this goal.",
         "notSuitable": "This recipe already conflicts with your allergies or diet",
@@ -641,7 +629,6 @@
         "fullIngredients": "Ingredients",
         "fullSteps": "Steps",
         "metricCo2e": "Climate footprint",
-        "metricCost": "Cost",
         "perServing": "per serving",
         "flagIndicative": "Indicative prices",
         "flagUnreviewed": "Not reviewed yet",
@@ -654,7 +641,70 @@
           "vegan": "vegan",
           "vegetarian": "vegetarian",
           "pescatarian": "pescatarian"
-        }
+        },
+        "pending": "Working this out for the first time. This can take a minute or two.",
+        "homeRegion": "Worked out with the food composition table of the recipe's home region ({home}). Figures can differ a little from those on this page ({requested}).",
+        "regions": {
+          "IE": "Ireland",
+          "HU": "Hungary",
+          "SI": "Slovenia",
+          "EU": "EU"
+        },
+        "stillWorking": "Still working this out…",
+        "cta": "Make it yours",
+        "panelTitle": "Make it yours",
+        "panelSubtitle": "We suggest a small ingredient swap that improves this recipe, or similar recipes that do better.",
+        "goalLabel": "What should it improve?",
+        "goalNutrition": "Healthier",
+        "goalSustainability": "Greener",
+        "goalCombined": "Both",
+        "budgetLabel": "Budget",
+        "timeLabel": "Time",
+        "budget": {
+          "any": "No limit",
+          "same": "Keep the same cost",
+          "cheaper": "Make it cheaper"
+        },
+        "time": {
+          "any": "Any time",
+          "same": "No longer than now",
+          "faster": "Faster"
+        },
+        "forYou": "For you",
+        "forYouHint": "Add your allergies and diet to your profile so every suggestion respects them.",
+        "forYouLink": "Open profile",
+        "serveWithTitle": "Serve it with",
+        "serveWithGrams": "{grams} g per serving",
+        "alternativesTitle": "Try these instead",
+        "alternativesMore": "Or try these instead",
+        "alreadyHealthy": "Already a healthy choice",
+        "alreadyHealthyMore": "Already a healthy choice. You might also like…",
+        "nutrientsTitle": "Per serving, before and after",
+        "nutrients": {
+          "energy": "Energy",
+          "protein": "Protein",
+          "fibre": "Fibre",
+          "saturatedFat": "Saturated fat",
+          "sugar": "Sugar",
+          "sodium": "Sodium"
+        },
+        "swapsTitle": "What changes",
+        "notesTitle": "Cooking notes",
+        "oneGoalNutrition": "Improves nutrition only",
+        "oneGoalSustainability": "Lowers the footprint only",
+        "costCheck": {
+          "same": "Same cost",
+          "lower": "Costs less",
+          "changed": "Cost changes",
+          "unknown": "Cost not checked"
+        },
+        "metricNutriScore": "Nutri-Score",
+        "metricOther": "Change",
+        "showAdapted": "Show adapted recipe",
+        "backToOriginal": "Back to original",
+        "viewingAdapted": "Viewing the adapted version",
+        "adaptedBadge": "Adapted",
+        "unscaledNote": "Changed lines keep their quantities for {n} servings; the other lines are scaled."
       },
       "sustainability": {
         "label": "Sustainability",
@@ -677,7 +727,15 @@
       },
       "share": "Share",
       "shareCopied": "Link copied",
-      "shareFailed": "Could not copy the link"
+      "shareFailed": "Could not copy the link",
+      "hero": {
+        "time": "Time",
+        "servings": "Servings",
+        "footprint": "Footprint",
+        "moreTags": "+{n} more",
+        "fewerTags": "Show less"
+      },
+      "nutritionFootprint": "Nutrition & footprint"
     },
     "comparePage": {
       "pageTitle": "Compare Recipes - RecipeWrangler",

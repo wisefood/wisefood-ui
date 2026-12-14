@@ -9,81 +9,32 @@
     out rather than the instant it was asked to.
   -->
   <DefineBody>
-    <!-- Modes -->
-    <div
-      class="flex flex-wrap gap-1.5 mb-3"
-      data-flows="foodchat-adapt-modes"
-    >
-      <button
-        v-for="m in modes"
-        :key="m.value"
-        type="button"
-        :disabled="loading"
-        :class="[
-          'inline-flex items-center gap-1 px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:px-4 rounded-full text-[0.6875rem] pointer-coarse:text-xs font-medium border transition-colors',
-          mode === m.value
-            ? 'bg-brandp-500 text-white border-brandp-500'
-            : 'bg-white dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border-gray-200 dark:border-zinc-700 hover:border-brandp-400',
-          loading ? 'opacity-60 cursor-not-allowed' : ''
-        ]"
-        @click="setMode(m.value)"
-      >
-        <UIcon
-          :name="m.icon"
-          class="w-3 h-3"
-        />
-        {{ m.label }}
-      </button>
-    </div>
-
-    <!-- Loading -->
-    <div
-      v-if="loading"
-      class="py-8 text-center"
-    >
-      <UIcon
-        name="i-lucide-loader-2"
-        class="w-6 h-6 text-brandp-400 animate-spin mx-auto mb-2"
+    <div class="space-y-4">
+      <!-- Goal, budget and time -->
+      <RecipesAdaptationControls
+        v-model:goal="goal"
+        v-model:cost="cost"
+        v-model:time="time"
+        :restrictions="restrictions ?? undefined"
+        flows-anchor="foodchat-adapt-modes"
       />
-      <p class="text-xs text-gray-400 dark:text-zinc-500">
-        {{ t('foodChatHome.adaptModal.loading') }}
-      </p>
-    </div>
 
-    <!-- Error -->
-    <div
-      v-else-if="error"
-      class="py-6 text-center space-y-2"
-    >
-      <UIcon
-        name="i-lucide-alert-circle"
-        class="w-6 h-6 text-amber-500 mx-auto"
-      />
-      <p class="text-xs text-gray-500 dark:text-zinc-400">
-        {{ error }}
-      </p>
-      <button
-        type="button"
-        class="min-h-11 px-3 text-[0.6875rem] pointer-coarse:text-xs text-brandp-500 hover:underline"
-        @click="loadAdaptation"
+      <!-- Result, loading, "still working" and a failed request -->
+      <RecipesAdaptationResult
+        :adaptation="result"
+        :loading="loading || !started"
+        :pending="pending"
+        :error="error"
+        :region="region"
+        @retry="retry"
       >
-        {{ t('recipeWrangler.detail.adaptation.retry') }}
-      </button>
-    </div>
-
-    <!-- Result -->
-    <div
-      v-else-if="result"
-      class="space-y-2"
-    >
-      <RecipesAdaptationResult :adaptation="result">
         <template
           v-if="canSaveAdaptation(result) && householdStore.currentMember?.id"
           #actions
         >
           <div class="flex justify-end">
             <span
-              v-if="savedMode === mode"
+              v-if="savedResult === result"
               class="inline-flex items-center gap-1 text-[0.6875rem] text-emerald-600 dark:text-emerald-400"
             >
               <UIcon
@@ -98,8 +49,8 @@
               class="inline-flex items-center gap-1 px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:px-4 text-[0.6875rem] pointer-coarse:text-xs rounded-full font-medium transition-colors
                      bg-brandp-500 text-white hover:bg-brandp-600
                      disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-500"
-              :disabled="saving"
-              @click="save(result)"
+              :disabled="saving || !result"
+              @click="result && save(result)"
             >
               <UIcon
                 v-if="saving"
@@ -118,7 +69,7 @@
         {{ saveError }}
       </p>
       <p
-        v-if="savedMode === mode"
+        v-if="savedResult && savedResult === result"
         class="text-[0.6875rem] font-light text-gray-400 dark:text-zinc-500 leading-snug"
       >
         {{ t('foodChatHome.adaptModal.savedHint') }}
@@ -175,7 +126,7 @@
     :title="t('foodChatHome.adaptModal.title')"
     :description="recipe?.title || '…'"
     :ui="{
-      content: 'max-w-md',
+      content: 'max-w-xl',
       footer: 'justify-between py-1.5'
     }"
     @after:leave="finishClose"
@@ -193,10 +144,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createReusableTemplate } from '@vueuse/core'
-import recipeApi, { resolveRecipeRegion, type Recipe, type RecipeAdaptation, type RecipeAdaptationMode } from '~/services/recipeApi'
+import recipeApi, { resolveRecipeRegion, type Recipe, type RecipeAdaptation } from '~/services/recipeApi'
 import memberAdaptedRecipesApi from '~/services/memberAdaptedRecipesApi'
-import { useMemberRestrictions } from '~/composables/useMemberRestrictions'
-import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation } from '~/utils/adaptation'
+import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
+import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, defaultAdaptationGoal } from '~/utils/adaptation'
+import { getNutriScoreGrade } from '~/utils/nutriScore'
 import { useHouseholdStore } from '~/stores/household'
 
 const props = defineProps<{ recipeId: string }>()
@@ -243,57 +195,38 @@ onBeforeUnmount(() => {
   if (closeTimer) clearTimeout(closeTimer)
 })
 
-const loading = ref(true)
-const error = ref<string | null>(null)
 const recipe = ref<Recipe | null>(null)
-const mode = ref<RecipeAdaptationMode>('nutrition')
-const results = ref<Partial<Record<RecipeAdaptationMode, RecipeAdaptation>>>({})
 const saving = ref(false)
-const savedMode = ref<RecipeAdaptationMode | null>(null)
+const savedResult = ref<RecipeAdaptation | null>(null)
 const saveError = ref<string | null>(null)
 
 const region = computed(() => resolveRecipeRegion(householdStore.currentHousehold?.region))
-const result = computed(() => results.value[mode.value] || null)
 
-const modes = computed(() => ([
-  { value: 'nutrition' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeNutrition'), icon: 'i-lucide-heart-pulse' },
-  { value: 'sustainability' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeSustainability'), icon: 'i-lucide-leaf' },
-  { value: 'cost' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeCost'), icon: 'i-lucide-piggy-bank' },
-  { value: 'time' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeTime'), icon: 'i-lucide-timer' }
-]))
+// The same asking, caching and cancelling as the recipe page's panel.
+const {
+  goal, cost, time, restrictions, result, loading, pending, error, started, start, retry
+} = useRecipeAdaptation({
+  recipeId: () => props.recipeId,
+  region: () => region.value
+})
 
-const { loadRestrictions } = useMemberRestrictions()
-
-async function loadAdaptation() {
-  const current = mode.value
-  loading.value = true
-  error.value = null
-  try {
-    const { allergens, diet } = await loadRestrictions()
-    results.value = {
-      ...results.value,
-      [current]: await recipeApi.getAdaptation(props.recipeId, { mode: current, region: region.value, allergens, diet })
-    }
-  } catch (err: unknown) {
-    error.value = (err as { message?: string })?.message || t('foodChatHome.adaptModal.error')
-  } finally {
-    loading.value = false
-  }
-}
-
-function setMode(next: RecipeAdaptationMode) {
-  if (loading.value || next === mode.value) return
-  mode.value = next
+watch([goal, cost, time], () => {
   saveError.value = null
-  error.value = null
-  if (!results.value[next]) void loadAdaptation()
-}
+})
 
 onMounted(async () => {
-  // The recipe is only the title and picture of the saved record; a failure to
-  // load it must not hide the suggestion.
-  void recipeApi.getRecipe(props.recipeId).then((r) => { recipe.value = r }).catch(() => {})
-  await loadAdaptation()
+  // The recipe is the title and picture of the saved record, and its Nutri-Score
+  // decides which goal to open with. A failure to load it must not hide the
+  // suggestion, so the goal then falls back to the one for an unknown grade.
+  try {
+    recipe.value = await recipeApi.getRecipe(props.recipeId, { region: region.value })
+  } catch {
+    recipe.value = null
+  }
+  const grade = getNutriScoreGrade(
+    recipe.value?.nutri_score_label ?? recipe.value?.nutri_score_raw ?? recipe.value?.nutri_score
+  )
+  await start(defaultAdaptationGoal(grade))
 })
 
 // Same payload as the RecipeWrangler detail page, so both entry points
@@ -314,7 +247,7 @@ async function save(adaptation: RecipeAdaptation) {
         base: { title: baseTitle, image_url: recipe.value?.image_url, nutri_score_label: null }
       })
     )
-    savedMode.value = adaptation.mode
+    savedResult.value = adaptation
     emit('saved')
   } catch (err: unknown) {
     saveError.value = (err as { message?: string })?.message || t('foodChatHome.adaptModal.error')

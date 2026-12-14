@@ -1,4 +1,12 @@
-import type { RecipeAdaptation, RecipeAdaptationSwap } from '~/services/recipeApi'
+import type {
+  RecipeAdaptation,
+  RecipeAdaptationAlternative,
+  RecipeAdaptationCost,
+  RecipeAdaptationMode,
+  RecipeAdaptationNote,
+  RecipeAdaptationSwap,
+  RecipeAdaptationTime
+} from '~/services/recipeApi'
 import type { AdaptedRecipePayload } from '~/services/memberAdaptedRecipesApi'
 import { getNutriScoreGrade } from '~/utils/nutriScore'
 
@@ -35,9 +43,24 @@ export interface AdaptedRecipeBase {
 }
 
 /**
+ * The Nutri-Score letters of an adapted answer: `nutri_score` first, the
+ * metric's grades as the older fallback. `after` is empty for an added food
+ * and for answers with no numbers.
+ */
+export const adaptationGrades = (
+  adaptation: RecipeAdaptation | null | undefined
+): { before: string | null, after: string | null } => {
+  const metric = adaptation?.benefit?.metric
+  return {
+    before: getNutriScoreGrade(adaptation?.nutri_score?.before) ?? getNutriScoreGrade(metric?.grade_before),
+    after: getNutriScoreGrade(adaptation?.nutri_score?.after) ?? getNutriScoreGrade(metric?.grade_after)
+  }
+}
+
+/**
  * The payload `memberAdaptedRecipesApi.saveAdaptedRecipe` stores for one
  * adaptation. FoodChat only overlays a non-empty `nutrition`, so it carries the
- * new grade for the nutrition mode and nothing for the others.
+ * new grade when the answer has one; `mode` is the goal that was asked for.
  */
 export const buildAdaptedRecipePayload = (
   adaptation: RecipeAdaptation,
@@ -45,16 +68,103 @@ export const buildAdaptedRecipePayload = (
 ): AdaptedRecipePayload => {
   const swap = firstSwap(adaptation)
   const pair = adaptation.benefit?.swap?.[0]
-  const grade = getNutriScoreGrade(adaptation.benefit?.metric?.grade_after)
+  const grade = adaptationGrades(adaptation).after
   return {
     mode: adaptation.mode,
     action: swap?.operation,
     original_ingredient: pair?.from || swap?.source_line,
     substitute_ingredient: pair?.to || swap?.candidate_label || null,
     ingredients: (adaptation.adapted?.lines ?? []).map(line => ({ name: line, measurement: '' })),
-    nutrition: adaptation.mode === 'nutrition' && grade ? { nutri_score_label: grade } : {},
+    nutrition: grade ? { nutri_score_label: grade } : {},
     region: context.region,
     suggestion: { headline: adaptation.benefit?.tip || '', reason: '' },
     base: context.base
+  }
+}
+
+/**
+ * The goal to open with: nutrition for a recipe scoring C, D or E in the
+ * region, else combined (an A or B recipe, or one with no grade, has most to
+ * gain on both).
+ */
+export const defaultAdaptationGoal = (grade: string | null | undefined): RecipeAdaptationMode =>
+  grade === 'C' || grade === 'D' || grade === 'E' ? 'nutrition' : 'combined'
+
+/**
+ * One cache key per question asked of the backend. Restrictions are part of
+ * it: the same recipe answers differently for a member with an allergy.
+ */
+export const adaptationCacheKey = (parts: {
+  goal: RecipeAdaptationMode
+  cost: RecipeAdaptationCost
+  time: RecipeAdaptationTime
+  region: string
+  allergens: string[]
+  diet: string | null
+}): string =>
+  [
+    parts.goal,
+    parts.cost,
+    parts.time,
+    parts.region,
+    [...parts.allergens].sort().join(','),
+    parts.diet || ''
+  ].join('|')
+
+/** `benefit.notes` entries are plain strings or `{kind, text}`; both come as text. */
+export const adaptationNoteText = (note: RecipeAdaptationNote | null | undefined): string => {
+  if (typeof note === 'string') return note.trim()
+  return String(note?.text || '').trim()
+}
+
+export const adaptationNotes = (adaptation: RecipeAdaptation): string[] =>
+  (adaptation.benefit?.notes ?? []).map(adaptationNoteText).filter(Boolean)
+
+/** `alternatives` carry the letter under a region-suffixed key. */
+const GRADE_KEYS: Record<string, string[]> = {
+  IE: ['nutri_score_ie'],
+  HU: ['nutri_score_hu'],
+  SI: ['nutri_score_slovenian', 'nutri_score_si'],
+  EU: ['nutri_score_eu']
+}
+
+export const alternativeGrade = (
+  alternative: RecipeAdaptationAlternative,
+  region: string | null | undefined
+): string | null => {
+  const keys = GRADE_KEYS[String(region || '').toUpperCase()] ?? []
+  for (const key of keys) {
+    const grade = getNutriScoreGrade(alternative[key])
+    if (grade) return grade
+  }
+  return null
+}
+
+/** The way an answer is shown, decided by `status`, `reason_code` and `alternatives`. */
+export type AdaptationView
+  = | 'adapted'
+    | 'serve_with'
+    | 'alternatives'
+    | 'already_healthy'
+    | 'not_suitable'
+    | 'nothing'
+    | 'pending'
+
+export const adaptationView = (adaptation: RecipeAdaptation): AdaptationView => {
+  switch (adaptation.status) {
+    case 'pending':
+      return 'pending'
+    case 'not_suitable_for_user':
+      return 'not_suitable'
+    case 'adapted':
+      return adaptation.serve_with ? 'serve_with' : 'adapted'
+    case 'no_suggestion':
+    case 'not_scored':
+      if (adaptation.serve_with) return 'serve_with'
+      if (adaptation.alternatives?.length) return adaptation.reason_code === 'already_healthy' ? 'already_healthy' : 'alternatives'
+      if (adaptation.reason_code === 'already_healthy') return 'already_healthy'
+      return 'nothing'
+    default:
+      return 'nothing'
   }
 }

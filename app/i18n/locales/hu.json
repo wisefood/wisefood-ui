@@ -607,21 +607,11 @@
         "note": "A helyettesítő az eredeti mennyiséget használja — ízlés szerint módosítsd."
       },
       "adaptation": {
-        "improve": "Javítás",
-        "unavailable": "A tápanyagprofil elkészülte után érhető el — nézd meg a fenti tápanyag dobozt",
-        "action": "Intelligens javaslatok a recept javításához",
-        "title": "Recept javítása",
-        "subtitle": "Javaslatok a táplálkozásra, fenntarthatóságra, költségre és főzési időre, az allergiáid és az étrended figyelembevételével",
-        "modeNutrition": "Táplálkozás",
-        "modeSustainability": "Fenntarthatóság",
-        "loading": "A recept elemzése… akár egy percig is eltarthat",
+        "unavailable": "Akkor érhető el, amikor a tápértékprofil elkészült. Nézd meg az alábbi tápérték-kártyát.",
+        "loading": "A legjobb változtatást keressük…",
         "error": "Ehhez a recepthez nincsenek elérhető javaslatok.",
         "retry": "Próbáld újra",
-        "note": "A javaslatok a hozzávaló-adatokon alapuló becslések — főzés közben használd a saját ítélőképességed.",
-        "nudgeTitle": "Ez a recept egészségesebb is lehetne",
-        "nudgeSubtitle": "Tudd meg, hogyan javítható ez a recept intelligens hozzávaló-javaslatokkal.",
-        "nudgeSuggestion": "{headline} — elérhetné a(z) {grade} Nutri-Score értékelést.",
-        "nudgeCta": "Mutasd, hogyan",
+        "note": "A javaslatok a hozzávalók adatain alapuló becslések. Főzés közben használd a józan ítélőképességedet.",
         "adaptedSuffix": "(módosított)",
         "save": "Módosított recept mentése",
         "saveHint": "A személyes verziódat menti — csak te láthatod.",
@@ -630,8 +620,6 @@
         "savedBanner": "Mentettél egy módosított verziót:",
         "savedNote": "A FoodChat a módosított verziódat használja az étkezések tervezésénél.",
         "remove": "Eltávolítás",
-        "modeCost": "Költség",
-        "modeTime": "Idő",
         "noSuggestion": "Ehhez a célhoz nem találtunk érdemi módosítást.",
         "notScored": "Ezt a receptet ehhez a célhoz nem lehetett értékelni.",
         "notSuitable": "Ez a recept már most ütközik az allergiáiddal vagy az étrendeddel",
@@ -641,7 +629,6 @@
         "fullIngredients": "Hozzávalók",
         "fullSteps": "Lépések",
         "metricCo2e": "Klímalábnyom",
-        "metricCost": "Költség",
         "perServing": "adagonként",
         "flagIndicative": "Tájékoztató árak",
         "flagUnreviewed": "Még nincs ellenőrizve",
@@ -654,7 +641,70 @@
           "vegan": "vegán",
           "vegetarian": "vegetáriánus",
           "pescatarian": "peszketáriánus"
-        }
+        },
+        "pending": "Ezt most számoljuk ki először. Egy-két percig is eltarthat.",
+        "homeRegion": "A recept származási régiójának ({home}) tápanyagtáblázata alapján számoltuk. Az értékek kissé eltérhetnek az ezen az oldalon látottaktól ({requested}).",
+        "regions": {
+          "IE": "Írország",
+          "HU": "Magyarország",
+          "SI": "Szlovénia",
+          "EU": "EU"
+        },
+        "stillWorking": "Még dolgozunk rajta…",
+        "cta": "Tedd a magadévá",
+        "panelTitle": "Tedd a magadévá",
+        "panelSubtitle": "Egy apró hozzávalócserét javasolunk, amitől jobb lesz a recept, vagy hasonló recepteket, amelyek jobbak nála.",
+        "goalLabel": "Min javítsunk?",
+        "goalNutrition": "Egészségesebb",
+        "goalSustainability": "Zöldebb",
+        "goalCombined": "Mindkettő",
+        "budgetLabel": "Költségkeret",
+        "timeLabel": "Idő",
+        "budget": {
+          "any": "Nincs korlát",
+          "same": "Ugyanannyiba kerüljön",
+          "cheaper": "Legyen olcsóbb"
+        },
+        "time": {
+          "any": "Bármennyi idő",
+          "same": "Ne tartson tovább, mint most",
+          "faster": "Gyorsabb"
+        },
+        "forYou": "Neked",
+        "forYouHint": "Add meg az allergiáidat és az étrendedet a profilodban, hogy minden javaslat figyelembe vegye őket.",
+        "forYouLink": "Profil megnyitása",
+        "serveWithTitle": "Kínáld mellé",
+        "serveWithGrams": "{grams} g adagonként",
+        "alternativesTitle": "Próbáld inkább ezeket",
+        "alternativesMore": "Vagy próbáld ezeket",
+        "alreadyHealthy": "Már most is egészséges választás",
+        "alreadyHealthyMore": "Már most is egészséges választás. Ezek is tetszhetnek…",
+        "nutrientsTitle": "Adagonként, előtte és utána",
+        "nutrients": {
+          "energy": "Energia",
+          "protein": "Fehérje",
+          "fibre": "Rost",
+          "saturatedFat": "Telített zsír",
+          "sugar": "Cukor",
+          "sodium": "Nátrium"
+        },
+        "swapsTitle": "Mi változik",
+        "notesTitle": "Főzési megjegyzések",
+        "oneGoalNutrition": "Csak a tápértéken javít",
+        "oneGoalSustainability": "Csak a lábnyomot csökkenti",
+        "costCheck": {
+          "same": "Ugyanannyiba kerül",
+          "lower": "Olcsóbb",
+          "changed": "A költség változik",
+          "unknown": "A költség nincs ellenőrizve"
+        },
+        "metricNutriScore": "Nutri-Score",
+        "metricOther": "Változás",
+        "showAdapted": "Átalakított recept megjelenítése",
+        "backToOriginal": "Vissza az eredetihez",
+        "viewingAdapted": "Az átalakított változatot látod",
+        "adaptedBadge": "Átalakítva",
+        "unscaledNote": "A módosított sorok mennyiségei {n} adagra szólnak; a többi sor átszámolva jelenik meg."
       },
       "sustainability": {
         "label": "Fenntarthatóság",
@@ -677,7 +727,15 @@
       },
       "share": "Megosztás",
       "shareCopied": "Link kimásolva",
-      "shareFailed": "A linket nem sikerült kimásolni"
+      "shareFailed": "A linket nem sikerült kimásolni",
+      "hero": {
+        "time": "Idő",
+        "servings": "Adag",
+        "footprint": "Lábnyom",
+        "moreTags": "+{n} további",
+        "fewerTags": "Kevesebb"
+      },
+      "nutritionFootprint": "Tápérték és lábnyom"
     },
     "comparePage": {
       "pageTitle": "Receptek összehasonlítása - RecipeWrangler",

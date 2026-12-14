@@ -462,10 +462,10 @@
           </span>
           <div class="min-w-0">
             <p class="text-sm font-semibold text-zinc-900 dark:text-white">
-              {{ t('recipeWrangler.detail.adaptation.nudgeTitle') }}
+              {{ t('recipeWrangler.detail.adaptation.cta') }}
             </p>
             <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-              {{ nudgeTopSuggestion || t('recipeWrangler.detail.adaptation.nudgeSubtitle') }}
+              {{ nudgeTopSuggestion || t('recipeWrangler.detail.adaptation.panelSubtitle') }}
             </p>
           </div>
         </div>
@@ -478,7 +478,7 @@
             name="i-lucide-sparkles"
             class="w-4 h-4"
           />
-          {{ t('recipeWrangler.detail.adaptation.nudgeCta') }}
+          {{ t('recipeWrangler.detail.adaptation.cta') }}
         </button>
       </div>
 
@@ -929,7 +929,7 @@
                   {{ recipeCopied ? t('recipeWrangler.detail.copiedRecipe') : t('recipeWrangler.detail.copyRecipe') }}
                 </button>
                 <UTooltip
-                  :text="t('recipeWrangler.detail.adaptation.action')"
+                  :text="t('recipeWrangler.detail.adaptation.cta')"
                   :disabled="!adaptAvailable"
                 >
                   <button
@@ -943,7 +943,7 @@
                       name="i-lucide-sparkles"
                       class="w-3.5 h-3.5"
                     />
-                    {{ t('recipeWrangler.detail.adaptation.improve') }}
+                    {{ t('recipeWrangler.detail.adaptation.cta') }}
                   </button>
                 </UTooltip>
               </div>
@@ -1593,103 +1593,46 @@
                   name="i-lucide-sparkles"
                   class="w-5 h-5 text-brandg-600 dark:text-brandg-400"
                 />
-                {{ t('recipeWrangler.detail.adaptation.title') }}
+                {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
               </h3>
               <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-                {{ t('recipeWrangler.detail.adaptation.subtitle') }}
+                {{ t('recipeWrangler.detail.adaptation.panelSubtitle') }}
               </p>
             </div>
 
             <!-- Mode tabs -->
-            <div
-              class="flex flex-wrap gap-2 mb-5"
-              data-flows="recipes-adapt-modes"
-            >
-              <button
-                v-for="mode in adaptModes"
-                :key="mode.value"
-                type="button"
-                :disabled="adaptLoading"
-                :class="[
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
-                  adaptMode === mode.value
-                    ? 'bg-brandg-600 text-white border-brandg-600'
-                    : 'bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-brandg-400',
-                  adaptLoading ? 'opacity-60 cursor-not-allowed' : ''
-                ]"
-                @click="setAdaptMode(mode.value)"
-              >
-                <UIcon
-                  :name="mode.icon"
-                  class="w-3.5 h-3.5"
-                />
-                {{ mode.label }}
-              </button>
-            </div>
+            <RecipesAdaptationControls
+              v-model:goal="adaptGoal"
+              v-model:cost="adaptCost"
+              v-model:time="adaptTime"
+              :restrictions="adaptRestrictions ?? undefined"
+              class="mb-5"
+            />
 
-            <!-- Loading -->
             <div
-              v-if="adaptLoading"
-              class="py-10 flex flex-col items-center gap-3"
-            >
-              <UIcon
-                name="i-lucide-loader-2"
-                class="w-8 h-8 text-brandg-500 animate-spin"
-              />
-              <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                {{ t('recipeWrangler.detail.adaptation.loading') }}
-              </p>
-            </div>
-
-            <!-- Error -->
-            <div
-              v-else-if="adaptError"
-              class="py-6"
-            >
-              <div class="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 flex items-start gap-3">
-                <UIcon
-                  name="i-lucide-triangle-alert"
-                  class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
-                />
-                <p class="text-sm text-amber-800 dark:text-amber-200">
-                  {{ adaptError }}
-                </p>
-              </div>
-              <button
-                type="button"
-                class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors"
-                @click="loadAdaptation"
-              >
-                <UIcon
-                  name="i-lucide-rotate-cw"
-                  class="w-4 h-4"
-                />
-                {{ t('recipeWrangler.detail.adaptation.retry') }}
-              </button>
-            </div>
-
-            <!-- Result -->
-            <div
-              v-else-if="adaptResult"
-              class="space-y-4"
+              class="space-y-3"
               data-flows="recipes-adapt-results"
             >
-              <RecipesAdaptationResult :adaptation="adaptResult">
+              <RecipesAdaptationResult
+                :adaptation="adaptResult"
+                :loading="adaptLoading || !adaptStarted"
+                :pending="adaptPending"
+                :error="adaptError"
+                :region="selectedRegion"
+                @retry="retryAdaptation"
+              >
                 <template
                   v-if="currentMemberId && canSaveAdaptation(adaptResult)"
                   #actions
                 >
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-col items-end gap-1">
                     <p
                       v-if="adaptSaveError"
-                      class="text-xs text-red-500 dark:text-red-400"
+                      class="text-xs text-red-600 dark:text-red-400"
                     >
                       {{ adaptSaveError }}
                     </p>
-                    <p
-                      v-else
-                      class="text-[0.625rem] text-zinc-400 dark:text-zinc-500"
-                    >
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">
                       {{ savedAdaptation
                         ? t('recipeWrangler.detail.adaptation.saveHintReplace')
                         : t('recipeWrangler.detail.adaptation.saveHint') }}
@@ -1698,8 +1641,8 @@
                       type="button"
                       data-flows="recipes-adapt-save"
                       :disabled="adaptSaving"
-                      class="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-brandg-600 hover:bg-brandg-700 disabled:opacity-60 text-white transition-colors"
-                      @click="saveAdaptedRecipe(adaptResult)"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-brandg-600 hover:bg-brandg-700 text-white transition-colors disabled:opacity-60"
+                      @click="adaptResult && saveAdaptedRecipe(adaptResult)"
                     >
                       <UIcon
                         :name="adaptSaving ? 'i-lucide-loader-2' : 'i-lucide-bookmark-plus'"
@@ -1742,7 +1685,6 @@ import type {
   PipelineTraceWeightDetail,
   Recipe,
   RecipeAdaptation,
-  RecipeAdaptationMode,
   RecipeNutrient,
   RecipeNutritionProfilingDetail,
   RecipeProfileResult,
@@ -1750,8 +1692,8 @@ import type {
   RecipeSubstituteResult
 } from '~/services/recipeApi'
 import type { MemberAdaptedRecipe } from '~/services/memberAdaptedRecipesApi'
-import { useMemberRestrictions } from '~/composables/useMemberRestrictions'
-import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, formatAdaptGrade } from '~/utils/adaptation'
+import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
+import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation } from '~/utils/adaptation'
 import { getCostLevel } from '~/utils/costCategory'
 import { getSustainabilityLevel } from '~/utils/sustainabilityLevel'
 import { formatDishTypeLabel, getDishTypeIcon, normalizeDishTypes } from '~/utils/dishTypes'
@@ -1859,10 +1801,11 @@ const substituteTarget = ref<string>('')
 
 // --- Recipe adaptation (improvement suggestions) ---
 const showAdaptModal = ref(false)
-const adaptMode = ref<RecipeAdaptationMode>('nutrition')
-const adaptLoading = ref(false)
-const adaptError = ref<string | null>(null)
-const adaptResults = ref<Partial<Record<RecipeAdaptationMode, RecipeAdaptation>>>({})
+const {
+  goal: adaptGoal, cost: adaptCost, time: adaptTime, restrictions: adaptRestrictions,
+  result: adaptResult, loading: adaptLoading, pending: adaptPending, error: adaptError,
+  started: adaptStarted, start: startAdaptation, reset: resetAdaptation, retry: retryAdaptation
+} = useRecipeAdaptation({ recipeId: () => recipeId.value, region: () => selectedRegion.value })
 
 // --- Saved adapted recipe (owner-scoped, per household member) ---
 const savedAdaptation = ref<MemberAdaptedRecipe | null>(null)
@@ -2611,8 +2554,7 @@ const loadRecipe = async () => {
     substituteResult.value = null
     substituteError.value = null
     showAdaptModal.value = false
-    adaptResults.value = {}
-    adaptError.value = null
+    resetAdaptation()
     savedAdaptation.value = null
     adaptSaveError.value = null
 
@@ -2628,7 +2570,7 @@ const loadRecipe = async () => {
       // so the nudge can surface the top one.
       void loadSavedAdaptation()
       if (showImproveNudge.value) {
-        void loadAdaptation()
+        void startAdaptation('nutrition')
       }
       // Below the fold, and neither blocks the recipe: the strip has its own
       // loading state and the table link only decorates a line that already
@@ -2836,47 +2778,8 @@ const substitutionSourceLabel = computed(() => {
   return String(source || '')
 })
 
-const adaptModes = computed(() => ([
-  { value: 'nutrition' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeNutrition'), icon: 'i-lucide-heart-pulse' },
-  { value: 'sustainability' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeSustainability'), icon: 'i-lucide-leaf' },
-  { value: 'cost' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeCost'), icon: 'i-lucide-piggy-bank' },
-  { value: 'time' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.modeTime'), icon: 'i-lucide-timer' }
-]))
-
-const adaptResult = computed(() => adaptResults.value[adaptMode.value] || null)
-
-const { loadRestrictions } = useMemberRestrictions()
-
-const loadAdaptation = async () => {
-  if (!recipe.value || !adaptAvailable.value) return
-  const mode = adaptMode.value
-  adaptLoading.value = true
-  adaptError.value = null
-  try {
-    const { allergens, diet } = await loadRestrictions()
-    const result = await recipeApi.getAdaptation(recipe.value.recipe_id, {
-      mode,
-      region: selectedRegion.value,
-      allergens,
-      diet
-    })
-    adaptResults.value = { ...adaptResults.value, [mode]: result }
-  } catch (err: unknown) {
-    // The gateway nests the reason as `{error: {detail}}`; FastAPI itself uses a
-    // bare `{detail}`. Reading only the latter turned every upstream failure
-    // into "API request failed with status NNN" with the cause discarded.
-    const e = err as { data?: { detail?: string, error?: { detail?: string } }, message?: string }
-    adaptError.value = String(
-      e?.data?.error?.detail || e?.data?.detail || e?.message || t('recipeWrangler.detail.adaptation.error')
-    )
-  } finally {
-    adaptLoading.value = false
-  }
-}
-
 // Adaptation needs a persisted profiling trace (per-ingredient details) —
-// exactly what the backgrounded profiling job produces. Until it lands, the
-// adapt endpoints 404, so keep every adaptation entry point gated.
+// exactly what the backgrounded profiling job produces.
 const adaptAvailable = computed(() =>
   !profilePending.value && (recipe.value?.nutrition_profiling_details?.length ?? 0) > 0
 )
@@ -2884,14 +2787,7 @@ const adaptAvailable = computed(() =>
 const openAdaptModal = () => {
   if (!adaptAvailable.value) return
   showAdaptModal.value = true
-  if (!adaptResult.value && !adaptLoading.value) void loadAdaptation()
-}
-
-const setAdaptMode = (mode: RecipeAdaptationMode) => {
-  if (adaptLoading.value || mode === adaptMode.value) return
-  adaptMode.value = mode
-  adaptError.value = null
-  if (!adaptResults.value[mode]) void loadAdaptation()
+  if (!adaptStarted.value) void startAdaptation('nutrition')
 }
 
 // --- Improve nudge (low Nutri-Score recipes) ---
@@ -2902,13 +2798,9 @@ const showImproveNudge = computed(() =>
 // The nutrition result's own tip, with the grade it would reach when that
 // beats the current one.
 const nudgeTopSuggestion = computed(() => {
-  const result = adaptResults.value.nutrition
+  const result = adaptGoal.value === 'nutrition' ? adaptResult.value : null
   const headline = result?.status === 'adapted' ? result.benefit?.tip || '' : ''
   if (!headline) return ''
-  const grade = formatAdaptGrade(result?.benefit?.metric?.grade_after)
-  if (grade && nutriScoreGrade.value && grade < nutriScoreGrade.value) {
-    return t('recipeWrangler.detail.adaptation.nudgeSuggestion', { headline, grade })
-  }
   return headline
 })
 

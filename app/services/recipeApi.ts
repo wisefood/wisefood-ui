@@ -3,12 +3,35 @@ import { TokenRefreshUnavailableError } from '~/services/keycloak'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
 import { getRecipeWranglerMode, getWisefoodApiUrl, getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 
+/** Waits `ms`, or throws as soon as `signal` aborts. */
+const sleepUnlessAborted = (ms: number, signal?: AbortSignal): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const cancelled = () => reject(new DOMException('Adaptation request cancelled', 'AbortError'))
+    if (signal?.aborted) return cancelled()
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    const onAbort = () => {
+      clearTimeout(timer)
+      cancelled()
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
+
 // ============================================================================
 // Timeout Configuration
 // ============================================================================
 const DEFAULT_TIMEOUT = 30000 // 30 seconds
 const SEARCH_TIMEOUT = 60000 // 60 seconds for search operations (can be slow)
 const PROFILE_TIMEOUT = 120000 // 120 seconds for profiling pipeline
+// GET /adaptations answers `pending` while a live run goes on; ask again after
+// the pause it names (`retry_after_seconds`, clamped to 2 to 15 s, 10 s when it
+// names none), and give up after four minutes.
+const ADAPTATION_POLL_PAUSE = 10_000
+const ADAPTATION_POLL_MIN_PAUSE = 2_000
+const ADAPTATION_POLL_MAX_PAUSE = 15_000
+const ADAPTATION_POLL_DEADLINE = 4 * 60 * 1000
 const BULK_STATUS_TIMEOUT = 60000 // by-query disable returns 202 after ID resolution; the work itself runs server-side
 
 // ============================================================================
@@ -558,18 +581,29 @@ export interface RecipeProfileResult {
   cost_profile?: RecipeCostProfile | null
 }
 
-export type RecipeAdaptationMode = 'nutrition' | 'sustainability' | 'cost' | 'time'
+/**
+ * What to improve. `combined` improves both at once and, where that is
+ * impossible, fixes the weak goal. Budget and time are limits (below), not goals.
+ */
+export type RecipeAdaptationMode = 'nutrition' | 'sustainability' | 'combined'
+/** Budget limit: no limit, the same cost category or lower, or cheaper. */
+export type RecipeAdaptationCost = 'any' | 'same' | 'cheaper'
+/** Cooking time limit: no limit, no longer than now, or faster. */
+export type RecipeAdaptationTime = 'any' | 'same' | 'faster'
 
 /**
  * 'adapted': a change was found. 'no_suggestion' / 'not_scored': nothing to
  * offer (see `reason`). 'not_suitable_for_user': the recipe already breaks the
  * member's allergies or diet, so no swap can fix it (see `offending`).
+ * 'pending': the backend is still working it out; `getAdaptation` asks again
+ * by itself after `retry_after_seconds`, so callers never see it.
  */
 export type RecipeAdaptationStatus =
   | 'adapted'
   | 'no_suggestion'
   | 'not_scored'
   | 'not_suitable_for_user'
+  | 'pending'
   | (string & {})
 
 export interface RecipeAdaptationOriginal {
@@ -595,13 +629,47 @@ export interface RecipeAdaptationMetric {
   grade_after?: string | null
 }
 
+/** A cooking hint written for this exact swap: a plain string or `{kind, text}`. */
+export type RecipeAdaptationNote = string | { kind?: string, text?: string }
+
 export interface RecipeAdaptationBenefit {
   tip: string
   tip_source?: string | null
+  /** What the answer is about, for example `time` for a dried-to-tinned swap. */
   facet?: string | null
-  notes?: string[]
+  /** Combined only: the swap fixes this goal alone. */
+  one_goal?: 'nutrition' | 'sustainability' | (string & {}) | null
+  notes?: RecipeAdaptationNote[]
   swap?: Array<{ from?: string, to?: string, from_record?: string, to_record?: string }>
-  metric?: RecipeAdaptationMetric | null
+  /** Empty (`{}`) on a time swap, which carries no numbers. */
+  metric?: Partial<RecipeAdaptationMetric> | null
+}
+
+/** The eight per-serving nutrients, any of which can be null. */
+export type RecipeAdaptationNutrients = Record<string, number | null | undefined>
+
+export interface RecipeAdaptationAlternative {
+  recipe_id: string
+  title: string
+  /** Minutes. */
+  duration?: number | null
+  cost_category?: CostCategory | string | null
+  /** kg CO₂e per serving. */
+  sust_per_serving?: number | null
+  nutrients_per_serving?: RecipeAdaptationNutrients | null
+  /** One sentence on why it is better. */
+  note?: string | null
+  /** Region-suffixed Nutri-Score letters: `nutri_score_ie`, `_hu`, `_slovenian`, `_eu`. */
+  [key: string]: unknown
+}
+
+export interface RecipeAdaptationServeWith {
+  food: string
+  grams_per_serving?: number | null
+  /** What the recipe lacks: fibre, protein or fruit and vegetables. */
+  gap?: string | null
+  explanation?: string | null
+  note?: string | null
 }
 
 export interface RecipeAdaptationSwap {
@@ -644,6 +712,24 @@ export interface RecipeAdaptation {
   /** Lines of the recipe that break the member's restrictions. */
   offending?: string[]
   applied_restrictions?: { allergens?: string[], diet?: string | null } | null
+  /** Recalculated nutrients for the adapted recipe; absent when it cannot be. */
+  nutrients_per_serving?: { before?: RecipeAdaptationNutrients | null, after?: RecipeAdaptationNutrients | null } | null
+  /** Letters; `after` is null for an added food. */
+  nutri_score?: { before?: string | null, after?: string | null } | null
+  /** Only when a budget limit was sent, and not on every such answer. */
+  cost_check?: 'same' | 'lower' | 'changed' | 'unknown' | null
+  /** Similar recipes that do better, when there is no usable swap. */
+  alternatives?: RecipeAdaptationAlternative[] | null
+  /** A side food that adds what the recipe lacks; the recipe is unchanged. */
+  serve_with?: RecipeAdaptationServeWith | null
+  /** On `pending`: ask again after this many seconds. */
+  retry_after_seconds?: number | null
+  /**
+   * Set when the answer is the recipe's stored adaptation from its home
+   * region (`region`) because the asked region has none.
+   */
+  region_fallback?: boolean | null
+  requested_region?: string | null
 }
 
 export interface RecipeAdaptationOptions {
@@ -651,6 +737,14 @@ export interface RecipeAdaptationOptions {
   region?: string
   allergens?: string[]
   diet?: 'vegan' | 'vegetarian' | 'pescatarian' | null
+  /** Sent only when not `any`. */
+  cost?: RecipeAdaptationCost
+  /** Sent only when not `any`. */
+  time?: RecipeAdaptationTime
+  /** Called each time the backend answers that it is still working. */
+  onPending?: () => void
+  /** Stops asking again (the page or modal went away). */
+  signal?: AbortSignal
 }
 
 export interface RecipeSubstituteResult {
@@ -1392,8 +1486,10 @@ class RecipeApiService {
 
   /**
    * One adaptation of a recipe for one mode, with the member's allergies and
-   * diet applied. Stored rows answer in ~0.1 s; a live nutrition run takes up
-   * to a minute, hence the long timeout.
+   * diet applied, optionally limited by budget and time. Stored rows answer in
+   * ~0.1 s. A live run answers `pending` while it keeps running, so this asks
+   * again after `retry_after_seconds` until the answer is ready, for up to four
+   * minutes. Aborting `signal` cancels the request in flight and the wait.
    */
   async getAdaptation(
     recipeId: string,
@@ -1406,15 +1502,25 @@ class RecipeApiService {
       if (allergen) params.append('allergens', allergen)
     }
     if (options.diet) params.set('diet', options.diet)
+    if (options.cost && options.cost !== 'any') params.set('cost', options.cost)
+    if (options.time && options.time !== 'any') params.set('time', options.time)
     try {
       const transport = this.resolveTransport()
-      return await this.fetchWithTimeout<RecipeAdaptation>(
-        `${this.getRecipeBasePath(transport)}/${encodeURIComponent(recipeId)}/adaptations?${params.toString()}`,
-        'GET',
-        undefined,
-        PROFILE_TIMEOUT,
-        transport
-      )
+      const url = `${this.getRecipeBasePath(transport)}/${encodeURIComponent(recipeId)}/adaptations?${params.toString()}`
+      const deadline = Date.now() + ADAPTATION_POLL_DEADLINE
+      for (;;) {
+        const row = await this.fetchWithTimeout<RecipeAdaptation>(url, 'GET', undefined, PROFILE_TIMEOUT, transport, options.signal)
+        if (row?.status !== 'pending') return row
+        options.onPending?.()
+        if (Date.now() >= deadline) {
+          throw new Error('This suggestion is taking longer than usual to work out. Please try again in a minute.')
+        }
+        const named = Number(row.retry_after_seconds)
+        const pause = Number.isFinite(named) && named > 0
+          ? Math.min(ADAPTATION_POLL_MAX_PAUSE, Math.max(ADAPTATION_POLL_MIN_PAUSE, named * 1000))
+          : ADAPTATION_POLL_PAUSE
+        await sleepUnlessAborted(pause, options.signal)
+      }
     } catch (error) {
       throw this.handleError(error, 'Failed to load improvement suggestions')
     }
@@ -1789,7 +1895,8 @@ class RecipeApiService {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     data?: unknown,
     timeoutMs: number = DEFAULT_TIMEOUT,
-    transport: RecipeApiTransport = this.resolveTransport()
+    transport: RecipeApiTransport = this.resolveTransport(),
+    externalSignal?: AbortSignal
   ): Promise<T> {
     const baseUrl = this.getRecipeApiBaseUrl(transport)
     const url = `${baseUrl}${endpoint}`
@@ -1800,6 +1907,9 @@ class RecipeApiService {
     // Create abort controller for timeout
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+    // A caller that went away (a superseded request) cancels the fetch too.
+    if (externalSignal?.aborted) controller.abort()
+    else externalSignal?.addEventListener('abort', () => controller.abort(), { once: true })
 
     try {
       const doRequest = async (authToken: string) => {

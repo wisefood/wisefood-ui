@@ -607,21 +607,11 @@
         "note": "Nadomestek ohrani prvotno količino — prilagodi po okusu."
       },
       "adaptation": {
-        "improve": "Izboljšaj",
-        "unavailable": "Na voljo, ko bo prehranski profil pripravljen — preveri polje s hranili zgoraj",
-        "action": "Pametni predlogi za izboljšanje tega recepta",
-        "title": "Izboljšaj ta recept",
-        "subtitle": "Predlogi za prehrano, trajnost, strošek in čas kuhanja, preverjeni glede na tvoje alergije in prehrano",
-        "modeNutrition": "Prehrana",
-        "modeSustainability": "Trajnost",
-        "loading": "Analiziranje recepta … lahko traja do minuto",
+        "unavailable": "Na voljo, ko je hranilni profil pripravljen. Oglej si spodnjo kartico s hranilnimi vrednostmi.",
+        "loading": "Iščemo najboljšo spremembo…",
         "error": "Za ta recept ni na voljo predlogov.",
         "retry": "Poskusi znova",
-        "note": "Predlogi so ocene na podlagi podatkov o sestavinah — pri kuhanju uporabi lastno presojo.",
-        "nudgeTitle": "Ta recept bi lahko bil bolj zdrav",
-        "nudgeSubtitle": "Izvedi, kako izboljšati ta recept s pametnimi predlogi sestavin.",
-        "nudgeSuggestion": "{headline} — lahko bi dosegel Nutri-Score {grade}.",
-        "nudgeCta": "Poglej, kako",
+        "note": "Predlogi so ocene na podlagi podatkov o sestavinah. Pri kuhanju uporabi lastno presojo.",
         "adaptedSuffix": "(prilagojeno)",
         "save": "Shrani prilagojeni recept",
         "saveHint": "Shrani tvojo osebno različico — vidiš jo samo ti.",
@@ -630,8 +620,6 @@
         "savedBanner": "Shranil/-a si prilagojeno različico:",
         "savedNote": "FoodChat bo pri načrtovanju obrokov uporabil tvojo prilagojeno različico.",
         "remove": "Odstrani",
-        "modeCost": "Strošek",
-        "modeTime": "Čas",
         "noSuggestion": "Za ta cilj nismo našli ničesar, kar bi bilo vredno spremeniti.",
         "notScored": "Tega recepta za ta cilj ni bilo mogoče oceniti.",
         "notSuitable": "Ta recept je že v nasprotju z tvojimi alergijami ali prehrano",
@@ -641,7 +629,6 @@
         "fullIngredients": "Sestavine",
         "fullSteps": "Koraki",
         "metricCo2e": "Podnebni odtis",
-        "metricCost": "Strošek",
         "perServing": "na porcijo",
         "flagIndicative": "Okvirne cene",
         "flagUnreviewed": "Še ni pregledano",
@@ -654,7 +641,70 @@
           "vegan": "veganska",
           "vegetarian": "vegetarijanska",
           "pescatarian": "pescetarijanska"
-        }
+        },
+        "pending": "To izračunavamo prvič. Lahko traja minuto ali dve.",
+        "homeRegion": "Izračunano s tabelo sestave živil regije, iz katere recept izvira ({home}). Vrednosti se lahko nekoliko razlikujejo od tistih na tej strani ({requested}).",
+        "regions": {
+          "IE": "Irska",
+          "HU": "Madžarska",
+          "SI": "Slovenija",
+          "EU": "EU"
+        },
+        "stillWorking": "Še računamo…",
+        "cta": "Naredi po svoje",
+        "panelTitle": "Naredi po svoje",
+        "panelSubtitle": "Predlagamo majhno zamenjavo sestavine, ki recept izboljša, ali podobne recepte, ki so boljši.",
+        "goalLabel": "Kaj naj izboljšamo?",
+        "goalNutrition": "Bolj zdravo",
+        "goalSustainability": "Bolj zeleno",
+        "goalCombined": "Oboje",
+        "budgetLabel": "Proračun",
+        "timeLabel": "Čas",
+        "budget": {
+          "any": "Brez omejitve",
+          "same": "Enak strošek",
+          "cheaper": "Naj bo ceneje"
+        },
+        "time": {
+          "any": "Kakršen koli čas",
+          "same": "Ne dlje kot zdaj",
+          "faster": "Hitreje"
+        },
+        "forYou": "Za tebe",
+        "forYouHint": "V profil dodaj alergije in prehrano, da jih bo vsak predlog upošteval.",
+        "forYouLink": "Odpri profil",
+        "serveWithTitle": "Postrezi z",
+        "serveWithGrams": "{grams} g na porcijo",
+        "alternativesTitle": "Poskusi raje te",
+        "alternativesMore": "Ali poskusi te",
+        "alreadyHealthy": "Že zdaj zdrava izbira",
+        "alreadyHealthyMore": "Že zdaj zdrava izbira. Morda ti bodo všeč tudi …",
+        "nutrientsTitle": "Na porcijo, prej in potem",
+        "nutrients": {
+          "energy": "Energija",
+          "protein": "Beljakovine",
+          "fibre": "Vlaknine",
+          "saturatedFat": "Nasičene maščobe",
+          "sugar": "Sladkor",
+          "sodium": "Natrij"
+        },
+        "swapsTitle": "Kaj se spremeni",
+        "notesTitle": "Opombe za kuhanje",
+        "oneGoalNutrition": "Izboljša samo hranilno vrednost",
+        "oneGoalSustainability": "Zmanjša samo odtis",
+        "costCheck": {
+          "same": "Enak strošek",
+          "lower": "Ceneje",
+          "changed": "Strošek se spremeni",
+          "unknown": "Strošek ni preverjen"
+        },
+        "metricNutriScore": "Nutri-Score",
+        "metricOther": "Sprememba",
+        "showAdapted": "Pokaži prirejeni recept",
+        "backToOriginal": "Nazaj na izvirnik",
+        "viewingAdapted": "Ogledujete si prirejeno različico",
+        "adaptedBadge": "Prirejeno",
+        "unscaledNote": "Spremenjene vrstice ohranijo količine za {n} porcij; ostale so preračunane."
       },
       "sustainability": {
         "label": "Trajnost",
@@ -677,7 +727,15 @@
       },
       "share": "Deli",
       "shareCopied": "Povezava kopirana",
-      "shareFailed": "Povezave ni bilo mogoče kopirati"
+      "shareFailed": "Povezave ni bilo mogoče kopirati",
+      "hero": {
+        "time": "Čas",
+        "servings": "Porcije",
+        "footprint": "Odtis",
+        "moreTags": "+{n} več",
+        "fewerTags": "Pokaži manj"
+      },
+      "nutritionFootprint": "Hranilne vrednosti in odtis"
     },
     "comparePage": {
       "pageTitle": "Primerjava receptov - RecipeWrangler",
