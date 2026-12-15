@@ -491,9 +491,11 @@ async def clip_refine(d: Director, t, lang, phone):
     await d.fast(True, t['fast'])
     await wait_ai(d, mark)
     await d.fast(False)
-    # The card writes the choice in lower case ("New · lighter").
-    tag = L(lang, 'foodChatHome.mealCard.newTag').replace('{what}', lighter)
-    new = page.get_by_text(re.compile('^' + re.escape(tag) + '$', re.I))
+    # The card writes the choice in lower case, as the page does:
+    # t('newTag', {what: label.toLowerCase()}) → "New · lighter". (A Python
+    # regex here did not survive the trip into the browser's matcher.)
+    tag = L(lang, 'foodChatHome.mealCard.newTag').replace('{what}', lighter.lower())
+    new = page.get_by_text(tag, exact=True)
     for _ in range(40):
         if await new.count():
             break

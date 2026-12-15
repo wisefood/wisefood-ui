@@ -120,9 +120,10 @@ T = {
             'c7': 'Mentsd el a változatodat: a FoodChat ezt használja a terveidben',
             'goal': 'goalNutrition',
             'candidates': [
+                # Vegetarian first: the memory clip saves "I don't eat meat" to this guest's profile.
+                {'rid': 'ESSRG_125'},   # Tortilla pizza: wholemeal tortillas, C to A
                 {'rid': 'ESSRG_102'},   # túrós csusza: lean pork for streaky bacon, C to A
                 {'rid': 'ESSRG_112'},   # Grilled pork sausage: chicken for pork sausage, D to B
-                {'rid': 'ESSRG_125'},   # Tortilla pizza: wholemeal tortillas, C to A
             ],
         },
         'sl': {
