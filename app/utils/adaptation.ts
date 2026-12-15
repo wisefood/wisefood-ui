@@ -33,13 +33,17 @@ const capitalise = (text: string): string => text.charAt(0).toLocaleUpperCase() 
  * `reason` is the sentence; without one, "<line> → <new food>". `benefit.tip`
  * is never used: the backend fills it with raw food-database names.
  */
-export const adaptationHeadlines = (adaptation: RecipeAdaptation | null | undefined): string[] => {
+export const adaptationHeadlines = (
+  adaptation: RecipeAdaptation | null | undefined,
+  /** The reason in the reader's language, or null to keep the backend's sentence (utils/adaptationReasons). */
+  localise?: (reason: string) => string | null
+): string[] => {
   if (!adaptation) return []
   const lines: string[] = []
   for (const swap of swapList(adaptation)) {
     const reason = String(swap.reason ?? '').trim()
     if (reason) {
-      lines.push(capitalise(reason))
+      lines.push(capitalise(localise?.(reason) ?? reason))
       continue
     }
     const from = String(swap.source_line || '').trim()

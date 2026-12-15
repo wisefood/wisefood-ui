@@ -716,7 +716,70 @@
         "nudgeCta": "Poglej, kako",
         "action": "Pametni predlogi za izboljšanje tega recepta",
         "improve": "Izboljšaj",
-        "nudgeSuggestion": "{headline} — lahko bi dosegel Nutri-Score {grade}."
+        "nudgeSuggestion": "{headline} — lahko bi dosegel Nutri-Score {grade}.",
+        "reasons": {
+          "moreVeg": "Uporabi za polovico več te zelenjave ali stročnic, da bo jed izdatnejša",
+          "leanerCut": "Uporabi pustejši ali lažji kos oziroma različico istega živila",
+          "lessChocolate": "Uporabi četrtino manj čokolade",
+          "lessSugar": "Uporabi četrtino manj sladkorja ali medu; sladkost in tekstura ostaneta prepoznavni",
+          "reducedFatCheese": "Uporabi različico istega sira z manj maščobe",
+          "reducedSaltStockForm": "Uporabi jušno osnovo z manj soli (v enaki obliki)",
+          "lessJam": "Uporabi tretjino manj marmelade ali sladkega namaza",
+          "lessNutButter": "Uporabi tretjino manj oreškovega masla",
+          "lessSaltySeasoning": "Uporabi tretjino manj slane začimbe (jušna kocka, sojina ali ribja omaka)",
+          "lessSauce": "Uporabi tretjino manj omake ali preliva",
+          "lessButter": "Uporabi približno četrtino manj masla ali margarine",
+          "lessOil": "Uporabi približno četrtino manj olja; odmeri ga, namesto da ga zliješ",
+          "brownRice": "Namesto belega riža uporabi rjavi riž",
+          "poultrySausages": "Namesto svinjskih ali govejih klobas uporabi piščančje ali puranje (jed se spremeni)",
+          "cookedBeans": "Namesto soljenega fižola iz pločevinke uporabi kuhan fižol (iz suhega ali iz pločevinke brez soli)",
+          "cookedChickpeas": "Namesto soljene čičerike iz pločevinke uporabi kuhano (iz suhe ali iz pločevinke brez soli)",
+          "cookedLentils": "Namesto soljene leče iz pločevinke uporabi kuhano (iz suhe ali iz pločevinke brez soli)",
+          "cottageForFeta": "Namesto fete uporabi skuto ali rikoto (jed se spremeni: blažja in bolj vlažna, sol dodaj na koncu)",
+          "filoPastry": "Namesto listnatega ali krhkega testa uporabi filo testo (jed se spremeni: lažja in bolj hrustljava)",
+          "halfFatCremeFraiche": "Uporabi crème fraîche s polovico maščobe",
+          "leanBacon": "Uporabi pusto slanino",
+          "leanBeefMince": "Uporabi pusto mleto govedino",
+          "leanMince": "Uporabi pusto mleto meso iste vrste",
+          "hamForPepperoni": "Namesto feferonske salame uporabi pusto ali puranjo šunko (obloga se spremeni)",
+          "poultryBreast": "Namesto mastnejšega mesa uporabi pusto perutninsko prsno meso (jed se spremeni; skrajšaj čas kuhanja)",
+          "lightCoconutMilk": "Uporabi lahko kokosovo mleko",
+          "lightCreamCheese": "Uporabi lahki kremni sir",
+          "lightMozzarella": "Uporabi lahko mocarelo",
+          "lightSourCream": "Uporabi lahko kislo smetano",
+          "lowFatYogurt": "Uporabi navaden jogurt z malo maščobe",
+          "lowSodiumSalt": "Uporabi sol z manj natrija in je dodaj približno četrtino manj",
+          "yogurtForSourCream": "Namesto kisle smetane uporabi navaden jogurt z malo maščobe (vmešaj ga, ko jed odstaviš)",
+          "plainYogurt": "Namesto sadnega jogurta uporabi navadnega",
+          "reducedBakedBeans": "Uporabi pečen fižol z manj sladkorja in soli",
+          "reducedFatCheddar": "Uporabi čedar z manj maščobe",
+          "reducedFatMayonnaise": "Uporabi majonezo z manj maščobe",
+          "reducedFatSausages": "Uporabi klobase z manj maščobe",
+          "reducedSaltSoy": "Uporabi sojino omako z manj soli",
+          "reducedSaltStock": "Uporabi jušno osnovo z manj soli",
+          "reducedSugarJam": "Uporabi marmelado z manj sladkorja",
+          "reducedSugarKetchup": "Uporabi kečap z manj sladkorja",
+          "semiSkimmedMilk": "Namesto polnomastnega mleka uporabi delno posneto",
+          "skinlessChicken": "Namesto bedrc s kožo uporabi piščančje prsi brez kože (drug kos mesa; peci le toliko, da je pečeno)",
+          "noAddedSaltTin": "Uporabi različico iz pločevinke brez dodane soli",
+          "tunaInWater": "Namesto tune v olju uporabi tuno v vodi ali slanici",
+          "wholemealBread": "Namesto belega kruha uporabi polnozrnatega",
+          "wholemealFlour": "Namesto bele moke uporabi polnozrnato",
+          "wholemealPasta": "Namesto belih testenin uporabi polnozrnate",
+          "wholemealWraps": "Uporabi polnozrnate tortilje",
+          "wholewheatCouscous": "Uporabi polnozrnat kuskus",
+          "groupLowerFat": "Uporabi različico istega živila z manj maščobe",
+          "groupLowerSalt": "Uporabi različico istega živila z manj soli",
+          "groupLowerSugar": "Uporabi različico istega živila z manj sladkorja",
+          "groupWholegrain": "Uporabi polnozrnato različico istega živila",
+          "swapSameAmount": "Enaka količina: namesto {from} uporabi {to}",
+          "addYogurt": "Na porcijo dodaj lonček navadnega jogurta z malo maščobe ({grams} g)",
+          "addOats": "Na porcijo dodaj {grams} g ovsenih kosmičev",
+          "addBerries": "Na porcijo dodaj {grams} g svežega jagodičja",
+          "addVegetables": "Na porcijo dodaj prilogo mešane zelenjave ({grams} g)",
+          "addLentils": "Na porcijo dodaj {grams} g kuhane leče",
+          "lessAmount": "Uporabi približno {after} g namesto {before} g"
+        }
       },
       "sustainability": {
         "label": "Trajnost",
@@ -1072,6 +1135,13 @@
       "thread": {
         "new": "Nov pogovor",
         "remembers": "Kaj si FoodScholar zapomni"
+      },
+      "generalKnowledge": "Splošno znanje",
+      "generalKnowledgeTitle": "Ne iz virov, ki jih je našel FoodScholar: uveljavljena splošna priporočila",
+      "memory": {
+        "title": "Si zapomnim za naslednjič?",
+        "toggle": "Za zapomniti: {count}",
+        "contradicts": "V tvojem profilu zdaj piše »{values}«. Zapomni si to zamenja."
       }
     }
   },
@@ -1754,7 +1824,10 @@
       "drink": "Pijača"
     },
     "errors": {
-      "retry": "Poskusi znova"
+      "retry": "Poskusi znova",
+      "slow": "Načrt se pripravlja dlje kot običajno. Poskusi znova čez trenutek.",
+      "busy": "Današnja kvota FoodChata za ta gostujoči račun je porabljena. Za nadaljevanje ustvari brezplačen račun.",
+      "status": "FoodChat se trenutno ne more odzvati (napaka {status}). Poskusi znova."
     },
     "suggestedQuestions": {
       "dailyPlan": "Načrtuj moj dan",
@@ -2710,7 +2783,8 @@
     },
     "search": {
       "placeholder": "Iskanje po grafu — živilo, hranilo, tema",
-      "clear": "Počisti iskanje"
+      "clear": "Počisti iskanje",
+      "noResults": "V hierarhiji ni zadetkov"
     },
     "filters": {
       "title": "Filtri",
@@ -2787,7 +2861,8 @@
       "title": "Legenda",
       "colourIsKind": "Barva — katera vrsta vozlišča",
       "shapeIsFacet": "Oblika — kateri vidik",
-      "sizeIsEvidence": "Velikost pove, koliko korpusa stoji za vozliščem."
+      "sizeIsEvidence": "Velikost pove, koliko korpusa stoji za vozliščem.",
+      "passages": "odlomki virov"
     },
     "status": {
       "drawing": "Izris {nodes} od {total}…",
@@ -2828,6 +2903,115 @@
       "body": "Z nekaj besedami opiši, kaj se je zgodilo, in napako bomo odpravili. Tehnične podrobnosti priložimo samodejno.",
       "report": "Prijavi",
       "dismiss": "Ne zdaj"
+    }
+  },
+  "foodScholarLearn": {
+    "meterLabel": "Moč dokazov: {bars} od {total}",
+    "intents": {
+      "claim": "Preveri trditev",
+      "everyday": "Vsakdanja vprašanja",
+      "claimPlaceholder": "Vpiši trditev, ki ti jo je kdo povedal…",
+      "claimHint": "FoodScholar pove, ali dokazi to podpirajo in kako prepričani smo lahko."
+    },
+    "levels": {
+      "combined": {
+        "title": "Združuje veliko študij",
+        "body": "Sistematični pregled ali metaanaliza: raziskovalci so zbrali dobre študije o tem vprašanju in jih ovrednotili skupaj. Običajno najzanesljivejša vrsta dokazov."
+      },
+      "trial": {
+        "title": "Pošten preizkus na ljudeh",
+        "body": "Randomizirana kontrolirana študija: ljudje so bili v skupine razporejeni naključno, zato razliko na koncu verjetno povzroči to, kar so preizkušali. Vendar je ena študija le ena študija."
+      },
+      "intervention": {
+        "title": "Preizkus na ljudeh, ne naključen",
+        "body": "Ljudje so nekaj preizkusili in so jih spremljali, vendar skupine niso bile izbrane naključno, zato lahko vplivajo tudi druge razlike."
+      },
+      "observational": {
+        "title": "Pokaže povezavo, ne vzroka",
+        "body": "Raziskovalci so opazovali, kaj ljudje že jedo in počnejo, in našli vzorec. Lahko ga pojasnijo druge navade, zato ne more dokazati vzroka in posledice."
+      },
+      "review": {
+        "title": "Strokovni pregled",
+        "body": "Strokovnjaki so povzeli, kaj je o temi znanega. Dobro ozadje, vendar so sami izbrali, katere študije bodo obravnavali."
+      },
+      "qualitative": {
+        "title": "O izkušnjah ljudi",
+        "body": "Intervjuji ali fokusne skupine o tem, kaj ljudje mislijo in počnejo. Pojasnjuje stališča in navade, ne učinkov na zdravje."
+      },
+      "early": {
+        "title": "Zgodnji namig",
+        "body": "Opravljeno na živalih ali celicah. Pomaga razložiti, kako bi nekaj lahko delovalo, vendar rezultati pogosto ne veljajo za ljudi."
+      },
+      "opinion": {
+        "title": "Mnenje ali kratko poročilo",
+        "body": "Komentar, povzetek s konference ali načrt študije, ne pa dokončana študija z rezultati."
+      },
+      "unknown": {
+        "title": "Vrsta študije ni zabeležena",
+        "body": ""
+      }
+    },
+    "studiedIn": {
+      "people": "Ljudje",
+      "animals": "Živali",
+      "cells": "Celice v laboratoriju",
+      "unknown": "Ni zabeleženo"
+    },
+    "howSure": {
+      "title": "Kako prepričani smo lahko?",
+      "studiedIn": "Na kom so preučevali",
+      "population": "Kdo je sodeloval",
+      "appliesNote": "Rezultati morda ne veljajo za vse: ta študija je zajela to skupino: {group}.",
+      "earlyNote": "Na ljudeh še ni preizkušeno. Razumi to kot namig, ne kot nasvet.",
+      "unknownBody": "Pri tem članku vrsta študije še ni zabeležena. Tri vprašanja za branje:",
+      "askWho": "Koga so preučevali: ljudi, živali ali celice?",
+      "askLink": "Je preizkusila vzrok ali le opazila povezavo?",
+      "askOthers": "Se druge študije strinjajo?"
+    },
+    "check": {
+      "verdict": {
+        "supported": "Dokazi to podpirajo",
+        "partly": "Delno drži",
+        "not_supported": "Dokazi tega ne podpirajo: mit",
+        "unclear": "Dokazov še ni dovolj"
+      },
+      "humanStudies": "{n} študija na ljudeh | {n} študij na ljudeh",
+      "labStudies": "{n} na živalih ali celicah",
+      "guidelines": "{n} uradna smernica | {n} uradnih smernic"
+    },
+    "composer": {
+      "send": "Vprašaj",
+      "leaveClaim": "Nehaj preverjati trditev",
+      "tryTitle": "Poglej, kaj zmore FoodScholar",
+      "try": "Preizkusi",
+      "followUpPlaceholder": "Vprašaj naprej…",
+      "jumpToLatest": "Skoči na zadnji odgovor",
+      "disclaimer": "FoodScholar razlaga raziskave. To ni zdravniški nasvet.",
+      "cards": {
+        "claim": {
+          "title": "Preveri prehranski mit",
+          "body": "Ugotovi, ali dokazi podpirajo to, kar ti je kdo povedal.",
+          "example": "Hrana po 20. uri redi."
+        },
+        "plain": {
+          "title": "Vprašaj s preprostimi besedami",
+          "body": "Preprost odgovor z viri, na primer: je sadni sok enako dober kot sadje?",
+          "example": "Je sadni sok enako zdrav kot celo sadje?"
+        }
+      }
+    },
+    "tools": {
+      "claimTitle": "Izberi trditev za preverjanje ali vpiši svojo",
+      "everydayTitle": "Izberi vprašanje ali vpiši svoje",
+      "suggestedTitle": "Predlagano zate",
+      "shuffle": "Pokaži druge",
+      "close": "Zapri"
+    },
+    "claim": {
+      "youChecked": "Tvoja trditev",
+      "checking": "Preverjam dokaze…",
+      "noVerdict": "Ni jasne ocene: glej odgovor spodaj",
+      "mixBased": "{n} vir | {n} virov"
     }
   }
 }

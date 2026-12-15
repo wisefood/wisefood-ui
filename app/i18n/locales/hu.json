@@ -716,7 +716,70 @@
         "nudgeCta": "Mutasd, hogyan",
         "action": "Intelligens javaslatok a recept javításához",
         "improve": "Javítás",
-        "nudgeSuggestion": "{headline} — elérhetné a(z) {grade} Nutri-Score értékelést."
+        "nudgeSuggestion": "{headline} — elérhetné a(z) {grade} Nutri-Score értékelést.",
+        "reasons": {
+          "moreVeg": "Tegyél ebből a zöldségből vagy hüvelyesből másfélszer annyit, hogy laktatóbb legyen az étel",
+          "leanerCut": "Használj soványabb vagy könnyebb részt vagy változatot ugyanebből",
+          "lessChocolate": "Használj negyedével kevesebb csokoládét",
+          "lessSugar": "Használj negyedével kevesebb cukrot vagy mézet; az íz és az állag felismerhető marad",
+          "reducedFatCheese": "Használd ugyanennek a sajtnak a csökkentett zsírtartalmú változatát",
+          "reducedSaltStockForm": "Használj csökkentett sótartalmú alaplevet (ugyanabban a formában)",
+          "lessJam": "Használj harmadával kevesebb lekvárt vagy édes krémet",
+          "lessNutButter": "Használj harmadával kevesebb mogyoróvajat vagy diókrémet",
+          "lessSaltySeasoning": "Használj harmadával kevesebb sós ízesítőt (leveskocka, szója- vagy halszósz)",
+          "lessSauce": "Használj harmadával kevesebb szószt vagy öntetet",
+          "lessButter": "Használj nagyjából negyedével kevesebb vajat vagy margarint",
+          "lessOil": "Használj nagyjából negyedével kevesebb olajat; mérd ki, ne csak öntsd",
+          "brownRice": "Fehér rizs helyett használj barna rizst",
+          "poultrySausages": "Sertés- vagy marhakolbász helyett használj csirke- vagy pulykakolbászt (megváltozik az étel)",
+          "cookedBeans": "Sózott konzervbab helyett használj főtt babot (szárazból vagy sózatlan konzervből)",
+          "cookedChickpeas": "Sózott konzerv csicseriborsó helyett használj főttet (szárazból vagy sózatlan konzervből)",
+          "cookedLentils": "Sózott konzerv lencse helyett használj főttet (szárazból vagy sózatlan konzervből)",
+          "cottageForFeta": "Feta helyett használj túrót vagy ricottát (megváltozik az étel: enyhébb és nedvesebb, a sót a végén add hozzá)",
+          "filoPastry": "Leveles- vagy omlós tészta helyett használj filótésztát (megváltozik az étel: könnyebb és ropogósabb)",
+          "halfFatCremeFraiche": "Használj félzsíros crème fraîche-t",
+          "leanBacon": "Használj sovány bacont",
+          "leanBeefMince": "Használj sovány darált marhahúst",
+          "leanMince": "Használj ugyanabból a húsból sovány darálthúst",
+          "hamForPepperoni": "Pepperoni helyett használj sovány vagy pulykasonkát (megváltozik a feltét)",
+          "poultryBreast": "A zsírosabb hús helyett használj sovány szárnyasmellet (megváltozik az étel; rövidítsd a főzési időt)",
+          "lightCoconutMilk": "Használj light kókusztejet",
+          "lightCreamCheese": "Használj light krémsajtot",
+          "lightMozzarella": "Használj light mozzarellát",
+          "lightSourCream": "Használj light tejfölt",
+          "lowFatYogurt": "Használj zsírszegény natúr joghurtot",
+          "lowSodiumSalt": "Használj csökkentett nátriumtartalmú sót, és nagyjából negyedével kevesebbet",
+          "yogurtForSourCream": "Tejföl helyett használj zsírszegény natúr joghurtot (a tűzről levéve keverd bele)",
+          "plainYogurt": "Ízesített joghurt helyett használj natúr joghurtot",
+          "reducedBakedBeans": "Használj kevesebb cukrot és sót tartalmazó sült babot",
+          "reducedFatCheddar": "Használj csökkentett zsírtartalmú cheddart",
+          "reducedFatMayonnaise": "Használj csökkentett zsírtartalmú majonézt",
+          "reducedFatSausages": "Használj csökkentett zsírtartalmú kolbászt",
+          "reducedSaltSoy": "Használj csökkentett sótartalmú szójaszószt",
+          "reducedSaltStock": "Használj csökkentett sótartalmú alaplevet",
+          "reducedSugarJam": "Használj csökkentett cukortartalmú lekvárt",
+          "reducedSugarKetchup": "Használj csökkentett cukortartalmú ketchupot",
+          "semiSkimmedMilk": "Teljes tej helyett használj félzsíros tejet",
+          "skinlessChicken": "Bőrös comb helyett használj bőr nélküli csirkemellet (más a hús; csak épp átsüsd)",
+          "noAddedSaltTin": "Használd a hozzáadott só nélküli konzervváltozatot",
+          "tunaInWater": "Olajos tonhal helyett használj vizes vagy sós lében eltett tonhalat",
+          "wholemealBread": "Fehér kenyér helyett használj teljes kiőrlésű kenyeret",
+          "wholemealFlour": "Fehér liszt helyett használj teljes kiőrlésű lisztet",
+          "wholemealPasta": "Fehér tészta helyett használj teljes kiőrlésű tésztát",
+          "wholemealWraps": "Használj teljes kiőrlésű tortillát",
+          "wholewheatCouscous": "Használj teljes kiőrlésű kuszkuszt",
+          "groupLowerFat": "Használd ugyanennek az ételnek a zsírszegényebb változatát",
+          "groupLowerSalt": "Használd ugyanennek az ételnek a kevésbé sós változatát",
+          "groupLowerSugar": "Használd ugyanennek az ételnek a kevesebb cukrot tartalmazó változatát",
+          "groupWholegrain": "Használd ugyanennek az ételnek a teljes kiőrlésű változatát",
+          "swapSameAmount": "Ugyanannyi mennyiségben: {from} helyett {to}",
+          "addYogurt": "Adagonként adj hozzá egy pohár zsírszegény natúr joghurtot ({grams} g)",
+          "addOats": "Adagonként adj hozzá {grams} g zabpelyhet",
+          "addBerries": "Adagonként adj hozzá {grams} g friss bogyós gyümölcsöt",
+          "addVegetables": "Adagonként adj hozzá köretnek vegyes zöldséget ({grams} g)",
+          "addLentils": "Adagonként adj hozzá {grams} g főtt lencsét",
+          "lessAmount": "Használj nagyjából {after} g-ot {before} g helyett"
+        }
       },
       "sustainability": {
         "label": "Fenntarthatóság",
@@ -1071,6 +1134,13 @@
       "thread": {
         "new": "Új beszélgetés",
         "remembers": "Amire a FoodScholar emlékszik"
+      },
+      "generalKnowledge": "Általános tudás",
+      "generalKnowledgeTitle": "Nem a FoodScholar által talált forrásokból: jól megalapozott általános ajánlás",
+      "memory": {
+        "title": "Megjegyezzem legközelebbre?",
+        "toggle": "{count} megjegyzendő",
+        "contradicts": "A profilodban most ez áll: „{values}”. A Jegyezd meg gomb ezt lecseréli."
       }
     }
   },
@@ -1753,7 +1823,10 @@
       "drink": "Ital"
     },
     "errors": {
-      "retry": "Újra"
+      "retry": "Újra",
+      "slow": "A terv a szokásosnál tovább készül. Próbáld újra egy kicsit később.",
+      "busy": "Ezzel a vendégfiókkal elhasználtad a mai FoodChat-keretet. Hozz létre ingyenes fiókot a folytatáshoz.",
+      "status": "A FoodChat most nem tudott válaszolni ({status}. hiba). Próbáld újra."
     },
     "suggestedQuestions": {
       "dailyPlan": "Tervezd meg a napom",
@@ -2794,6 +2867,115 @@
       "body": "Írd le pár szóban, mit csináltál, és kijavítjuk. A technikai részleteket automatikusan csatoljuk.",
       "report": "Bejelentem",
       "dismiss": "Most nem"
+    }
+  },
+  "foodScholarLearn": {
+    "meterLabel": "A bizonyíték erőssége: {bars} / {total}",
+    "intents": {
+      "claim": "Állítás ellenőrzése",
+      "everyday": "Hétköznapi kérdések",
+      "claimPlaceholder": "Írd be az állítást, amit hallottál…",
+      "claimHint": "A FoodScholar megmondja, alátámasztják-e a bizonyítékok, és mennyire lehetünk biztosak benne."
+    },
+    "levels": {
+      "combined": {
+        "title": "Sok vizsgálatot összegez",
+        "body": "Szisztematikus áttekintés vagy metaanalízis: a kutatók összegyűjtötték a kérdés jó vizsgálatait, és együtt mérlegelték őket. Általában ez a legmegbízhatóbb bizonyíték."
+      },
+      "trial": {
+        "title": "Korrekt próba embereken",
+        "body": "Randomizált kontrollált vizsgálat: a résztvevőket véletlenszerűen osztották csoportokba, így a végén látott különbséget valószínűleg a vizsgált dolog okozza. Egy vizsgálat azonban csak egy vizsgálat."
+      },
+      "intervention": {
+        "title": "Próba embereken, nem véletlenszerű",
+        "body": "Az emberek kipróbáltak valamit, és követték őket, de a csoportokat nem véletlenszerűen alakították ki, így más különbségek is szerepet játszhatnak."
+      },
+      "observational": {
+        "title": "Összefüggést mutat, nem okot",
+        "body": "A kutatók azt vizsgálták, mit esznek és tesznek már az emberek, és mintázatot találtak. Ezt más szokások is magyarázhatják, ezért nem bizonyít ok-okozati összefüggést."
+      },
+      "review": {
+        "title": "Szakértői áttekintés",
+        "body": "Szakértők foglalták össze, mit tudunk a témáról. Jó háttér, de ők választották ki, mely vizsgálatokat tárgyalják."
+      },
+      "qualitative": {
+        "title": "Az emberek tapasztalatairól",
+        "body": "Interjúk vagy fókuszcsoportok arról, mit gondolnak és tesznek az emberek. A nézeteket és szokásokat magyarázza, nem az egészségre gyakorolt hatást."
+      },
+      "early": {
+        "title": "Korai nyom",
+        "body": "Állatokon vagy sejteken végezték. Segít megérteni, hogyan működhet valami, de az eredmények gyakran nem igazak az emberekre."
+      },
+      "opinion": {
+        "title": "Vélemény vagy rövid beszámoló",
+        "body": "Kommentár, konferencia-összefoglaló vagy vizsgálati terv, nem eredményeket közlő, befejezett vizsgálat."
+      },
+      "unknown": {
+        "title": "A vizsgálat típusa nincs megadva",
+        "body": ""
+      }
+    },
+    "studiedIn": {
+      "people": "Emberek",
+      "animals": "Állatok",
+      "cells": "Sejtek laborban",
+      "unknown": "Nincs megadva"
+    },
+    "howSure": {
+      "title": "Mennyire lehetünk biztosak?",
+      "studiedIn": "Kiken vizsgálták",
+      "population": "Kik vettek részt",
+      "appliesNote": "Az eredmények nem feltétlenül érvényesek mindenkire: ez a vizsgálat ezt a csoportot nézte: {group}.",
+      "earlyNote": "Embereken még nem vizsgálták. Tekintsd nyomnak, ne tanácsnak.",
+      "unknownBody": "Ennél a cikknél még nincs megadva a vizsgálat típusa. Három kérdés olvasás közben:",
+      "askWho": "Kiket vizsgáltak: embereket, állatokat vagy sejteket?",
+      "askLink": "Okot vizsgált, vagy csak összefüggést talált?",
+      "askOthers": "Egyetértenek vele más vizsgálatok?"
+    },
+    "check": {
+      "verdict": {
+        "supported": "A bizonyítékok alátámasztják",
+        "partly": "Részben igaz",
+        "not_supported": "Nem támasztják alá: tévhit",
+        "unclear": "Még nincs elég bizonyíték"
+      },
+      "humanStudies": "{n} vizsgálat embereken | {n} vizsgálat embereken",
+      "labStudies": "{n} állatokon vagy sejteken",
+      "guidelines": "{n} hivatalos ajánlás | {n} hivatalos ajánlás"
+    },
+    "composer": {
+      "send": "Kérdezz",
+      "leaveClaim": "Állítás ellenőrzésének befejezése",
+      "tryTitle": "Nézd meg, mire képes a FoodScholar",
+      "try": "Kipróbálom",
+      "followUpPlaceholder": "Kérdezz tovább…",
+      "jumpToLatest": "Ugrás a legutóbbi válaszhoz",
+      "disclaimer": "A FoodScholar kutatásokat magyaráz. Nem orvosi tanács.",
+      "cards": {
+        "claim": {
+          "title": "Ellenőrizz egy étkezési tévhitet",
+          "body": "Derítsd ki, alátámasztják-e bizonyítékok azt, amit hallottál.",
+          "example": "Este 8 után enni hízlal."
+        },
+        "plain": {
+          "title": "Kérdezz egyszerű szavakkal",
+          "body": "Egyszerű válasz forrásokkal, például: ugyanolyan jó-e a gyümölcslé, mint a gyümölcs?",
+          "example": "Ugyanolyan egészséges a gyümölcslé, mint az egész gyümölcs?"
+        }
+      }
+    },
+    "tools": {
+      "claimTitle": "Válassz egy ellenőrizendő állítást, vagy írd be a sajátodat",
+      "everydayTitle": "Válassz egy kérdést, vagy írd be a sajátodat",
+      "suggestedTitle": "Neked ajánlott",
+      "shuffle": "Mások mutatása",
+      "close": "Bezárás"
+    },
+    "claim": {
+      "youChecked": "Ezt ellenőrizted",
+      "checking": "A bizonyítékok ellenőrzése…",
+      "noVerdict": "Nincs egyértelmű ítélet: lásd lent a választ",
+      "mixBased": "{n} forrás | {n} forrás"
     }
   }
 }

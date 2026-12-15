@@ -1,6 +1,21 @@
+import { tryUseNuxtApp } from '#app'
 import { useAuthStore } from '~/stores/auth'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
+
+/**
+ * A message in the reader's language, from the app's i18n when it is up
+ * (it is, whenever a person is using FoodChat), else the English given.
+ */
+function readerText(key: string, english: string, params: Record<string, unknown> = {}): string {
+  try {
+    const t = tryUseNuxtApp()?.$t as ((k: string, p?: Record<string, unknown>) => string) | undefined
+    const text = t?.(key, params)
+    return text && text !== key ? text : english
+  } catch {
+    return english
+  }
+}
 
 // ============================================================================
 // Timeout Configuration
@@ -1031,9 +1046,12 @@ class FoodChatApiService {
         }
 
         const gatewayTimeout = response.status === 502 || response.status === 503 || response.status === 504
+        // In the reader's language: this sentence is what the page's toast shows.
         const message = gatewayTimeout
-          ? 'The plan is taking longer than usual to generate. Please try again in a moment.'
-          : `API request failed with status ${response.status}`
+          ? readerText('foodChatHome.errors.slow', 'The plan is taking longer than usual to generate. Please try again in a moment.')
+          : response.status === 429
+            ? readerText('foodChatHome.errors.busy', 'You have used today’s FoodChat allowance for this guest account. Create a free account to keep going.')
+            : readerText('foodChatHome.errors.status', `FoodChat could not answer just now (error ${response.status}). Please try again.`, { status: response.status })
         throw { message, status: response.status, data: errorData }
       }
 

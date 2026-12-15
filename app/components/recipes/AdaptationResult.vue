@@ -438,6 +438,7 @@ import { useI18n } from 'vue-i18n'
 import type { RecipeAdaptation } from '~/services/recipeApi'
 import { allergenLabel } from '~/utils/allergens'
 import { adaptationGrades, adaptationHeadlines, adaptationNotes, adaptationView } from '~/utils/adaptation'
+import { localiseReason } from '~/utils/adaptationReasons'
 import { getNutriScoreColorBg } from '~/utils/nutriScore'
 
 const props = withDefaults(defineProps<{
@@ -481,7 +482,7 @@ const headingClass = 'font-claude text-base font-semibold text-zinc-900 dark:tex
 
 // --- Headline -------------------------------------------------------------
 
-const headlines = computed(() => adaptationHeadlines(props.adaptation))
+const headlines = computed(() => adaptationHeadlines(props.adaptation, reason => localiseReason(reason, t, te)))
 
 // --- Before and after ---------------------------------------------------
 
