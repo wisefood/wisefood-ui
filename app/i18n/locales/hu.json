@@ -710,7 +710,13 @@
         "better": "jobb",
         "figuresCaption": "Adagonkénti értékek a csere előtt és után",
         "showMore": "{n} további megjelenítése",
-        "nudgeNoSwap": "Ez a recept {grade} pontszámú. Nézd meg, mit változtatna egyetlen csere."
+        "nudgeNoSwap": "Ez a recept {grade} pontszámú. Nézd meg, mit változtatna egyetlen csere.",
+        "nudgeTitle": "Ez a recept egészségesebb is lehetne",
+        "nudgeSubtitle": "Tudd meg, hogyan javítható ez a recept intelligens hozzávaló-javaslatokkal.",
+        "nudgeCta": "Mutasd, hogyan",
+        "action": "Intelligens javaslatok a recept javításához",
+        "improve": "Javítás",
+        "nudgeSuggestion": "{headline} — elérhetné a(z) {grade} Nutri-Score értékelést."
       },
       "sustainability": {
         "label": "Fenntarthatóság",

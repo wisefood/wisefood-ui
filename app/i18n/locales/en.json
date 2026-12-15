@@ -710,7 +710,13 @@
         "better": "better",
         "figuresCaption": "Per-serving figures before and after the swap",
         "showMore": "Show {n} more",
-        "nudgeNoSwap": "This recipe scores {grade}. See what one swap would change."
+        "nudgeNoSwap": "This recipe scores {grade}. See what one swap would change.",
+        "nudgeTitle": "This recipe could be healthier",
+        "nudgeSubtitle": "Learn how to improve this recipe with smart ingredient suggestions.",
+        "nudgeCta": "See how",
+        "action": "Get smart suggestions to improve this recipe",
+        "improve": "Improve",
+        "nudgeSuggestion": "{headline} — could reach Nutri-Score {grade}."
       },
       "sustainability": {
         "label": "Sustainability",

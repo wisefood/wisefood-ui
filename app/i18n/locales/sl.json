@@ -710,7 +710,13 @@
         "better": "boljše",
         "figuresCaption": "Vrednosti na porcijo pred zamenjavo in po njej",
         "showMore": "Pokaži še {n}",
-        "nudgeNoSwap": "Ta recept ima oceno {grade}. Poglej, kaj bi spremenila ena zamenjava."
+        "nudgeNoSwap": "Ta recept ima oceno {grade}. Poglej, kaj bi spremenila ena zamenjava.",
+        "nudgeTitle": "Ta recept bi lahko bil bolj zdrav",
+        "nudgeSubtitle": "Izvedi, kako izboljšati ta recept s pametnimi predlogi sestavin.",
+        "nudgeCta": "Poglej, kako",
+        "action": "Pametni predlogi za izboljšanje tega recepta",
+        "improve": "Izboljšaj",
+        "nudgeSuggestion": "{headline} — lahko bi dosegel Nutri-Score {grade}."
       },
       "sustainability": {
         "label": "Trajnost",

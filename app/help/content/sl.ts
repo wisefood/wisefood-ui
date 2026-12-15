@@ -556,7 +556,7 @@ const sl: HelpContent = {
           title: 'Naj bo bolj zdravo ali bolj zeleno',
           body: 'Dobi predloge za izboljšavo recepta in shrani svojo različico.',
           steps: [
-            'Na vrhu strani klikni: [[recipeWrangler.detail.adaptation.cta]], ali se pomakni do plošče.',
+            'Ob sestavinah klikni: [[recipeWrangler.detail.adaptation.improve]].',
             'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]], po želji pa določi še proračun in časovno omejitev.',
             'Preglej predlagano spremembo, nato klikni: [[recipeWrangler.detail.adaptation.showAdapted]], da jo vidiš med sestavinami in koraki.',
             'Klikni: [[recipeWrangler.detail.adaptation.save]].'
