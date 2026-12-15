@@ -526,7 +526,7 @@ async def record(clip, lang, fmt='desktop', attempts=3):
                 # on a malformed one). Playwright's own timeouts are not
                 # builtin TimeoutErrors, so a broken script still stops here.
                 why = ('answer without citations' if isinstance(e, NoCitations)
-                       else str(e) if isinstance(e, Retake) else 'no answer shown')
+                       else str(e) or 'no answer shown')
                 print(f'{clip}/{lang}/{fmt}: {why}, attempt {attempt}')
                 await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'))
                 await ctx.close()

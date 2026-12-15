@@ -46,7 +46,8 @@ T = {
     'foodchat-refine': {
         'en': {
             'title': 'Change the plan by chatting',
-            'q': 'Make the dinner vegetarian',
+            # The fixture plan is often vegetarian already, and a snack request reads as a swap (2026-12-15).
+            'q': 'Give me a dinner with more protein',
             'c1': 'Ask for a change in plain words',
             'c2': 'The reply says what changed',
             'c3': 'To change one meal, click {swap} on it',
@@ -56,7 +57,7 @@ T = {
         },
         'hu': {
             'title': 'Módosítás beszélgetéssel',
-            'q': 'Legyen a vacsora vegetáriánus',
+            'q': 'A vacsora legyen fehérjedúsabb',
             'c1': 'Kérj változtatást egyszerű szavakkal',
             'c2': 'A válasz elmondja, mi változott',
             'c3': 'Egy étkezés cseréjéhez kattints rajta erre: {swap}',
@@ -66,7 +67,7 @@ T = {
         },
         'sl': {
             'title': 'Spremeni načrt s pogovorom',
-            'q': 'Naj bo večerja vegetarijanska',
+            'q': 'Večerja naj ima več beljakovin',
             'c1': 'Za spremembo prosi s preprostimi besedami',
             'c2': 'Odgovor pove, kaj se je spremenilo',
             'c3': 'Za zamenjavo enega obroka na njem klikni {swap}',

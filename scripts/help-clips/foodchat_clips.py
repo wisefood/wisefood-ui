@@ -46,7 +46,7 @@ LABEL_KEYS = {
     'buy': 'foodChatHome.tools.shoppingList',
     'more': 'foodChatHome.tools.label',
     'totals': 'foodChatHome.tools.planTotals',
-    'adjust': 'foodChatHome.builtAround.adjust',
+    'adjust': 'foodChatHome.planHeader.adjustPlan',   # the toolbar button on desktop since 2026-11-17
     'update': 'foodChatHome.adjust.update',
     'protein': 'foodChatHome.chat.planParams.options.high_protein',
     'save': 'foodChatHome.planHeader.savePlan',
@@ -468,7 +468,14 @@ async def clip_refine(d: Director, t, lang, phone):
     d.rec.mark('poster')
     await d.wait(2400)
     await d.caption(3, cap(t, 'c3', lang), hold=300)
-    swap = page.locator('[data-flows="foodchat-meal-replace"]').first
+    # The heaviest meal: "Lighter" on a meal that is already light finds nothing.
+    swaps = page.locator('[data-flows="foodchat-meal-replace"]:visible')
+    kcal = await swaps.evaluate_all("""bs => bs.map(b => {
+        let c = b; for (let i = 0; i < 8 && c && !/\\d+\\s*kcal/.test(c.innerText || ''); i++) c = c.parentElement
+        const m = c && (c.innerText || '').match(/(\\d+)\\s*kcal/)
+        return m ? Number(m[1]) : 0
+    })""")
+    swap = swaps.nth(kcal.index(max(kcal)) if kcal else 0)
     await scroll_to(d, swap, offset=300)
     await d.click(swap)
     await d.wait(700)
@@ -619,7 +626,10 @@ async def clip_settings(d: Director, t, lang, phone):
     lab = LABELS(lang)
     await d.title('FoodChat', t['title'])
     await d.caption(1, cap(t, 'c1', lang), hold=500)
-    await d.click(page.locator('[data-flows="foodchat-plan-settings"]').first)
+    # Desktop: "Adjust plan" in the plan's toolbar; the "Built around" line
+    # carries the data-flows anchor only on a phone.
+    adjust = page.get_by_role('button', name=lab['adjust'], exact=True)
+    await d.click(adjust.first if await adjust.count() else page.locator('[data-flows="foodchat-plan-settings"]').first)
     panel = page.locator('[data-flows="foodchat-plan-settings-panel"]').first
     await panel.wait_for(timeout=30000)
     await d.wait(900)
