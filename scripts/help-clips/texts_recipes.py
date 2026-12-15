@@ -3,7 +3,10 @@
 Same conventions as texts.py: titles are the help panel's feature titles, the
 Hungarian and Slovenian use the informal address and need a native speaker's
 read. The Analyze tab is labelled in English in every language ("Analyze
-Recipe" is hard-coded in the page), so the captions name it that way.
+Recipe" is hard-coded in the page), so the captions name it that way. The
+analyser matches ingredients by their English names: a Hungarian or
+Slovenian recipe came out at 32 kcal or 0 kcal a serving (2026-12-15), so
+those clips paste the local dish in English and say why.
 
 recipe-improve opens a recipe from the Living Lab collection of its language
 (en: Irish, RCSI; hu: ESSRG; sl: OPKP). `candidates` are tried in order, one
@@ -36,7 +39,8 @@ T = {
         },
         'sl': {
             'title': 'Iskanje receptov',
-            'q': 'hitra vegetarijanska večerja z lečo',
+            # "… z lečo" (lentils) finds nothing in Slovenian (2026-12-15); beans do.
+            'q': 'hitra vegetarijanska večerja s fižolom',
             'c1': 'S svojimi besedami opiši, kaj ti paše',
             'c2': 'Pritisni Enter',
             'fast': 'Pospešeno',
@@ -61,10 +65,11 @@ T = {
         'hu': {
             'title': 'Saját recept elemzése',
             'c1': 'Nyisd meg az Analyze Recipe fület',
-            'c2': 'Másold be a receptet, a hozzávalókat mennyiséggel',
-            'recipe': ('Lencsefőzelék\n'
-                       '300 g barna lencse\n1 vöröshagyma, apróra vágva\n2 babérlevél\n2 evőkanál napraforgóolaj\n'
-                       '2 evőkanál liszt\n1 evőkanál ecet\n1 dl tejföl\n4 adag'),
+            'c2': 'Másold be a receptet angolul: a hozzávalókat angol nevükön ismeri fel',
+            # Lentil stew came out at 1.6 g protein a serving on the HU table (2026-12-15).
+            'recipe': ('Chicken paprikash (csirkepaprikás)\n'
+                       '800 g chicken thighs\n2 onions, finely chopped\n2 tbsp sunflower oil\n'
+                       '2 tbsp sweet paprika\n1 tomato, chopped\n1 green pepper, sliced\n200 ml sour cream\nServes 4'),
             'c3': 'Válaszd ki az országod tápanyagtábláját',
             'region': 'HU',
             'c4': 'Kattints ide: Recept elemzése',
@@ -74,10 +79,10 @@ T = {
         'sl': {
             'title': 'Analiziraj svoj recept',
             'c1': 'Odpri zavihek Analyze Recipe',
-            'c2': 'Prilepi recept, sestavine s količinami',
-            'recipe': ('Ričet\n'
-                       '200 g ješprenja\n150 g fižola v zrnju\n1 korenje, narezano\n1 čebula, sesekljana\n'
-                       '150 g prekajenega svinjskega mesa\n1,5 l vode\n4 porcije'),
+            'c2': 'Prilepi recept v angleščini: sestavine prepozna po angleških imenih',
+            'recipe': ('Slovenian barley stew (ričet)\n'
+                       '200 g pearl barley\n150 g dried borlotti beans\n1 carrot, sliced\n1 onion, chopped\n'
+                       '150 g smoked pork\n1.5 litres water\nServes 4'),
             'c3': 'Izberi prehransko tabelo svoje države',
             'region': 'SI',
             'c4': 'Klikni: Analiziraj recept',
