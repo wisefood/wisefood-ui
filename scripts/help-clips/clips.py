@@ -532,7 +532,12 @@ async def record(clip, lang, fmt='desktop', attempts=3):
                 await ctx.close()
                 continue
             except Exception:
-                await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'))
+                import traceback
+                traceback.print_exc()   # the real failure, before the screenshot can hide it
+                try:
+                    await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'), timeout=10000)
+                except Exception as e:
+                    print(f'no failure screenshot: {e}'.splitlines()[0])
                 await ctx.close()
                 raise
             await ctx.close()
