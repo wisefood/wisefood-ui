@@ -41,7 +41,8 @@ binary). On a server without Chrome's system libraries, point
 |---|---|
 | `clips.py` | The FoodScholar clips' choreography (what to click, when to caption) and the recorder loop. |
 | `foodchat_clips.py` | The FoodChat clips' choreography, registered into the same recorder. |
-| `texts.py`, `texts_foodchat.py` | Every word on screen, per language, and optional spoken versions (`vo_title`, `vo1`, …). |
+| `recipe_clips.py` | The RecipeWrangler clips' choreography (search, analyse, improve), registered the same way. |
+| `texts.py`, `texts_foodchat.py`, `texts_recipes.py` | Every word on screen, per language, and optional spoken versions (`vo_title`, `vo1`, …). |
 | `isolated.py` | Runs a recording in a network namespace of its own (see FoodChat). |
 | `lib.py` | Browser, guest login, the overlay, the screencast recorder, the encoder. |
 | `vo.py` | The ElevenLabs voice-over: speaks each cue, mixes, writes voiced copies. |
@@ -140,3 +141,28 @@ prompt). Before that reached production (2026-11-17) its replies in these clips
 were English, so clips recorded earlier show English replies. What is still
 English is catalogue data: recipe titles, ingredient names (the shopping list,
 the kitchen picker) and Adapt's suggestions, which come from RecipeWrangler.
+
+## RecipeWrangler
+
+- Three clips: `recipes-search`, `recipes-analyze` (the list page) and
+  `recipe-improve` (a recipe page). They run without `isolated.py`: no request
+  streams for long. One guest per language records all three.
+- Every recipe request counts against the guest's **search** budget (60 a
+  day), adaptations included, and so does each autocomplete request while
+  the query is typed.
+- `recipe-improve` shows a recipe from the Living Lab collection of the clip's
+  language: Irish (RCSI) in English, ESSRG in Hungarian, OPKP in Slovenian.
+  Only RCSI's collection page lists its recipes; the other two are in the index
+  as the sources "Curated Hungarian Recipes" and "Curated Slovenian Recipes".
+  Each language lists `candidates` in `texts_recipes.py`, one per take; a take
+  whose recipe gets no ingredient swap (not assessed, nothing to change,
+  similar recipes only) moves on to the next.
+- Before recording, check that the candidates get a swap:
+  `GET <rest>/recipewrangler/recipes/<id>/adaptations?mode=nutrition&region=IE|HU|SI`
+  should answer `status: adapted`. On 2026-12-15 every Living Lab recipe
+  answered `not_scored` (`no_active_profile`): after the 14 December store
+  refresh they have no active nutrition profile, so the clip cannot be made
+  until RecipeWrangler can adapt them.
+- Clips that are new to the manifest: `manifest.py` builds a manifest from one
+  folder only, so merge the new entries into the live `manifest.json` before
+  `mc cp`, or the other clips disappear from the panel.

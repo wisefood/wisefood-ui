@@ -258,3 +258,5 @@ T = {
 
 from texts_foodchat import T as _FOODCHAT  # noqa: E402
 T.update(_FOODCHAT)
+from texts_recipes import T as _RECIPES  # noqa: E402
+T.update(_RECIPES)

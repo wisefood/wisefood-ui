@@ -114,11 +114,16 @@ rebuild.
   it stacks above the help sheet on phones; Escape closes the clip only.
 - **Clip ids named in `topics.ts`:**
   - FoodScholar: `foodscholar-ask`, `foodscholar-sources`,
-    `foodscholar-catalog-search`, `foodscholar-article`,
+    `foodscholar-memory`, `foodscholar-catalog-search`, `foodscholar-article`,
     `foodscholar-guides-map`, `foodscholar-guides-explorer`,
     `foodscholar-hierarchy`, `foodscholar-textbooks`
-  - FoodChat: `foodchat-generate-plan`, `foodchat-refine`
+  - FoodChat: `foodchat-generate-plan`, `foodchat-refine`, `foodchat-tools`,
+    `foodchat-save-share`, `foodchat-pantry`, `foodchat-settings`,
+    `foodchat-diners`, `foodchat-compose` (`foodchat-adapt` is recorded but
+    not shown: see `topics.ts`)
   - RecipeWrangler: `recipes-search`, `recipes-analyze`, `recipe-improve`
+    (Improve on a recipe from the Living Lab collection of the clip's
+    language; see `scripts/help-clips/README.md`)
 - **Making clips:** `scripts/help-clips/` records them against the demo
   (see its README).
   - Silent, one task per clip, 20–40 seconds.

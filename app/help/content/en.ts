@@ -551,12 +551,13 @@ const en: HelpContent = {
         },
         improve: {
           title: 'Make it healthier or greener',
-          body: 'Get suggestions to improve the recipe and save your own version.',
+          body: 'Pick a goal: we suggest one ingredient swap, or similar recipes that already do better.',
           steps: [
             'Click [[recipeWrangler.detail.adaptation.improve]] next to the ingredients.',
-            'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]], and set a budget and a time limit if you like.',
-            'Review the suggested change, then click [[recipeWrangler.detail.adaptation.showAdapted]] to see it in the ingredients and steps.',
-            'Click [[recipeWrangler.detail.adaptation.save]].'
+            'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
+            'Read [[recipeWrangler.detail.adaptation.swapsTitle]] and the figures per serving, before and after.',
+            'Open [[recipeWrangler.detail.adaptation.showFull]] to read the new ingredients and steps.',
+            'Click [[recipeWrangler.detail.adaptation.save]]. Only you see your version, and FoodChat uses it in your plans.'
           ],
           note: 'Available once the recipe’s nutrition has been calculated.'
         },

@@ -554,12 +554,13 @@ const sl: HelpContent = {
         },
         improve: {
           title: 'Naj bo bolj zdravo ali bolj zeleno',
-          body: 'Dobi predloge za izboljšavo recepta in shrani svojo različico.',
+          body: 'Izberi cilj: predlagamo eno zamenjavo sestavine ali podobne recepte, ki so že zdaj boljši.',
           steps: [
             'Ob sestavinah klikni: [[recipeWrangler.detail.adaptation.improve]].',
-            'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]], po želji pa določi še proračun in časovno omejitev.',
-            'Preglej predlagano spremembo, nato klikni: [[recipeWrangler.detail.adaptation.showAdapted]], da jo vidiš med sestavinami in koraki.',
-            'Klikni: [[recipeWrangler.detail.adaptation.save]].'
+            'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Preberi: [[recipeWrangler.detail.adaptation.swapsTitle]] in vrednosti na porcijo, pred spremembo in po njej.',
+            'Odpri: [[recipeWrangler.detail.adaptation.showFull]], da vidiš nove sestavine in korake.',
+            'Klikni: [[recipeWrangler.detail.adaptation.save]]. Tvojo različico vidiš samo ti, FoodChat pa jo uporabi v tvojih načrtih.'
           ],
           note: 'Na voljo, ko je hranilna vrednost recepta izračunana.'
         },

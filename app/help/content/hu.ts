@@ -554,12 +554,13 @@ const hu: HelpContent = {
         },
         improve: {
           title: 'Legyen egészségesebb vagy zöldebb',
-          body: 'Kérj javaslatokat a recept javítására, és mentsd el a saját változatodat.',
+          body: 'Válassz célt: egy hozzávalócserét javaslunk, vagy hasonló recepteket, amelyek már most jobbak.',
           steps: [
             'Kattints a hozzávalók mellett: [[recipeWrangler.detail.adaptation.improve]].',
-            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]], és ha szeretnéd, adj meg költségkeretet és időkorlátot.',
-            'Nézd át a javasolt változtatást, majd kattints ide: [[recipeWrangler.detail.adaptation.showAdapted]], és a hozzávalók és lépések között látod.',
-            'Kattints ide: [[recipeWrangler.detail.adaptation.save]].'
+            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Olvasd el ezt: [[recipeWrangler.detail.adaptation.swapsTitle]], és az adagonkénti értékeket előtte és utána.',
+            'Nyisd meg: [[recipeWrangler.detail.adaptation.showFull]], és látod az új hozzávalókat és lépéseket.',
+            'Kattints ide: [[recipeWrangler.detail.adaptation.save]]. A változatodat csak te látod, és a FoodChat ezt használja a terveidben.'
           ],
           note: 'Akkor érhető el, amikor a recept tápértéke már elkészült.'
         },
