@@ -116,32 +116,54 @@ const sl: HelpContent = {
           ],
           note: 'FoodChat potrebuje gospodinjstvo in izbran profil. Če ju zahteva, sledi gumbu na zaslonu.'
         },
+        'views': {
+          title: 'Pogovor, načrt ali oboje',
+          body: 'Izberi, koliko prostora dobita pogovor in načrt.',
+          steps: [
+            'Po prvem sporočilu zgoraj desno na strani izberi: [[foodChatHome.view.chat]], [[foodChatHome.view.split]] ali [[foodChatHome.view.plan]].',
+            '[[foodChatHome.view.plan]]: viden je samo načrt, spodaj s poljem za spremembe; pogovor vrneš z: [[foodChatHome.view.showChat]].',
+            '[[foodChatHome.view.chat]]: viden je samo pogovor; načrt spet odpreš z: [[foodChatHome.view.openPlan]].',
+            'V pogledu [[foodChatHome.view.split]] z vlečenjem črte med njima spremeniš velikost; dvoklik jo ponastavi.'
+          ],
+          note: 'Na telefonu ali manjšem tabličnem računalniku namesto tega preklapljaj zgoraj: [[foodChatHome.panes.chat]] / [[foodChatHome.panes.plan]].'
+        },
         'refine': {
           title: 'Spremeni načrt s pogovorom',
           body: 'Spremembe zahtevaj z navadnimi besedami: lažje večerje, v ponedeljek brez rib, dodaj sladico.',
           steps: [
-            'Spremembo vpiši v polje pod pogovorom in jo pošlji.',
+            'Spremembo vpiši v polje in jo pošlji; odgovor našteje, kaj se je spremenilo.',
             'Za zamenjavo enega obroka na njegovi kartici klikni: [[foodChatHome.mealCard.swap]].',
-            'Predlagano sporočilo po želji uredi in ga pošlji.',
-            'Odgovor našteje, kaj se je spremenilo.'
-          ]
+            'Izberi: [[foodChatHome.mealCard.swapOptions.lighter]], [[foodChatHome.mealCard.swapOptions.quicker]], [[foodChatHome.mealCard.swapOptions.vegetarian]], [[foodChatHome.mealCard.swapOptions.protein]] ali [[foodChatHome.mealCard.swapOptions.surprise]]. Spremeni se samo ta obrok, z oznako: [[foodChatHome.mealCard.newPlain]].',
+            'Ali klikni: [[foodChatHome.mealCard.swapOwn]], uredi stavek, ki se pojavi v polju, in ga pošlji.'
+          ],
+          note: 'Pri tedenskem načrtu in pri prigrizkih gumb za zamenjavo stavek takoj vpiše v polje.'
         },
         'tools': {
           title: 'Povzetki, seštevki in nakupovalni seznam',
-          body: 'Meni načrta ([[foodChatHome.tools.label]]) z enim klikom odgovori na pogosta vprašanja o njem.',
+          body: 'Gumbi zgoraj desno na načrtu z enim klikom odgovorijo na pogosta vprašanja o njem.',
           steps: [
-            'Nad načrtom odpri: [[foodChatHome.tools.label]].',
-            'Izberi: [[foodChatHome.tools.weekSummary]], [[foodChatHome.tools.planTotals]] ali [[foodChatHome.tools.shoppingList]].',
-            'Odgovor se prikaže na kartici nad načrtom; ko končaš, jo zapri.',
-            'Za ponovno načrtovanje celega dne: [[foodChatHome.tools.replaceDay]].'
+            'Klikni košarico ([[foodChatHome.tools.shoppingList]]) za seznam, kaj kupiti; odkljukaj vsako stvar, ko je v košarici.',
+            'Klikni ⋯ ([[foodChatHome.tools.label]]) in izberi: [[foodChatHome.tools.planSummary]] ali [[foodChatHome.tools.planTotals]].',
+            'Odgovor se prikaže na kartici nad obroki; zapreš jo z ×.',
+            'Za ponovno načrtovanje celega dne v meniju v vrstici tega dne izberi: [[foodChatHome.tools.replaceDay]].'
+          ],
+          note: 'Nakupovalni seznam pove, kaj kupiti, ne pa koliko: količine so v posameznih receptih.'
+        },
+        'why': {
+          title: 'Zakaj ta načrt',
+          body: 'Poglej, katerim tvojim pravilom obroki ustrezajo, kakšne ocene imajo in kaj je FoodChat uporabil o tebi.',
+          steps: [
+            'Pod obroki klikni: [[foodChatHome.why.title]].',
+            'Ali klikni [[foodChatHome.unmet.seeWhy]] ob vsem, česar načrt ni povsem izpolnil.',
+            'Preberi: [[foodChatHome.why.rulesTitle]], [[foodChatHome.why.scoresTitle]], [[foodChatHome.why.personalTitle]].'
           ]
         },
         'save-share': {
           title: 'Shrani ali deli načrt',
           body: 'Shranjeni načrti so v Moji knjižnici. Deljeni načrti se odprejo vsakomur s povezavo, tudi brez računa.',
           steps: [
-            'Načrt obdržiš v Moji knjižnici z gumbom: [[foodChatHome.planHeader.savePlan]].',
-            'Deljenje: [[share.button]] – odpre se okno: [[share.title]].',
+            'Načrt obdržiš v Moji knjižnici z zaznamkom zgoraj desno na načrtu ([[foodChatHome.planHeader.savePlan]]); s ponovnim klikom ga odstraniš.',
+            'Deljenje: klikni ikono za deljenje ([[share.button]]) – odpre se okno: [[share.title]].',
             'Kopiranje povezave: [[share.copy]]. Pošiljanje po e-pošti: [[share.emailLabel]].',
             'Si premisliš? Povezavo izklopiš z: [[share.revoke]].'
           ]
@@ -151,7 +173,8 @@ const sl: HelpContent = {
           body: 'Povej FoodChatu, kaj je v tvoji kuhinji, in načrt bo zgrajen okoli tega, zato manj hrane konča v smeteh.',
           steps: [
             'Povej v pogovoru, na primer »imam špinačo in pol kozarca oliv«.',
-            'Ali nad načrtom klikni [[foodChatHome.builtAround.adjust]] in dodaj tukaj: [[foodChatHome.adjust.kitchen]], ali uporabi: [[foodChatHome.adjust.pickFromList]].',
+            'Na začetnem zaslonu klikni [[foodChatHome.suggestedQuestions.kitchen]], označi, kar imaš, in klikni [[foodChatHome.pantryPicker.cook]].',
+            'Ko načrt že obstaja, klikni [[foodChatHome.planHeader.adjustPlan]] in dodaj tukaj: [[foodChatHome.adjust.kitchen]], ali uporabi: [[foodChatHome.adjust.pickFromList]].',
             'Klikni [[foodChatHome.adjust.update]]. Načrt pri [[foodChatHome.builtAround.label]] pokaže, kaj je uporabil.'
           ]
         },
@@ -159,7 +182,7 @@ const sl: HelpContent = {
           title: 'Spremeni, okoli česa je načrt zgrajen',
           body: 'Kdo bo jedel, koliko časa imaš za kuhanje, tvoj cilj in kaj je v kuhinji, vse na enem mestu.',
           steps: [
-            'Nad načrtom klikni: [[foodChatHome.builtAround.adjust]].',
+            'Zgoraj desno na načrtu klikni: [[foodChatHome.planHeader.adjustPlan]] (na telefonu tapni vrstico [[foodChatHome.builtAround.label]]).',
             'Spremeni: [[foodChatHome.adjust.who]], [[foodChatHome.adjust.time]], [[foodChatHome.adjust.simple]], [[foodChatHome.adjust.goal]] ali [[foodChatHome.adjust.kitchen]]. Zavržena hrana in ponavljanje jedi sta pod: [[foodChatHome.adjust.more]].',
             'Nič se ne spremeni, dokler ne klikneš [[foodChatHome.adjust.update]]; takrat iz vseh sprememb nastane en nov načrt.'
           ]
@@ -169,7 +192,7 @@ const sl: HelpContent = {
           body: 'Ko ima gospodinjstvo več profilov, izberi, kdo bo jedel, in načrt upošteva potrebe vseh.',
           steps: [
             'Pred prvim sporočilom tukaj vklopi osebe, ki bodo jedle: [[foodChatHome.diners.label]].',
-            'Ko načrt že obstaja, klikni [[foodChatHome.builtAround.adjust]] in izberi pod: [[foodChatHome.adjust.who]].',
+            'Ko načrt že obstaja, klikni [[foodChatHome.planHeader.adjustPlan]] in izberi pod: [[foodChatHome.adjust.who]].',
             'Tvoj profil je vedno vključen.'
           ],
           note: 'Prikazano le, ko ima gospodinjstvo več kot en profil.'
@@ -189,7 +212,8 @@ const sl: HelpContent = {
           title: 'Prilagodi recept v načrtu',
           body: 'Naredi obrok bolj zdrav ali zamenjaj sestavino, ne da bi zapustil načrt.',
           steps: [
-            'Odpri meni ⋮ na obroku in izberi: [[foodChatHome.mealCard.adapt]].',
+            'Odpri meni ⋯ na obroku ([[foodChatHome.mealCard.menu]]) in izberi: [[foodChatHome.mealCard.adapt]].',
+            'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Preglej predlagane spremembe.',
             'Klikni: [[foodChatHome.adaptModal.save]].'
           ],
@@ -228,11 +252,22 @@ const sl: HelpContent = {
             'Vsi viri so tukaj: [[foodScholarHome.qa.sidebar.cited]] in [[foodScholarHome.qa.sidebar.consulted]].'
           ]
         },
+        'check-claim': {
+          title: 'Preveri trditev',
+          body: 'Ti je kdo kaj povedal o hrani? FoodScholar pove, ali dokazi to podpirajo.',
+          steps: [
+            'Pod poljem za vprašanje klikni: [[foodScholarLearn.intents.claim]].',
+            'Izberi trditev (ali: [[foodScholarLearn.tools.shuffle]]) ali vpiši svojo.',
+            'Pritisni Enter ali puščico.',
+            'Nad odgovorom preberi oceno, na primer [[foodScholarLearn.check.verdict.supported]] ali [[foodScholarLearn.check.verdict.not_supported]], in katere vrste virov stojijo za njo.'
+          ],
+          note: 'V pogovoru gumb z lupo v polju za vprašanje tvoje naslednje sporočilo preveri kot trditev.'
+        },
         'remember': {
           title: 'Naj si FoodScholar zapomni',
           body: 'Ko omeniš cilj, navado ali hrano, ki se ji izogibaš, ti FoodScholar lahko ponudi, da si to zapomni, da so poznejši odgovori in načrti prilagojeni tebi. Brez tvojega soglasja se nič ne shrani.',
           steps: [
-            'Pod odgovorom preberi, kaj ti FoodScholar ponudi, da si zapomni.',
+            'Po odgovoru ob odgovorih preberi: [[foodScholarHome.qa.memory.title]]; na manjšem zaslonu klikni gumb »za zapomniti« nad pogovorom.',
             'Klikni [[foodChatHome.chat.memory.remember]], da to obdržiš, ali [[foodChatHome.chat.memory.noThanks]].',
             'V profilu, v razdelku [[myProfile.sections.memory]], to vidiš, popraviš ali izbrišeš.'
           ]
@@ -258,10 +293,11 @@ const sl: HelpContent = {
           title: 'Napredne nastavitve',
           body: 'Za raziskovalce in strokovnjake: izberi, kako se odgovori pripravijo in razložijo.',
           steps: [
-            'Ob polju za vprašanje klikni: [[foodScholarHome.qa.advanced.title]].',
-            'Vklopi napredne možnosti, nato spremeni metodo, model, globino virov ali slog razlage.',
-            'Vprašanje postavi kot običajno.'
-          ]
+            'Spodaj desno v polju za vprašanje klikni (ikona drsnikov): [[foodScholarHome.qa.advanced.title]].',
+            'Izberi: [[foodScholarHome.qa.advanced.retrieverRag]] ali [[foodScholarHome.qa.advanced.retrieverModelOnly]], nato nastavi: [[foodScholarHome.qa.advanced.model]], [[foodScholarHome.qa.advanced.sourceDepth]], [[foodScholarHome.qa.advanced.explanationStyle]].',
+            'Vprašanje postavi, ko je plošča še odprta.'
+          ],
+          note: 'Ko ploščo zapreš, veljajo spet običajne nastavitve. Raven razlage spodaj levo v polju velja v obeh primerih.'
         },
         'library': {
           title: 'Brskaj po knjižnici',
@@ -320,8 +356,9 @@ const sl: HelpContent = {
           body: 'Začni s preprosto različico, nato po želji pojdi globlje. Na voljo je pri člankih s temo: v iskanju člankov odpri filtre in izberi temo.',
           steps: [
             'Lažja različica povzetka: [[foodScholarArticle.actions.simplify]].',
+            'Preprosto razloženo, kako trdni so dokazi: [[foodScholarLearn.howSure.title]].',
             'Preberi: [[foodScholarArticle.sections.keyTakeaways]].',
-            'Kako trdni so dokazi: [[foodScholarArticle.sections.studyEvaluation]].'
+            'Podrobne ocene: [[foodScholarArticle.sections.studyEvaluation]].'
           ]
         },
         questions: {

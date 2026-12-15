@@ -113,32 +113,54 @@ const en: HelpContent = {
           ],
           note: 'FoodChat needs a household and a selected profile. If it asks for one, follow the button on the screen.'
         },
+        'views': {
+          title: 'Chat, plan or both',
+          body: 'Choose how much room the chat and the plan get.',
+          steps: [
+            'After your first message, pick [[foodChatHome.view.chat]], [[foodChatHome.view.split]] or [[foodChatHome.view.plan]] at the top right of the page.',
+            '[[foodChatHome.view.plan]] shows the plan alone, with a box at the bottom to ask for changes; click [[foodChatHome.view.showChat]] to bring the chat back.',
+            '[[foodChatHome.view.chat]] shows the chat alone; click [[foodChatHome.view.openPlan]] to see the plan again.',
+            'In [[foodChatHome.view.split]], drag the line between them to resize; double-click it to reset.'
+          ],
+          note: 'On a phone or small tablet, switch between [[foodChatHome.panes.chat]] and [[foodChatHome.panes.plan]] at the top instead.'
+        },
         'refine': {
           title: 'Change the plan by chatting',
           body: 'Ask for changes in plain words: lighter dinners, no fish on Monday, add a dessert.',
           steps: [
-            'Type the change in the box under the chat and send it.',
-            'To swap one meal, click [[foodChatHome.mealCard.swap]] on its card.',
-            'Edit the suggested message if you like, then send it.',
-            'The reply lists what changed.'
-          ]
+            'Type the change in the box and send it; the reply lists what changed.',
+            'To change one meal, click [[foodChatHome.mealCard.swap]] on its card.',
+            'Pick [[foodChatHome.mealCard.swapOptions.lighter]], [[foodChatHome.mealCard.swapOptions.quicker]], [[foodChatHome.mealCard.swapOptions.vegetarian]], [[foodChatHome.mealCard.swapOptions.protein]] or [[foodChatHome.mealCard.swapOptions.surprise]]. Only that meal changes, marked [[foodChatHome.mealCard.newPlain]].',
+            'Or click [[foodChatHome.mealCard.swapOwn]], edit the sentence it puts in the box, and send it.'
+          ],
+          note: 'On a weekly plan, and for snacks, Swap puts the sentence in the box straight away.'
         },
         'tools': {
           title: 'Summaries, totals and a shopping list',
-          body: 'The [[foodChatHome.tools.label]] menu on the plan answers common questions about it in one click.',
+          body: 'The buttons at the top right of the plan answer common questions about it in one click.',
           steps: [
-            'Open [[foodChatHome.tools.label]] above the plan.',
-            'Choose [[foodChatHome.tools.weekSummary]], [[foodChatHome.tools.planTotals]] or [[foodChatHome.tools.shoppingList]].',
-            'The answer appears in a card above the plan; close it when you are done.',
-            'Use [[foodChatHome.tools.replaceDay]] to redo a whole day.'
+            'Click the basket ([[foodChatHome.tools.shoppingList]]) for a checklist of what to buy; tick each item as it goes in the basket.',
+            'Click ⋯ ([[foodChatHome.tools.label]]) and choose [[foodChatHome.tools.planSummary]] or [[foodChatHome.tools.planTotals]].',
+            'The answer appears in a card above the meals; close it with ×.',
+            'To redo a whole day, choose [[foodChatHome.tools.replaceDay]] in the menu on that day’s row.'
+          ],
+          note: 'The shopping list names what to buy, not how much: the amounts are in each recipe.'
+        },
+        'why': {
+          title: 'Why this plan',
+          body: 'See which of your rules the meals meet, how they score, and what FoodChat used about you.',
+          steps: [
+            'Under the meals, click [[foodChatHome.why.title]].',
+            'Or click [[foodChatHome.unmet.seeWhy]] next to anything the plan did not fully meet.',
+            'Read [[foodChatHome.why.rulesTitle]], [[foodChatHome.why.scoresTitle]] and [[foodChatHome.why.personalTitle]].'
           ]
         },
         'save-share': {
           title: 'Save or share a plan',
           body: 'Saved plans go to My Library. Shared plans open for anyone with the link, no account needed.',
           steps: [
-            'Click [[foodChatHome.planHeader.savePlan]] to keep the plan in My Library.',
-            'Click [[share.button]] to open [[share.title]].',
+            'Click the bookmark at the top right of the plan ([[foodChatHome.planHeader.savePlan]]) to keep it in My Library; click it again to remove it.',
+            'Click the share icon ([[share.button]]) to open [[share.title]].',
             'Use [[share.copy]] to copy the link, or [[share.emailLabel]] to send it.',
             'Changed your mind? [[share.revoke]] turns the link off.'
           ]
@@ -148,7 +170,8 @@ const en: HelpContent = {
           body: 'Tell FoodChat what is in your kitchen and it plans around it, so less food goes to waste.',
           steps: [
             'Say it in the chat, for example “I have spinach and half a jar of olives”.',
-            'Or click [[foodChatHome.builtAround.adjust]] above the plan and add it under [[foodChatHome.adjust.kitchen]], or use [[foodChatHome.adjust.pickFromList]].',
+            'On the start screen, click [[foodChatHome.suggestedQuestions.kitchen]], tick what you have and click [[foodChatHome.pantryPicker.cook]].',
+            'Once there is a plan, click [[foodChatHome.planHeader.adjustPlan]] and add it under [[foodChatHome.adjust.kitchen]], or use [[foodChatHome.adjust.pickFromList]].',
             'Click [[foodChatHome.adjust.update]]. The plan shows what it used next to [[foodChatHome.builtAround.label]].'
           ]
         },
@@ -156,7 +179,7 @@ const en: HelpContent = {
           title: 'Change what the plan is built around',
           body: 'Who is eating, how long you can cook, your goal and what is in your kitchen, all in one place.',
           steps: [
-            'Click [[foodChatHome.builtAround.adjust]] above the plan.',
+            'Click [[foodChatHome.planHeader.adjustPlan]] at the top right of the plan (on a phone, tap the [[foodChatHome.builtAround.label]] line).',
             'Change [[foodChatHome.adjust.who]], [[foodChatHome.adjust.time]], [[foodChatHome.adjust.simple]], [[foodChatHome.adjust.goal]] or [[foodChatHome.adjust.kitchen]]. Food waste and repeated meals are under [[foodChatHome.adjust.more]].',
             'Nothing changes until you click [[foodChatHome.adjust.update]]; then all your changes make one new plan.'
           ]
@@ -166,7 +189,7 @@ const en: HelpContent = {
           body: 'When your household has several profiles, choose who is eating and the plan respects everyone’s needs.',
           steps: [
             'Before your first message, turn on the people who are eating under [[foodChatHome.diners.label]].',
-            'Once there is a plan, click [[foodChatHome.builtAround.adjust]] and choose under [[foodChatHome.adjust.who]].',
+            'Once there is a plan, click [[foodChatHome.planHeader.adjustPlan]] and choose under [[foodChatHome.adjust.who]].',
             'Your own profile is always included.'
           ],
           note: 'Only shown when the household has more than one profile.'
@@ -186,8 +209,9 @@ const en: HelpContent = {
           title: 'Adapt a recipe in your plan',
           body: 'Make a meal healthier or change an ingredient without leaving the plan.',
           steps: [
-            'Open the ⋮ menu on a meal and choose [[foodChatHome.mealCard.adapt]].',
-            'Review the suggested changes.',
+            'Open the ⋯ menu on a meal ([[foodChatHome.mealCard.menu]]) and choose [[foodChatHome.mealCard.adapt]].',
+            'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
+            'Read the suggested changes.',
             'Click [[foodChatHome.adaptModal.save]].'
           ],
           note: 'The adapted version is used the next time the plan is updated.'
@@ -225,11 +249,22 @@ const en: HelpContent = {
             'See all sources under [[foodScholarHome.qa.sidebar.cited]] and [[foodScholarHome.qa.sidebar.consulted]].'
           ]
         },
+        'check-claim': {
+          title: 'Check a claim',
+          body: 'Heard something about food? FoodScholar says whether the evidence supports it.',
+          steps: [
+            'Click [[foodScholarLearn.intents.claim]] under the question box.',
+            'Pick a claim (or [[foodScholarLearn.tools.shuffle]]), or type your own.',
+            'Press Enter or the arrow button.',
+            'Read the verdict above the answer, such as [[foodScholarLearn.check.verdict.supported]] or [[foodScholarLearn.check.verdict.not_supported]], and the kinds of source behind it.'
+          ],
+          note: 'In a conversation, the magnifier button in the question box checks your next message as a claim.'
+        },
         'remember': {
           title: 'Let FoodScholar remember',
           body: 'When you mention a goal, a habit or a food you avoid, FoodScholar may offer to remember it, so later answers and plans fit you. Nothing is saved unless you agree.',
           steps: [
-            'Under the answer, read what FoodScholar offers to remember.',
+            'After an answer, read [[foodScholarHome.qa.memory.title]] beside the answers; on a smaller screen, click the “to remember” button above the conversation.',
             'Click [[foodChatHome.chat.memory.remember]] to keep it, or [[foodChatHome.chat.memory.noThanks]].',
             'See, correct or remove it in [[myProfile.sections.memory]] on your profile.'
           ]
@@ -255,10 +290,11 @@ const en: HelpContent = {
           title: 'Advanced settings',
           body: 'For researchers and professionals: choose how answers are researched and explained.',
           steps: [
-            'Click [[foodScholarHome.qa.advanced.title]] next to the question box.',
-            'Turn on the advanced options, then change the method, model, source depth or explanation style.',
-            'Ask your question as usual.'
-          ]
+            'Click [[foodScholarHome.qa.advanced.title]] (the sliders) at the bottom right of the question box.',
+            'Choose [[foodScholarHome.qa.advanced.retrieverRag]] or [[foodScholarHome.qa.advanced.retrieverModelOnly]], then the [[foodScholarHome.qa.advanced.model]], [[foodScholarHome.qa.advanced.sourceDepth]], [[foodScholarHome.qa.advanced.explanationStyle]].',
+            'Ask your question with the panel still open.'
+          ],
+          note: 'Closing the panel goes back to the standard settings. The explanation level at the bottom left of the box applies either way.'
         },
         'library': {
           title: 'Browse the library',
@@ -317,8 +353,9 @@ const en: HelpContent = {
           body: 'Start with the plain-language version, then go deeper if you want. Articles with a topic have it: in the article search, open the filters and pick one under Topics.',
           steps: [
             'Click [[foodScholarArticle.actions.simplify]] for an easier version of the abstract.',
+            'Read [[foodScholarLearn.howSure.title]] for how strong the evidence is, in plain words.',
             'Read the [[foodScholarArticle.sections.keyTakeaways]].',
-            'See [[foodScholarArticle.sections.studyEvaluation]] for how strong the evidence is.'
+            'See [[foodScholarArticle.sections.studyEvaluation]] for the detailed scores.'
           ]
         },
         questions: {

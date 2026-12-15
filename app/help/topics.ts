@@ -41,8 +41,10 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     match: p => p === '/foodchat',
     features: [
       { id: 'generate-plan', icon: 'i-lucide-sparkles', video: 'foodchat-generate-plan' },
+      { id: 'views', icon: 'i-lucide-columns-2' },
       { id: 'refine', icon: 'i-lucide-message-square-text', video: 'foodchat-refine' },
       { id: 'tools', icon: 'i-lucide-wand-sparkles', video: 'foodchat-tools' },
+      { id: 'why', icon: 'i-lucide-list-checks' },
       { id: 'save-share', icon: 'i-lucide-bookmark', video: 'foodchat-save-share' },
       { id: 'pantry', icon: 'i-lucide-refrigerator', video: 'foodchat-pantry' },
       { id: 'settings', icon: 'i-lucide-sliders-horizontal', video: 'foodchat-settings' },
@@ -63,6 +65,7 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     features: [
       { id: 'ask', icon: 'i-lucide-message-circle-question', video: 'foodscholar-ask' },
       { id: 'sources', icon: 'i-lucide-quote', video: 'foodscholar-sources' },
+      { id: 'check-claim', icon: 'i-lucide-search-check' },
       { id: 'remember', icon: 'i-lucide-brain', video: 'foodscholar-memory' },
       { id: 'follow-up', icon: 'i-lucide-messages-square' },
       { id: 'rate', icon: 'i-lucide-thumbs-up' },

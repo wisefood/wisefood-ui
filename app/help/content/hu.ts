@@ -116,32 +116,54 @@ const hu: HelpContent = {
           ],
           note: 'A FoodChathez háztartás és kiválasztott profil kell. Ha kéri, kövesd a képernyőn lévő gombot.'
         },
+        'views': {
+          title: 'Beszélgetés, terv vagy mindkettő',
+          body: 'Válaszd meg, mennyi helyet kapjon a beszélgetés és a terv.',
+          steps: [
+            'Az első üzenet után válassz az oldal jobb felső sarkában: [[foodChatHome.view.chat]], [[foodChatHome.view.split]] vagy [[foodChatHome.view.plan]].',
+            '[[foodChatHome.view.plan]]: csak a terv látszik, alul egy mezővel a módosításokhoz; a beszélgetést ezzel hozod vissza: [[foodChatHome.view.showChat]].',
+            '[[foodChatHome.view.chat]]: csak a beszélgetés látszik; a tervet ezzel nyitod meg újra: [[foodChatHome.view.openPlan]].',
+            '[[foodChatHome.view.split]] nézetben a köztük lévő vonal húzásával méretezhetsz; dupla kattintással visszaáll.'
+          ],
+          note: 'Telefonon vagy kis táblagépen inkább felül válts: [[foodChatHome.panes.chat]] / [[foodChatHome.panes.plan]].'
+        },
         'refine': {
           title: 'Módosítás beszélgetéssel',
           body: 'Kérj változtatást egyszerű szavakkal: könnyebb vacsorák, hétfőn ne legyen hal, legyen desszert.',
           steps: [
-            'Írd be a változtatást a beszélgetés alatti mezőbe, és küldd el.',
+            'Írd be a változtatást a mezőbe, és küldd el; a válasz felsorolja, mi változott.',
             'Egy étkezés cseréjéhez kattints a kártyáján erre: [[foodChatHome.mealCard.swap]].',
-            'Ha szeretnéd, módosítsd a javasolt üzenetet, majd küldd el.',
-            'A válasz felsorolja, mi változott.'
-          ]
+            'Válassz: [[foodChatHome.mealCard.swapOptions.lighter]], [[foodChatHome.mealCard.swapOptions.quicker]], [[foodChatHome.mealCard.swapOptions.vegetarian]], [[foodChatHome.mealCard.swapOptions.protein]] vagy [[foodChatHome.mealCard.swapOptions.surprise]]. Csak ez az étkezés változik, jelölése: [[foodChatHome.mealCard.newPlain]].',
+            'Vagy kattints erre: [[foodChatHome.mealCard.swapOwn]], írd át a mezőbe kerülő mondatot, és küldd el.'
+          ],
+          note: 'Heti tervnél és nassolnivalóknál a Csere gomb rögtön a mezőbe írja a mondatot.'
         },
         'tools': {
           title: 'Összefoglalók, összesítések és bevásárlólista',
-          body: 'A terv menüje ([[foodChatHome.tools.label]]) egy kattintással megválaszolja a gyakori kérdéseket.',
+          body: 'A terv jobb felső sarkában lévő gombok egy kattintással megválaszolják a gyakori kérdéseket.',
           steps: [
-            'Nyisd meg a terv felett: [[foodChatHome.tools.label]].',
-            'Válassz: [[foodChatHome.tools.weekSummary]], [[foodChatHome.tools.planTotals]] vagy [[foodChatHome.tools.shoppingList]].',
-            'A válasz egy kártyán jelenik meg a terv felett; utána bezárhatod.',
-            'Egy teljes nap újratervezése: [[foodChatHome.tools.replaceDay]].'
+            'Kattints a kosárra ([[foodChatHome.tools.shoppingList]]): kipipálható lista arról, mit kell venni; pipáld ki, ami már a kosárban van.',
+            'Kattints erre: ⋯ ([[foodChatHome.tools.label]]), és válassz: [[foodChatHome.tools.planSummary]] vagy [[foodChatHome.tools.planTotals]].',
+            'A válasz egy kártyán jelenik meg az étkezések felett; az × gombbal zárhatod be.',
+            'Egy teljes nap újratervezése: a nap sorának menüjében válaszd ezt: [[foodChatHome.tools.replaceDay]].'
+          ],
+          note: 'A bevásárlólista azt mutatja, mit kell venni, nem azt, mennyit: a mennyiségek az egyes receptekben vannak.'
+        },
+        'why': {
+          title: 'Miért ez a terv',
+          body: 'Nézd meg, mely szabályaidnak felelnek meg az étkezések, hogyan pontoznak, és mit használt fel rólad a FoodChat.',
+          steps: [
+            'Az étkezések alatt kattints erre: [[foodChatHome.why.title]].',
+            'Vagy kattints erre ott, ahol a terv valamit nem teljesít teljesen: [[foodChatHome.unmet.seeWhy]].',
+            'Olvasd el: [[foodChatHome.why.rulesTitle]], [[foodChatHome.why.scoresTitle]], [[foodChatHome.why.personalTitle]].'
           ]
         },
         'save-share': {
           title: 'Terv mentése vagy megosztása',
           body: 'A mentett tervek a Könyvtáramba kerülnek. A megosztott terveket bárki megnyithatja a linkkel, fiók nélkül is.',
           steps: [
-            'A terv megtartása a Könyvtáramban: [[foodChatHome.planHeader.savePlan]].',
-            'Megosztás: [[share.button]] – megnyílik ez az ablak: [[share.title]].',
+            'A terv megtartása a Könyvtáramban: kattints a könyvjelzőre a terv jobb felső sarkában ([[foodChatHome.planHeader.savePlan]]); újabb kattintással eltávolítod.',
+            'Megosztás: kattints a megosztás ikonra ([[share.button]]) – megnyílik ez az ablak: [[share.title]].',
             'A link másolása: [[share.copy]]. Küldés e-mailben: [[share.emailLabel]].',
             'Meggondoltad magad? A linket ezzel kapcsolod ki: [[share.revoke]].'
           ]
@@ -151,7 +173,8 @@ const hu: HelpContent = {
           body: 'Mondd el, mi van a konyhádban, és a FoodChat erre építi a tervet, így kevesebb étel megy kárba.',
           steps: [
             'Írd meg a beszélgetésben, például: „van spenótom és fél üveg olívabogyóm”.',
-            'Vagy kattints a terv felett erre: [[foodChatHome.builtAround.adjust]], és add hozzá itt: [[foodChatHome.adjust.kitchen]], vagy válaszd ezt: [[foodChatHome.adjust.pickFromList]].',
+            'A kezdőképernyőn kattints erre: [[foodChatHome.suggestedQuestions.kitchen]], jelöld be, mi van otthon, és kattints erre: [[foodChatHome.pantryPicker.cook]].',
+            'Ha már van terv, kattints erre: [[foodChatHome.planHeader.adjustPlan]], és add hozzá itt: [[foodChatHome.adjust.kitchen]], vagy válaszd ezt: [[foodChatHome.adjust.pickFromList]].',
             'Kattints erre: [[foodChatHome.adjust.update]]. A terv itt mutatja, mit használt fel: [[foodChatHome.builtAround.label]].'
           ]
         },
@@ -159,7 +182,7 @@ const hu: HelpContent = {
           title: 'Amire a terv épül',
           body: 'Ki eszik, mennyi időd van főzni, mi a célod és mi van a konyhádban, mind egy helyen.',
           steps: [
-            'Kattints a terv felett erre: [[foodChatHome.builtAround.adjust]].',
+            'Kattints a terv jobb felső sarkában erre: [[foodChatHome.planHeader.adjustPlan]] (telefonon koppints erre a sorra: [[foodChatHome.builtAround.label]]).',
             'Módosítsd: [[foodChatHome.adjust.who]], [[foodChatHome.adjust.time]], [[foodChatHome.adjust.simple]], [[foodChatHome.adjust.goal]] vagy [[foodChatHome.adjust.kitchen]]. Az élelmiszer-pazarlás és az ismétlődő ételek itt vannak: [[foodChatHome.adjust.more]].',
             'Semmi nem változik, amíg rá nem kattintasz erre: [[foodChatHome.adjust.update]]; akkor minden módosításból egy új terv készül.'
           ]
@@ -169,7 +192,7 @@ const hu: HelpContent = {
           body: 'Ha a háztartásodban több profil van, válaszd ki, kik esznek, és a terv mindenki igényeit figyelembe veszi.',
           steps: [
             'Az első üzenet előtt itt kapcsold be, kik esznek: [[foodChatHome.diners.label]].',
-            'Ha már van terv, kattints erre: [[foodChatHome.builtAround.adjust]], és válassz itt: [[foodChatHome.adjust.who]].',
+            'Ha már van terv, kattints erre: [[foodChatHome.planHeader.adjustPlan]], és válassz itt: [[foodChatHome.adjust.who]].',
             'A saját profilod mindig benne van.'
           ],
           note: 'Csak akkor látszik, ha a háztartásban egynél több profil van.'
@@ -189,7 +212,8 @@ const hu: HelpContent = {
           title: 'Recept átalakítása a tervben',
           body: 'Tedd egészségesebbé az ételt, vagy cserélj ki egy hozzávalót anélkül, hogy elhagynád a tervet.',
           steps: [
-            'Nyisd meg egy étkezés ⋮ menüjét, és válaszd ezt: [[foodChatHome.mealCard.adapt]].',
+            'Nyisd meg egy étkezés ⋯ menüjét ([[foodChatHome.mealCard.menu]]), és válaszd ezt: [[foodChatHome.mealCard.adapt]].',
+            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Nézd át a javasolt változtatásokat.',
             'Kattints ide: [[foodChatHome.adaptModal.save]].'
           ],
@@ -228,11 +252,22 @@ const hu: HelpContent = {
             'Az összes forrást itt látod: [[foodScholarHome.qa.sidebar.cited]] és [[foodScholarHome.qa.sidebar.consulted]].'
           ]
         },
+        'check-claim': {
+          title: 'Állítás ellenőrzése',
+          body: 'Hallottál valamit az ételekről? A FoodScholar megmondja, alátámasztják-e a bizonyítékok.',
+          steps: [
+            'Kattints a kérdésmező alatt erre: [[foodScholarLearn.intents.claim]].',
+            'Válassz egy állítást (vagy: [[foodScholarLearn.tools.shuffle]]), vagy írd be a sajátodat.',
+            'Nyomd meg az Entert vagy a nyilat.',
+            'A válasz felett olvasd el az ítéletet, például: [[foodScholarLearn.check.verdict.supported]] vagy [[foodScholarLearn.check.verdict.not_supported]], és hogy milyen források állnak mögötte.'
+          ],
+          note: 'Beszélgetés közben a kérdésmezőben lévő nagyító gomb a következő üzenetedet állításként ellenőrzi.'
+        },
         'remember': {
           title: 'A FoodScholar megjegyezheti',
           body: 'Ha megemlítesz egy célt, egy szokást vagy egy ételt, amit kerülsz, a FoodScholar felajánlhatja, hogy megjegyzi, így a későbbi válaszok és tervek hozzád igazodnak. Semmi sem mentődik a beleegyezésed nélkül.',
           steps: [
-            'A válasz alatt olvasd el, mit ajánl fel a FoodScholar, hogy megjegyez.',
+            'A válasz után olvasd el a válaszok mellett: [[foodScholarHome.qa.memory.title]]; kisebb képernyőn kattints a beszélgetés feletti „megjegyzendő” gombra.',
             'Kattints: [[foodChatHome.chat.memory.remember]], vagy: [[foodChatHome.chat.memory.noThanks]].',
             'A profilodban, itt: [[myProfile.sections.memory]], megnézheted, javíthatod vagy törölheted.'
           ]
@@ -258,10 +293,11 @@ const hu: HelpContent = {
           title: 'Speciális beállítások',
           body: 'Kutatóknak és szakembereknek: megválaszthatod, hogyan készüljön és hogyan szóljon a válasz.',
           steps: [
-            'Kattints a kérdésmező mellett: [[foodScholarHome.qa.advanced.title]].',
-            'Kapcsold be a speciális beállításokat, majd módosítsd a módszert, a modellt, a források mélységét vagy a magyarázat stílusát.',
-            'Tedd fel a kérdésed a szokásos módon.'
-          ]
+            'Kattints a kérdésmező jobb alsó sarkában erre (csúszkák ikon): [[foodScholarHome.qa.advanced.title]].',
+            'Válassz: [[foodScholarHome.qa.advanced.retrieverRag]] vagy [[foodScholarHome.qa.advanced.retrieverModelOnly]], majd állítsd be: [[foodScholarHome.qa.advanced.model]], [[foodScholarHome.qa.advanced.sourceDepth]], [[foodScholarHome.qa.advanced.explanationStyle]].',
+            'Tedd fel a kérdésed, miközben a panel nyitva van.'
+          ],
+          note: 'A panel bezárásával visszaállnak a szokásos beállítások. A mező bal alsó sarkában választott magyarázati szint mindig érvényes.'
         },
         'library': {
           title: 'Böngészés a könyvtárban',
@@ -320,8 +356,9 @@ const hu: HelpContent = {
           body: 'Kezdd a közérthető változattal, és ha szeretnéd, menj mélyebbre. A témával ellátott cikkeknél érhető el: a cikkkeresésben nyisd meg a szűrőket, és válassz egy témát.',
           steps: [
             'Az összefoglaló egyszerűbb változata: [[foodScholarArticle.actions.simplify]].',
+            'Közérthetően arról, mennyire erős a bizonyíték: [[foodScholarLearn.howSure.title]].',
             'Olvasd el: [[foodScholarArticle.sections.keyTakeaways]].',
-            'A bizonyíték erőssége: [[foodScholarArticle.sections.studyEvaluation]].'
+            'A részletes pontszámok: [[foodScholarArticle.sections.studyEvaluation]].'
           ]
         },
         questions: {

@@ -503,14 +503,24 @@ async def clip_tools(d: Director, t, lang, phone):
     lab = LABELS(lang)
     await d.title('FoodChat', t['title'])
     await d.caption(1, cap(t, 'c1', lang), hold=500)
-    await d.click(page.locator('[data-flows="foodchat-tool-shopping_list"]').first)
-    card = page.locator('[data-flows="foodchat-tool-result"]').first
-    await card.wait_for(timeout=60000)
+    await d.click(page.locator('[data-flows="foodchat-tool-shopping_list"]:visible').first)
+    # Since 2026-11-17 the list is a checklist dialog ("Your shopping list"),
+    # not a card above the plan. Ticks are kept per plan, so a re-take unticks.
+    dialog = await shown_dialog(page)
+    boxes = dialog.get_by_role('checkbox')
+    await boxes.first.wait_for(timeout=60000)
     await d.wait(800)
-    await d.point(card.locator('li, tr, dd, span').nth(3))
+    for i in range(min(await boxes.count(), 4)):
+        if await boxes.nth(i).get_attribute('aria-checked') == 'true':
+            await boxes.nth(i).click()
+    await d.caption(2, t['c2'], hold=300)
+    for i in (0, 1):
+        await d.click(boxes.nth(i), pause=500)
     d.rec.mark('poster')
-    await d.wait(2400)
-    await d.caption(2, cap(t, 'c2', lang), hold=300)
+    await d.wait(1600)
+    await d.click(dialog.get_by_role('button', name=L(lang, 'foodChatHome.shopping.done')).first)
+    await d.wait(900)
+    await d.caption(3, cap(t, 'c3', lang), hold=300)
     mark = d.busy.started
     await d.click(page.get_by_role('button', name=lab['more']).first)
     await d.wait(600)
@@ -520,7 +530,7 @@ async def clip_tools(d: Director, t, lang, phone):
         await wait_ai(d, mark, timeout=120)
         await d.fast(False)
     await d.wait(2400)
-    await d.caption(3, t['c3'], hold=300)
+    await d.caption(4, t['c4'], hold=300)
     close = page.locator('[data-flows="foodchat-tool-result"] button:has(.i-lucide-x), [data-flows="foodchat-tool-result"] button[aria-label]').first
     await d.click(close)
     await d.wait(1500)
