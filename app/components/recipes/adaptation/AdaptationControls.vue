@@ -10,7 +10,7 @@
       role="radiogroup"
       :aria-label="t('recipeWrangler.detail.adaptation.goalLabel')"
       :data-flows="flowsAnchor"
-      class="grid grid-cols-3 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-900/60"
+      class="grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-700 dark:bg-zinc-900/40"
       @keydown="onGoalKeydown"
     >
       <button
@@ -22,82 +22,60 @@
         :aria-checked="goal === option.value"
         :tabindex="goal === option.value ? 0 : -1"
         :class="[
-          'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[0.8125rem] font-semibold leading-tight transition-all focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brandg-500',
+          'min-h-9 rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brandg-500 pointer-coarse:min-h-11',
           goal === option.value
-            ? 'bg-white text-brandg-700 shadow-sm ring-1 ring-brandg-200 dark:bg-zinc-700 dark:text-brandg-300 dark:ring-brandg-700'
-            : 'text-zinc-600 hover:bg-white/60 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white'
+            ? 'bg-brandg-500 text-white'
+            : 'text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700'
         ]"
         @click="goal = option.value"
       >
-        <UIcon
-          :name="option.icon"
-          class="h-4 w-4 shrink-0"
-        />
-        <span class="text-center">{{ option.label }}</span>
+        {{ option.label }}
       </button>
     </div>
 
-    <div class="grid grid-cols-2 gap-3">
-      <label class="block min-w-0">
-        <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+    <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+      <label class="flex min-w-0 items-center gap-2">
+        <span class="w-14 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
           {{ t('recipeWrangler.detail.adaptation.budgetLabel') }}
         </span>
         <USelect
           v-model="cost"
           :items="costItems"
           :aria-label="t('recipeWrangler.detail.adaptation.budgetLabel')"
-          class="w-full"
-          size="lg"
+          class="min-w-0 flex-1"
         />
       </label>
-      <label class="block min-w-0">
-        <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <label class="flex min-w-0 items-center gap-2">
+        <span class="w-14 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
           {{ t('recipeWrangler.detail.adaptation.timeLabel') }}
         </span>
         <USelect
           v-model="time"
           :items="timeItems"
           :aria-label="t('recipeWrangler.detail.adaptation.timeLabel')"
-          class="w-full"
-          size="lg"
+          class="min-w-0 flex-1"
         />
       </label>
     </div>
 
-    <!-- For you: what the suggestions are checked against -->
-    <div
+    <!-- What the suggestions are checked against -->
+    <p
       v-if="restrictions !== undefined"
-      class="flex flex-wrap items-center gap-1.5 text-xs"
+      class="text-xs text-zinc-500 dark:text-zinc-400"
     >
-      <span class="inline-flex items-center gap-1 font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        <UIcon
-          name="i-lucide-shield-check"
-          class="h-3.5 w-3.5 text-brandg-600 dark:text-brandg-400"
-        />
-        {{ t('recipeWrangler.detail.adaptation.forYou') }}
-      </span>
-      <template v-if="restrictionChips.length">
-        <span
-          v-for="chip in restrictionChips"
-          :key="chip.key"
-          class="inline-flex items-center rounded-full border border-brandg-200 bg-brandg-50 px-2.5 py-1 font-medium text-brandg-800 dark:border-brandg-700 dark:bg-brandg-900/30 dark:text-brandg-200"
-        >
-          {{ chip.label }}
-        </span>
+      <template v-if="respectedText">
+        {{ respectedText }}
       </template>
-      <span
-        v-else
-        class="text-zinc-600 dark:text-zinc-300"
-      >
+      <template v-else>
         {{ t('recipeWrangler.detail.adaptation.forYouHint') }}
         <NuxtLink
           to="/my-profile"
-          class="font-semibold text-brandg-700 underline underline-offset-2 hover:text-brandg-900 dark:text-brandg-300 dark:hover:text-brandg-100"
+          class="font-medium text-brandg-700 underline underline-offset-2 hover:text-brandg-900 dark:text-brandg-300 dark:hover:text-brandg-100"
         >
           {{ t('recipeWrangler.detail.adaptation.forYouLink') }}
         </NuxtLink>
-      </span>
-    </div>
+      </template>
+    </p>
   </div>
 </template>
 
@@ -125,9 +103,9 @@ const props = withDefaults(defineProps<{
 const { t, te } = useI18n()
 
 const goals = computed(() => ([
-  { value: 'nutrition' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalNutrition'), icon: 'i-lucide-heart-pulse' },
-  { value: 'sustainability' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalSustainability'), icon: 'i-lucide-leaf' },
-  { value: 'combined' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalCombined'), icon: 'i-lucide-sparkles' }
+  { value: 'nutrition' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalNutrition') },
+  { value: 'sustainability' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalSustainability') },
+  { value: 'combined' as RecipeAdaptationMode, label: t('recipeWrangler.detail.adaptation.goalCombined') }
 ]))
 
 const costItems = computed(() => (['any', 'same', 'cheaper'] as RecipeAdaptationCost[]).map(value => ({
@@ -140,17 +118,15 @@ const timeItems = computed(() => (['any', 'same', 'faster'] as RecipeAdaptationT
   label: t(`recipeWrangler.detail.adaptation.time.${value}`)
 })))
 
-const restrictionChips = computed(() => {
-  const chips: Array<{ key: string, label: string }> = []
-  for (const allergen of props.restrictions?.allergens ?? []) {
-    chips.push({ key: `a-${allergen}`, label: allergenLabel(allergen, t, te) })
-  }
+const respectedText = computed(() => {
+  const allergens = (props.restrictions?.allergens ?? []).map(a => allergenLabel(a, t, te))
   const diet = props.restrictions?.diet
-  if (diet) {
-    const key = `recipeWrangler.detail.adaptation.diets.${diet}`
-    chips.push({ key: `d-${diet}`, label: te(key) ? t(key) : diet })
-  }
-  return chips
+  const dietLabel = diet ? (te(`recipeWrangler.detail.adaptation.diets.${diet}`) ? t(`recipeWrangler.detail.adaptation.diets.${diet}`) : diet) : ''
+  const params = { allergens: allergens.join(', '), diet: dietLabel }
+  if (allergens.length && dietLabel) return t('recipeWrangler.detail.adaptation.respectsBoth', params)
+  if (allergens.length) return t('recipeWrangler.detail.adaptation.respectsAllergens', params)
+  if (dietLabel) return t('recipeWrangler.detail.adaptation.respectsDiet', params)
+  return ''
 })
 
 // Radiogroup keyboard: arrows move the choice (and the focus with it), as a

@@ -553,7 +553,7 @@ const en: HelpContent = {
           title: 'Make it healthier or greener',
           body: 'Get suggestions to improve the recipe and save your own version.',
           steps: [
-            'Click [[recipeWrangler.detail.adaptation.cta]] near the top of the page, or scroll to its panel.',
+            'Click [[recipeWrangler.detail.adaptation.improve]] next to the ingredients.',
             'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]], and set a budget and a time limit if you like.',
             'Review the suggested change, then click [[recipeWrangler.detail.adaptation.showAdapted]] to see it in the ingredients and steps.',
             'Click [[recipeWrangler.detail.adaptation.save]].'
