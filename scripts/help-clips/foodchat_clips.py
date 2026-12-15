@@ -20,7 +20,7 @@ screen. Recordings
 here must run under isolated.py: a plan streams for a minute or two, and Chrome
 drops it whenever the host's network interfaces change.
 """
-import json, os, time
+import json, os, re, time
 
 from lib import BASE, ORIGIN, Director
 from clips import CLIPS, LANG_HINT, WORK, scroll_to
@@ -491,7 +491,9 @@ async def clip_refine(d: Director, t, lang, phone):
     await d.fast(True, t['fast'])
     await wait_ai(d, mark)
     await d.fast(False)
-    new = page.get_by_text(L(lang, 'foodChatHome.mealCard.newTag').replace('{what}', lighter), exact=True)
+    # The card writes the choice in lower case ("New · lighter").
+    tag = L(lang, 'foodChatHome.mealCard.newTag').replace('{what}', lighter)
+    new = page.get_by_text(re.compile('^' + re.escape(tag) + '$', re.I))
     for _ in range(40):
         if await new.count():
             break
