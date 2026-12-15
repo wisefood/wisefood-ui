@@ -1974,10 +1974,26 @@ const latestParamCardKey = computed(() => {
 // Deliberately ignores dismissal: dismissing the in-chat card says "stop
 // interrupting the conversation", not "remove my settings"; the ribbon is
 // where those settings permanently live.
+//
+// A later reply can carry a partial card (only the knobs that turn touched),
+// and the Adjust panel used to lose cooking time, difficulty and goal then.
+// So the newest card leads and older cards fill in the knobs it leaves out.
 const latestParamCard = computed(() => {
-  const withCard = [...messages.value].reverse()
-    .find(m => m.role === 'assistant' && m.plan_parameters)
-  return withCard?.plan_parameters ?? null
+  const cards = [...messages.value].reverse()
+    .filter(m => m.role === 'assistant' && m.plan_parameters)
+    .map(m => m.plan_parameters as NonNullable<ChatMessage['plan_parameters']>)
+  const newest = cards[0]
+  if (!newest) return null
+  const keys = new Set(newest.parameters.map(p => p.key))
+  const filled = [...newest.parameters]
+  for (const card of cards.slice(1)) {
+    for (const param of card.parameters ?? []) {
+      if (keys.has(param.key)) continue
+      keys.add(param.key)
+      filled.push(param)
+    }
+  }
+  return { ...newest, parameters: filled }
 })
 
 function isActiveParamCard(msg: ChatMessage): boolean {

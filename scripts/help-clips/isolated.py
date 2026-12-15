@@ -47,7 +47,11 @@ async def outer(sock_path):
             return
         host, _, port = target.decode().rpartition(':')
         try:
-            ur, uw = await asyncio.open_connection(host, int(port))
+            # Happy eyeballs: Google's hosts answer over IPv6 first, which this
+            # host could not reach on 2026-12-15, so a plain connect hung on
+            # the fonts and the page never finished loading.
+            ur, uw = await asyncio.wait_for(
+                asyncio.open_connection(host, int(port), happy_eyeballs_delay=0.25), timeout=20)
         except Exception:
             cw.write(b'HTTP/1.1 502 Bad Gateway\r\n\r\n')
             cw.close()

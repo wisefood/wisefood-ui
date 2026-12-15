@@ -20,7 +20,7 @@ screen. Recordings
 here must run under isolated.py: a plan streams for a minute or two, and Chrome
 drops it whenever the host's network interfaces change.
 """
-import json, os, time
+import json, os, re, time
 
 from lib import BASE, ORIGIN, Director
 from clips import CLIPS, LANG_HINT, WORK, scroll_to
@@ -46,7 +46,7 @@ LABEL_KEYS = {
     'buy': 'foodChatHome.tools.shoppingList',
     'more': 'foodChatHome.tools.label',
     'totals': 'foodChatHome.tools.planTotals',
-    'adjust': 'foodChatHome.builtAround.adjust',
+    'adjust': 'foodChatHome.planHeader.adjustPlan',   # the toolbar button on desktop since 2026-11-17
     'update': 'foodChatHome.adjust.update',
     'protein': 'foodChatHome.chat.planParams.options.high_protein',
     'save': 'foodChatHome.planHeader.savePlan',
@@ -468,27 +468,42 @@ async def clip_refine(d: Director, t, lang, phone):
     d.rec.mark('poster')
     await d.wait(2400)
     await d.caption(3, cap(t, 'c3', lang), hold=300)
-    swap = page.locator('[data-flows="foodchat-meal-replace"]').first
+    # The heaviest meal: "Lighter" on a meal that is already light finds nothing.
+    swaps = page.locator('[data-flows="foodchat-meal-replace"]:visible')
+    kcal = await swaps.evaluate_all("""bs => bs.map(b => {
+        let c = b; for (let i = 0; i < 8 && c && !/\\d+\\s*kcal/.test(c.innerText || ''); i++) c = c.parentElement
+        const m = c && (c.innerText || '').match(/(\\d+)\\s*kcal/)
+        return m ? Number(m[1]) : 0
+    })""")
+    swap = swaps.nth(kcal.index(max(kcal)) if kcal else 0)
     await scroll_to(d, swap, offset=300)
     await d.click(swap)
-    await d.wait(900)
-    await d.caption(4, t['c4'], hold=900)
-    # Swap's own suggestion ("Swap the breakfast for something lighter") made
-    # FoodChat ask which meal should move; the clip shows editing it instead.
-    box = page.locator(COMPOSER).first
-    await d.click(box)
-    await page.keyboard.press('Control+A')
-    await page.keyboard.type(t['edit'], delay=45)
-    await d.wait(500)
-    before = await plan_text(page)
-    mark = await send(d)
+    await d.wait(700)
+    # Swap offers choices (Lighter, Quicker, ...) and changes only that meal,
+    # which then shows "New · Lighter" (since 2026-11-17).
+    await d.caption(4, t['c4'], hold=300)
+    lighter = L(lang, 'foodChatHome.mealCard.swapOptions.lighter')
+    option = page.get_by_role('button', name=lighter).or_(page.get_by_role('menuitem', name=lighter)).first
+    await option.wait_for(timeout=10000)
+    mark = d.busy.started
+    await d.click(option)
+    await d.hide_caption()
     await d.fast(True, t['fast'])
     await wait_ai(d, mark)
     await d.fast(False)
-    if await plan_text(page) == before:   # asked a question instead: another take
-        raise TimeoutError('the plan did not change')
-    await point_plan(d)
-    await d.wait(2400)
+    # The card writes the choice in lower case ("New · lighter").
+    tag = L(lang, 'foodChatHome.mealCard.newTag').replace('{what}', lighter)
+    new = page.get_by_text(re.compile('^' + re.escape(tag) + '$', re.I))
+    for _ in range(40):
+        if await new.count():
+            break
+        await d.wait(500)
+    if not await new.count():   # FoodChat kept the meal, or asked: another take
+        raise TimeoutError('the swap did not change the meal')
+    await d.caption(5, t['c5'], hold=300)
+    await scroll_to(d, new.first, offset=320)
+    await d.point(new.first)
+    await d.wait(2600)
 
 
 async def clip_tools(d: Director, t, lang, phone):
@@ -497,14 +512,24 @@ async def clip_tools(d: Director, t, lang, phone):
     lab = LABELS(lang)
     await d.title('FoodChat', t['title'])
     await d.caption(1, cap(t, 'c1', lang), hold=500)
-    await d.click(page.locator('[data-flows="foodchat-tool-shopping_list"]').first)
-    card = page.locator('[data-flows="foodchat-tool-result"]').first
-    await card.wait_for(timeout=60000)
+    await d.click(page.locator('[data-flows="foodchat-tool-shopping_list"]:visible').first)
+    # Since 2026-11-17 the list is a checklist dialog ("Your shopping list"),
+    # not a card above the plan. Ticks are kept per plan, so a re-take unticks.
+    dialog = await shown_dialog(page)
+    boxes = dialog.get_by_role('checkbox')
+    await boxes.first.wait_for(timeout=60000)
     await d.wait(800)
-    await d.point(card.locator('li, tr, dd, span').nth(3))
+    for i in range(min(await boxes.count(), 4)):
+        if await boxes.nth(i).get_attribute('aria-checked') == 'true':
+            await boxes.nth(i).click()
+    await d.caption(2, t['c2'], hold=300)
+    for i in (0, 1):
+        await d.click(boxes.nth(i), pause=500)
     d.rec.mark('poster')
-    await d.wait(2400)
-    await d.caption(2, cap(t, 'c2', lang), hold=300)
+    await d.wait(1600)
+    await d.click(dialog.get_by_role('button', name=L(lang, 'foodChatHome.shopping.done')).first)
+    await d.wait(900)
+    await d.caption(3, cap(t, 'c3', lang), hold=300)
     mark = d.busy.started
     await d.click(page.get_by_role('button', name=lab['more']).first)
     await d.wait(600)
@@ -514,7 +539,7 @@ async def clip_tools(d: Director, t, lang, phone):
         await wait_ai(d, mark, timeout=120)
         await d.fast(False)
     await d.wait(2400)
-    await d.caption(3, t['c3'], hold=300)
+    await d.caption(4, t['c4'], hold=300)
     close = page.locator('[data-flows="foodchat-tool-result"] button:has(.i-lucide-x), [data-flows="foodchat-tool-result"] button[aria-label]').first
     await d.click(close)
     await d.wait(1500)
@@ -603,7 +628,10 @@ async def clip_settings(d: Director, t, lang, phone):
     lab = LABELS(lang)
     await d.title('FoodChat', t['title'])
     await d.caption(1, cap(t, 'c1', lang), hold=500)
-    await d.click(page.locator('[data-flows="foodchat-plan-settings"]').first)
+    # Desktop: "Adjust plan" in the plan's toolbar; the "Built around" line
+    # carries the data-flows anchor only on a phone.
+    adjust = page.get_by_role('button', name=lab['adjust'], exact=True)
+    await d.click(adjust.first if await adjust.count() else page.locator('[data-flows="foodchat-plan-settings"]').first)
     panel = page.locator('[data-flows="foodchat-plan-settings-panel"]').first
     await panel.wait_for(timeout=30000)
     await d.wait(900)

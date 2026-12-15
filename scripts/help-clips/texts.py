@@ -68,7 +68,8 @@ T = {
     'foodscholar-sources': {
         'en': {
             'title': 'Check the sources',
-            'q': 'How much salt should an adult eat per day?',
+            # The salt question came back as general knowledge, without citations (2026-12-15).
+            'q': 'Does eating more fibre lower the risk of heart disease?',
             'q2': 'And for children?',
             'c1': 'Click a citation in the answer',
             'c2': 'See the exact rule or passage it comes from',
@@ -89,7 +90,7 @@ T = {
         },
         'sl': {
             'title': 'Preveri vire',
-            'q': 'Koliko soli naj odrasla oseba poje na dan?',
+            'q': 'Ali več vlaknin zmanjša tveganje za bolezni srca?',
             'q2': 'Kaj pa otroci?',
             'c1': 'Klikni sklic v odgovoru',
             'c2': 'Vidiš natančno smernico ali odlomek, iz katerega izhaja',
@@ -258,3 +259,5 @@ T = {
 
 from texts_foodchat import T as _FOODCHAT  # noqa: E402
 T.update(_FOODCHAT)
+from texts_recipes import T as _RECIPES  # noqa: E402
+T.update(_RECIPES)

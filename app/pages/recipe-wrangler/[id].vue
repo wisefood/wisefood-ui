@@ -1687,6 +1687,7 @@ import type {
 import type { MemberAdaptedRecipe } from '~/services/memberAdaptedRecipesApi'
 import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
 import { adaptationHeadlines, adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, formatAdaptGrade } from '~/utils/adaptation'
+import { localiseReason } from '~/utils/adaptationReasons'
 import { getCostLevel } from '~/utils/costCategory'
 import { getSustainabilityLevel } from '~/utils/sustainabilityLevel'
 import { formatDishTypeLabel, getDishTypeIcon, normalizeDishTypes } from '~/utils/dishTypes'
@@ -1697,7 +1698,7 @@ import { ANNOTATION_FACETS, humanizeFacet } from '~/utils/facetPresentation'
 definePageMeta({
   middleware: ['auth', 'profile']
 })
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 // ============================================================================
 // Route & Stores
@@ -1798,7 +1799,9 @@ const {
   goal: adaptGoal, cost: adaptCost, time: adaptTime, restrictions: adaptRestrictions,
   result: adaptResult, loading: adaptLoading, pending: adaptPending, error: adaptError,
   started: adaptStarted, start: startAdaptation, reset: resetAdaptation, retry: retryAdaptation
-} = useRecipeAdaptation({ recipeId: () => recipeId.value, region: () => selectedRegion.value })
+  // Adaptations are keyed by recipe_id. A page opened by the catalog id (the
+  // console's public link) reached the same recipe but got "not assessed".
+} = useRecipeAdaptation({ recipeId: () => recipe.value?.recipe_id || recipeId.value, region: () => selectedRegion.value })
 
 // --- Saved adapted recipe (owner-scoped, per household member) ---
 const savedAdaptation = ref<MemberAdaptedRecipe | null>(null)
@@ -2793,7 +2796,7 @@ const showImproveNudge = computed(() =>
 // current one.
 const nudgeTopSuggestion = computed(() => {
   const result = adaptGoal.value === 'nutrition' ? adaptResult.value : null
-  const headline = result?.status === 'adapted' ? adaptationHeadlines(result)[0] ?? '' : ''
+  const headline = result?.status === 'adapted' ? adaptationHeadlines(result, reason => localiseReason(reason, t, te))[0] ?? '' : ''
   if (!headline) return ''
   const grade = formatAdaptGrade(result?.benefit?.metric?.grade_after)
   if (grade && nutriScoreGrade.value && grade < nutriScoreGrade.value) {

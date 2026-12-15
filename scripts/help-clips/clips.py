@@ -16,7 +16,13 @@ CITE = f'{ANSWER} a[data-citation-urn]'
 LANG_HINT: dict = {}
 
 
-class NoCitations(Exception):
+class Retake(Exception):
+    """The take is unusable through no fault of the script (an AI answer
+    without what the clip shows): try again, with the next candidate if the
+    clip's texts list `candidates`."""
+
+
+class NoCitations(Retake):
     pass
 
 
@@ -474,14 +480,19 @@ CLIPS = {
 async def record(clip, lang, fmt='desktop', attempts=3):
     if clip.startswith('foodchat-'):
         import foodchat_clips  # noqa: F401  registers the FoodChat clips into CLIPS
+    if clip.startswith('recipe'):
+        import recipe_clips  # noqa: F401  registers the RecipeWrangler clips into CLIPS
     spec = CLIPS[clip]
-    t = T[clip][lang]
+    base_t = T[clip][lang]
+    candidates = base_t.get('candidates') or [{}]
+    attempts = max(attempts, len(candidates))
     LANG_HINT['lang'] = lang
     phone = fmt == 'phone'
     os.makedirs(OUT, exist_ok=True)
     async with Browser(fmt) as b:
         guest = await ensure_guest(b, lang)
         for attempt in range(1, attempts + 1):
+            t = dict(base_t, **candidates[(attempt - 1) % len(candidates)])
             ctx = await b.context(lang, fmt, guest)
             page = await ctx.new_page()
             raw_dir = os.path.join(WORK, 'raw')
@@ -509,18 +520,24 @@ async def record(clip, lang, fmt='desktop', attempts=3):
                 await d.hide_caption()
                 await d.wait(700)
                 await rec.stop()
-            except (NoCitations, TimeoutError) as e:
+            except (Retake, TimeoutError) as e:
                 # Both are the answer's fault, not the script's: no clickable
                 # citation, or no answer shown at all (the page has gone blank
                 # on a malformed one). Playwright's own timeouts are not
                 # builtin TimeoutErrors, so a broken script still stops here.
-                why = 'answer without citations' if isinstance(e, NoCitations) else 'no answer shown'
+                why = ('answer without citations' if isinstance(e, NoCitations)
+                       else str(e) or 'no answer shown')
                 print(f'{clip}/{lang}/{fmt}: {why}, attempt {attempt}')
                 await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'))
                 await ctx.close()
                 continue
             except Exception:
-                await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'))
+                import traceback
+                traceback.print_exc()   # the real failure, before the screenshot can hide it
+                try:
+                    await page.screenshot(path=os.path.join(OUT, f'fail-{clip}.{lang}.{fmt}.{attempt}.png'), timeout=10000)
+                except Exception as e:
+                    print(f'no failure screenshot: {e}'.splitlines()[0])
                 await ctx.close()
                 raise
             await ctx.close()
@@ -532,7 +549,7 @@ async def record(clip, lang, fmt='desktop', attempts=3):
             json.dump(meta, open(base + '.json', 'w'))
             print(json.dumps(meta))
             return meta
-        raise SystemExit(f'{clip}/{lang}/{fmt}: no usable answer after {attempts} attempts')
+        raise SystemExit(f'{clip}/{lang}/{fmt}: no usable take after {attempts} attempts')
 
 
 if __name__ == '__main__':
