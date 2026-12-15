@@ -11,10 +11,10 @@ those clips paste the local dish in English and say why.
 recipe-improve opens a recipe from the Living Lab collection of its language
 (en: Irish, RCSI; hu: ESSRG; sl: OPKP). `candidates` are tried in order, one
 per take, until one gets an ingredient swap; `goal` names the goal button
-(recipeWrangler.detail.adaptation.<goal>). On 2026-12-15 every Living Lab
-recipe answered "not_scored" (no active nutrition profile in the refreshed
-RecipeWrangler stores), so the list is a guess at good mains until that is
-fixed: re-check with an adaptation request before recording.
+(recipeWrangler.detail.adaptation.<goal>). `rid` is the recipe's `recipe_id`,
+the id recipe cards link to: Living Lab recipes also carry a catalog `id` that
+opens the same page, but adaptations are keyed by `recipe_id`, so with the
+catalog id Improve answers "not assessed". The grades are those of 2026-12-15.
 """
 
 T = {
@@ -103,10 +103,9 @@ T = {
             'c7': 'Save your version: FoodChat uses it in your plans',
             'goal': 'goalNutrition',
             'candidates': [
-                {'rid': '6b3cee7b-7865-4fef-b91c-9fd8673e25b4'},   # Welsh rarebit (D)
-                {'rid': '7d02ef4e-a681-4faf-b7e7-887bd0c2fcf8'},   # Honey roast ham (D)
-                {'rid': '2cb6f893-2ca4-4765-a888-38e7f91f0e9f'},   # Grilled pork chops, student style (C)
-                {'rid': '8b59f32e-5e71-4c3f-a5ef-2cff078af06d'},   # Sausage and sage stuffing (D)
+                {'rid': '37fcdf86-2308-514d-b515-e5d6586da2f1'},   # Spicy scrambled eggs: lower-salt, C to B
+                {'rid': '4c8fb1a5-9f1d-5c35-9ba0-fba19679965d'},   # Banana bread: wholemeal flour, lower salt (C)
+                {'rid': 'eee2cf94-9b4a-56bd-adb0-81c38999e90e'},   # Ultimate basic muffins: lower salt (D)
             ],
         },
         'hu': {
@@ -121,10 +120,9 @@ T = {
             'c7': 'Mentsd el a változatodat: a FoodChat ezt használja a terveidben',
             'goal': 'goalNutrition',
             'candidates': [
-                {'rid': '18125beb-abd6-4ac9-b1ab-a45984499f2c'},   # túrós csusza (C)
-                {'rid': '922aaacb-e020-4325-b8bb-aa5e606a2641'},   # Grilled pork sausage, white bread (D)
-                {'rid': 'dfe4ef25-340f-4bed-83ef-40a06a9f3e04'},   # rakott krumpli (C)
-                {'rid': '9c882e34-4ab5-4049-9e2f-8fafebf582b2'},   # Deep-fried cheese with rice (D)
+                {'rid': 'ESSRG_102'},   # túrós csusza: lean pork for streaky bacon, C to A
+                {'rid': 'ESSRG_112'},   # Grilled pork sausage: chicken for pork sausage, D to B
+                {'rid': 'ESSRG_125'},   # Tortilla pizza: wholemeal tortillas, C to A
             ],
         },
         'sl': {
@@ -139,10 +137,9 @@ T = {
             'c7': 'Shrani svojo različico: FoodChat jo uporabi v tvojih načrtih',
             'goal': 'goalNutrition',
             'candidates': [
-                {'rid': 'e5666db5-dd8a-4777-a35c-4f267d17c774'},   # Flat meatballs (D)
-                {'rid': 'b3136fa7-e2fd-445f-b090-e62c44ae4194'},   # Beef in horseradish sauce (D)
-                {'rid': 'a66a1291-9f15-4d97-8a7c-15fc471a55de'},   # Ćevapčići (D)
-                {'rid': 'c1c5eec6-e946-4bba-adda-f9bedf8710ae'},   # Lasagna (C)
+                {'rid': '4a22acf8-0821-485f-be9b-a8949cb1bc27'},   # Moussaka: Greek yoghurt for sour cream, C to B
+                {'rid': 'd8e2c4ab-656e-47a7-9114-6db4373d3e73'},   # Flat meatballs: beef chuck for veal mince, D to C
+                {'rid': '2f076ea7-d0ec-4434-aed2-f5da26458ff2'},   # Crepes with curd cheese: lower-fat, D to C
             ],
         },
     },

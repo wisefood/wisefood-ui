@@ -157,12 +157,13 @@ the kitchen picker) and Adapt's suggestions, which come from RecipeWrangler.
   Each language lists `candidates` in `texts_recipes.py`, one per take; a take
   whose recipe gets no ingredient swap (not assessed, nothing to change,
   similar recipes only) moves on to the next.
-- Before recording, check that the candidates get a swap:
-  `GET <rest>/recipewrangler/recipes/<id>/adaptations?mode=nutrition&region=IE|HU|SI`
-  should answer `status: adapted`. On 2026-12-15 every Living Lab recipe
-  answered `not_scored` (`no_active_profile`): after the 14 December store
-  refresh they have no active nutrition profile, so the clip cannot be made
-  until RecipeWrangler can adapt them.
+- Candidates are named by `recipe_id`, the id recipe cards link to. Living
+  Lab recipes also have a catalog `id` (search-index documents carry both)
+  that opens the same page, but adaptations are keyed by `recipe_id`: with
+  the catalog id, Improve answers `not_scored` (`no_active_profile`). To check
+  a candidate before recording:
+  `GET <rest>/recipewrangler/recipes/<recipe_id>/adaptations?mode=nutrition&region=IE|HU|SI`
+  should answer `status: adapted`.
 - Clips that are new to the manifest: `manifest.py` builds a manifest from one
   folder only, so merge the new entries into the live `manifest.json` before
   `mc cp`, or the other clips disappear from the panel.
