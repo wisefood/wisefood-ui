@@ -119,7 +119,7 @@ async def clip_recommendations(d: Director, t, lang, phone):
     await d.wait(1200)
     section = head.locator('xpath=ancestor::section[1]')
     if not await section.count():
-        section = page
+        section = head.locator('xpath=ancestor::div[2]')
     cards = section.locator('a[href*="/recipe-wrangler/"]').locator('visible=true')
     more = section.locator('a[href$="/recipe-wrangler"]').locator('visible=true')
     if await more.count():
@@ -159,7 +159,7 @@ async def clip_switch_profile(d: Director, t, lang, phone):
 async def clip_guest(d: Director, t, lang, phone):
     page = d.page
     # The recorder hides the guest banner in every other clip; this one is about it.
-    await page.add_style_tag(content='.bg-amber-50.border-b.border-amber-200.px-4.py-2 { display: block !important; }')
+    await page.add_style_tag(content='html body .bg-amber-50.border-b.border-amber-200.px-4.py-2 { display: block !important; }')
     await d.wait(400)
     await d.title('WiseFood', t['title'])
     keep = page.locator('[data-flows="guest-keep-account"]').first
@@ -310,7 +310,7 @@ async def clip_diet_allergies(d: Director, t, lang, phone):
     bin_ = card.locator('button:has([class*="trash"])').first
     if await bin_.count():
         await d.point(bin_)
-        await d.wait(1600)
+    await d.wait(3400)   # the spoken line outlasts the caption
 
 
 async def clip_likes(d: Director, t, lang, phone):
@@ -325,8 +325,8 @@ async def clip_likes(d: Director, t, lang, phone):
     await d.wait(900)
     await d.caption(2, t['c2'], hold=300)
     # Food names are the catalogue's (English); browsing works in every language.
-    boxes = dialog.locator('[role="checkbox"], label:has(input[type="checkbox"]), button[aria-pressed]').locator('visible=true')
-    for i in (4, 10):
+    boxes = dialog.locator('.grid > button').locator('visible=true')   # the food tiles
+    for i in (3, 4):
         if await boxes.count() > i:
             await d.click(boxes.nth(i))
             await d.wait(600)
@@ -554,7 +554,8 @@ CLIPS.update({
     'dashboard-open-apps': dict(DASH, run=clip_open_apps),
     'dashboard-todays-meals': dict(DASH, run=clip_todays_meals),
     'dashboard-tips': dict(DASH, run=clip_tips),
-    'dashboard-recommendations': dict(DASH, run=clip_recommendations),
+    # The guest with a profile (diet, allergies, likes) gets recommendations.
+    'dashboard-recommendations': dict(DASH, guest='acct', run=clip_recommendations),
     'dashboard-switch-profile': dict(DASH, run=clip_switch_profile),
     'dashboard-guest': dict(DASH, run=clip_guest),
     'library-saved': {'path': '/library', 'ready': '[data-flows="library-saved-recipes"]', 'run': clip_library_saved},
