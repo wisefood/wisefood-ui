@@ -261,3 +261,7 @@ from texts_foodchat import T as _FOODCHAT  # noqa: E402
 T.update(_FOODCHAT)
 from texts_recipes import T as _RECIPES  # noqa: E402
 T.update(_RECIPES)
+from texts_foodscholar import T as _FOODSCHOLAR  # noqa: E402
+T.update(_FOODSCHOLAR)
+from texts_account import T as _ACCOUNT  # noqa: E402
+T.update(_ACCOUNT)

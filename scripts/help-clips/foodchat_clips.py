@@ -740,6 +740,69 @@ async def clip_adapt(d: Director, t, lang, phone):
     await d.wait(2200)
 
 
+async def clip_views(d: Director, t, lang, phone):
+    page = d.page
+    await d.title('FoodChat', t['title'])
+    group = page.get_by_role('group', name=L(lang, 'foodChatHome.view.label')).first
+    view = lambda key: group.get_by_role('button', name=L(lang, f'foodChatHome.view.{key}'), exact=True)
+    await d.caption(1, t['c1'], hold=300)
+    await d.point(group)
+    await d.wait(1200)
+    await d.click(view('plan').first)
+    await d.wait(1800)
+    await d.caption(2, t['c2'], hold=300)
+    ask = page.get_by_placeholder(L(lang, 'foodChatHome.view.askPlaceholder')).first
+    if await ask.count() and await ask.is_visible():
+        await d.point(ask)
+        await d.wait(1200)
+    await d.click(page.get_by_role('button').filter(has_text=L(lang, 'foodChatHome.view.showChat')).first)
+    await d.wait(1600)
+    await d.caption(3, t['c3'], hold=300)
+    await d.click(view('chat').first)
+    await d.wait(1600)
+    await d.click(page.get_by_role('button').filter(has_text=L(lang, 'foodChatHome.view.openPlan')).first)
+    await d.wait(1600)
+    await d.caption(4, t['c4'], hold=300)
+    bar = page.get_by_role('separator').first
+    x, y = await d.point(bar)
+    await page.mouse.down()
+    await page.mouse.move(x + 160, y, steps=24)
+    await page.mouse.up()
+    d.rec.mark('poster')
+    await d.wait(1400)
+    x, y = await d.point(bar)
+    await page.mouse.dblclick(x, y)
+    await d.wait(2000)
+
+
+async def clip_why(d: Director, t, lang, phone):
+    page = d.page
+    await d.title('FoodChat', t['title'])
+    await d.caption(1, t['c1'], hold=300)
+    why = page.get_by_role('button').filter(has_text=L(lang, 'foodChatHome.why.title')).locator('visible=true').first
+    await scroll_to(d, why, offset=300)
+    if (await why.get_attribute('aria-expanded')) == 'true':   # opened by an earlier take
+        await why.click()
+        await d.wait(600)
+    await d.click(why)
+    await d.wait(1400)
+    await d.caption(2, t['c2'], hold=300)
+    for key in ('rulesTitle', 'scoresTitle', 'personalTitle'):
+        head = page.get_by_text(L(lang, f'foodChatHome.why.{key}'), exact=True).locator('visible=true')
+        if await head.count():
+            await scroll_to(d, head.first, offset=260)
+            await d.point(head.first)
+            if key == 'rulesTitle':
+                d.rec.mark('poster')
+            await d.wait(1800)
+    see = page.get_by_text(L(lang, 'foodChatHome.unmet.seeWhy'), exact=False).locator('visible=true')
+    if await see.count():
+        await d.caption(3, t['c3'], hold=300)
+        await scroll_to(d, see.first, offset=300)
+        await d.point(see.first)
+        await d.wait(2200)
+
+
 PLAN = {'path': '/dashboard', 'ready': '[data-flows="help-button"]', 'prepare': prepare_plan}
 START = {'path': '/dashboard', 'ready': '[data-flows="help-button"]', 'prepare': prepare_start}
 
@@ -753,4 +816,6 @@ CLIPS.update({
     'foodchat-adapt': dict(PLAN, prepare=prepare_adapt, run=clip_adapt),
     'foodchat-refine': dict(PLAN, run=clip_refine),
     'foodchat-settings': dict(PLAN, run=clip_settings),
+    'foodchat-views': dict(PLAN, run=clip_views),
+    'foodchat-why': dict(PLAN, run=clip_why),
 })

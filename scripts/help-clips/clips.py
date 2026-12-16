@@ -482,6 +482,10 @@ async def record(clip, lang, fmt='desktop', attempts=3):
         import foodchat_clips  # noqa: F401  registers the FoodChat clips into CLIPS
     if clip.startswith('recipe'):
         import recipe_clips  # noqa: F401  registers the RecipeWrangler clips into CLIPS
+    if clip.split('-')[0] in ('dashboard', 'library', 'profile', 'profiles'):
+        import account_clips  # noqa: F401  registers the dashboard and account clips into CLIPS
+    if clip.startswith('foodscholar-') and clip not in CLIPS:
+        import foodscholar_clips  # noqa: F401  registers the other FoodScholar clips into CLIPS
     spec = CLIPS[clip]
     base_t = T[clip][lang]
     candidates = base_t.get('candidates') or [{}]
@@ -490,7 +494,9 @@ async def record(clip, lang, fmt='desktop', attempts=3):
     phone = fmt == 'phone'
     os.makedirs(OUT, exist_ok=True)
     async with Browser(fmt) as b:
-        guest = await ensure_guest(b, lang)
+        # Clips that change the profile (`'guest': 'acct'`) use a guest of their
+        # own, so the other clips keep a profile with no diet or allergies.
+        guest = await ensure_guest(b, f"{lang}-{spec['guest']}" if spec.get('guest') else lang)
         for attempt in range(1, attempts + 1):
             t = dict(base_t, **candidates[(attempt - 1) % len(candidates)])
             ctx = await b.context(lang, fmt, guest)

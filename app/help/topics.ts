@@ -15,12 +15,6 @@ import type { HelpTopicDef, HelpTopicId } from './types'
 
 const normalise = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path)
 
-/**
- * RecipeWrangler's walk-through (2 min 15 s, English), shown on every recipe
- * feature that has no short clip of its own yet. Replace a feature's
- * `video` with its own clip id when that clip is recorded.
- */
-const RECIPEWRANGLER_DEMO = 'recipewrangler-demo'
 
 const FOODSCHOLAR_SECTIONS = new Set(['catalog', 'guides', 'textbooks', 'hierarchy'])
 
@@ -32,12 +26,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/dashboard',
     match: p => p === '/dashboard',
     features: [
-      { id: 'open-apps', icon: 'i-lucide-layout-grid' },
-      { id: 'todays-meals', icon: 'i-lucide-calendar-days' },
-      { id: 'tips', icon: 'i-lucide-lightbulb' },
-      { id: 'recommendations', icon: 'i-lucide-chef-hat' },
-      { id: 'switch-profile', icon: 'i-lucide-users' },
-      { id: 'guest', icon: 'i-lucide-user-round', audience: 'guest' }
+      { id: 'open-apps', icon: 'i-lucide-layout-grid', video: 'dashboard-open-apps' },
+      { id: 'todays-meals', icon: 'i-lucide-calendar-days', video: 'dashboard-todays-meals' },
+      { id: 'tips', icon: 'i-lucide-lightbulb', video: 'dashboard-tips' },
+      { id: 'recommendations', icon: 'i-lucide-chef-hat', video: 'dashboard-recommendations' },
+      { id: 'switch-profile', icon: 'i-lucide-users', video: 'dashboard-switch-profile' },
+      { id: 'guest', icon: 'i-lucide-user-round', video: 'dashboard-guest', audience: 'guest' }
     ]
   },
   {
@@ -48,10 +42,10 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     match: p => p === '/foodchat',
     features: [
       { id: 'generate-plan', icon: 'i-lucide-sparkles', video: 'foodchat-generate-plan' },
-      { id: 'views', icon: 'i-lucide-columns-2' },
+      { id: 'views', icon: 'i-lucide-columns-2', video: 'foodchat-views' },
       { id: 'refine', icon: 'i-lucide-message-square-text', video: 'foodchat-refine' },
       { id: 'tools', icon: 'i-lucide-wand-sparkles', video: 'foodchat-tools' },
-      { id: 'why', icon: 'i-lucide-list-checks' },
+      { id: 'why', icon: 'i-lucide-list-checks', video: 'foodchat-why' },
       { id: 'save-share', icon: 'i-lucide-bookmark', video: 'foodchat-save-share' },
       { id: 'pantry', icon: 'i-lucide-refrigerator', video: 'foodchat-pantry' },
       { id: 'settings', icon: 'i-lucide-sliders-horizontal', video: 'foodchat-settings' },
@@ -72,12 +66,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     features: [
       { id: 'ask', icon: 'i-lucide-message-circle-question', video: 'foodscholar-ask' },
       { id: 'sources', icon: 'i-lucide-quote', video: 'foodscholar-sources' },
-      { id: 'check-claim', icon: 'i-lucide-search-check' },
+      { id: 'check-claim', icon: 'i-lucide-search-check', video: 'foodscholar-check-claim' },
       { id: 'remember', icon: 'i-lucide-brain', video: 'foodscholar-memory' },
-      { id: 'follow-up', icon: 'i-lucide-messages-square' },
-      { id: 'rate', icon: 'i-lucide-thumbs-up' },
-      { id: 'advanced', icon: 'i-lucide-settings-2' },
-      { id: 'library', icon: 'i-lucide-library' }
+      { id: 'follow-up', icon: 'i-lucide-messages-square', video: 'foodscholar-follow-up' },
+      { id: 'rate', icon: 'i-lucide-thumbs-up', video: 'foodscholar-rate' },
+      { id: 'advanced', icon: 'i-lucide-settings-2', video: 'foodscholar-advanced' },
+      { id: 'library', icon: 'i-lucide-library', video: 'foodscholar-library' }
     ]
   },
   {
@@ -88,8 +82,8 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     match: p => p.startsWith('/foodscholar/catalog'),
     features: [
       { id: 'search', icon: 'i-lucide-search', video: 'foodscholar-catalog-search' },
-      { id: 'filters', icon: 'i-lucide-filter' },
-      { id: 'summary', icon: 'i-lucide-sparkles' }
+      { id: 'filters', icon: 'i-lucide-filter', video: 'foodscholar-catalog-filters' },
+      { id: 'summary', icon: 'i-lucide-sparkles', video: 'foodscholar-catalog-summary' }
     ]
   },
   {
@@ -99,10 +93,10 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/foodscholar/guides',
     match: p => p.startsWith('/foodscholar/guides'),
     features: [
-      { id: 'find', icon: 'i-lucide-search' },
+      { id: 'find', icon: 'i-lucide-search', video: 'foodscholar-guides-find' },
       { id: 'map', icon: 'i-lucide-map-pin', video: 'foodscholar-guides-map' },
       { id: 'explorer', icon: 'i-lucide-list-filter', video: 'foodscholar-guides-explorer' },
-      { id: 'read', icon: 'i-lucide-file-text' }
+      { id: 'read', icon: 'i-lucide-file-text', video: 'foodscholar-guides-read' }
     ]
   },
   {
@@ -113,7 +107,7 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     match: p => p.startsWith('/foodscholar/textbooks'),
     features: [
       { id: 'find', icon: 'i-lucide-search', video: 'foodscholar-textbooks' },
-      { id: 'inside', icon: 'i-lucide-book-open-text' }
+      { id: 'inside', icon: 'i-lucide-book-open-text', video: 'foodscholar-textbooks-inside' }
     ]
   },
   {
@@ -123,9 +117,9 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/foodscholar/hierarchy',
     match: p => p === '/foodscholar/hierarchy',
     features: [
-      { id: 'search', icon: 'i-lucide-search' },
+      { id: 'search', icon: 'i-lucide-search', video: 'foodscholar-hierarchy-search' },
       { id: 'browse', icon: 'i-lucide-list-tree', video: 'foodscholar-hierarchy' },
-      { id: 'ask', icon: 'i-lucide-message-circle-question' }
+      { id: 'ask', icon: 'i-lucide-message-circle-question', video: 'foodscholar-hierarchy-ask' }
     ]
   },
   {
@@ -141,7 +135,7 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     features: [
       { id: 'read', icon: 'i-lucide-book-open-text', video: 'foodscholar-article' },
       { id: 'questions', icon: 'i-lucide-messages-square', video: 'foodscholar-article' },
-      { id: 'save', icon: 'i-lucide-bookmark' }
+      { id: 'save', icon: 'i-lucide-bookmark', video: 'foodscholar-article-save' }
     ]
   },
   {
@@ -154,12 +148,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
       || p.startsWith('/recipe-wrangler/fctables/'),
     features: [
       { id: 'search', icon: 'i-lucide-search', video: 'recipes-search' },
-      { id: 'personalized', icon: 'i-lucide-user-check', video: RECIPEWRANGLER_DEMO },
-      { id: 'filters', icon: 'i-lucide-filter', video: RECIPEWRANGLER_DEMO },
-      { id: 'compare', icon: 'i-lucide-columns-3', video: RECIPEWRANGLER_DEMO },
+      { id: 'personalized', icon: 'i-lucide-user-check', video: 'recipes-personalized' },
+      { id: 'filters', icon: 'i-lucide-filter', video: 'recipes-filters' },
+      { id: 'compare', icon: 'i-lucide-columns-3', video: 'recipes-compare' },
       { id: 'analyze', icon: 'i-lucide-scan-text', video: 'recipes-analyze' },
-      { id: 'favorites', icon: 'i-lucide-heart', video: RECIPEWRANGLER_DEMO },
-      { id: 'sources', icon: 'i-lucide-database', video: RECIPEWRANGLER_DEMO }
+      { id: 'favorites', icon: 'i-lucide-heart', video: 'recipes-favorites' },
+      { id: 'sources', icon: 'i-lucide-database', video: 'recipes-sources' }
     ]
   },
   {
@@ -169,8 +163,8 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/recipe-wrangler/compare',
     match: p => p === '/recipe-wrangler/compare',
     features: [
-      { id: 'read', icon: 'i-lucide-table', video: RECIPEWRANGLER_DEMO },
-      { id: 'manage', icon: 'i-lucide-list-x', video: RECIPEWRANGLER_DEMO }
+      { id: 'read', icon: 'i-lucide-table', video: 'recipes-compare-read' },
+      { id: 'manage', icon: 'i-lucide-list-x', video: 'recipes-compare-manage' }
     ]
   },
   {
@@ -181,12 +175,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/recipe-wrangler',
     match: p => /^\/recipe-wrangler\/[^/]+$/.test(p),
     features: [
-      { id: 'scores', icon: 'i-lucide-gauge', video: RECIPEWRANGLER_DEMO },
-      { id: 'nutrition', icon: 'i-lucide-chart-pie', video: RECIPEWRANGLER_DEMO },
-      { id: 'servings', icon: 'i-lucide-replace', video: RECIPEWRANGLER_DEMO },
+      { id: 'scores', icon: 'i-lucide-gauge', video: 'recipe-scores' },
+      { id: 'nutrition', icon: 'i-lucide-chart-pie', video: 'recipe-nutrition' },
+      { id: 'servings', icon: 'i-lucide-replace', video: 'recipe-servings' },
       { id: 'improve', icon: 'i-lucide-wand-sparkles', video: 'recipe-improve' },
-      { id: 'save', icon: 'i-lucide-heart', video: RECIPEWRANGLER_DEMO },
-      { id: 'report', icon: 'i-lucide-flag', video: RECIPEWRANGLER_DEMO }
+      { id: 'save', icon: 'i-lucide-heart', video: 'recipe-save' },
+      { id: 'report', icon: 'i-lucide-flag', video: 'recipe-report' }
     ]
   },
   {
@@ -196,8 +190,8 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/library',
     match: p => p === '/library',
     features: [
-      { id: 'saved', icon: 'i-lucide-bookmark' },
-      { id: 'plans', icon: 'i-lucide-calendar-check' }
+      { id: 'saved', icon: 'i-lucide-bookmark', video: 'library-saved' },
+      { id: 'plans', icon: 'i-lucide-calendar-check', video: 'library-plans' }
     ]
   },
   {
@@ -207,12 +201,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/my-profile',
     match: p => p === '/my-profile',
     features: [
-      { id: 'quick-setup', icon: 'i-lucide-wand-sparkles' },
-      { id: 'diet-allergies', icon: 'i-lucide-shield-alert' },
-      { id: 'likes', icon: 'i-lucide-thumbs-up' },
-      { id: 'memory', icon: 'i-lucide-brain' },
-      { id: 'details', icon: 'i-lucide-id-card' },
-      { id: 'privacy', icon: 'i-lucide-lock' }
+      { id: 'quick-setup', icon: 'i-lucide-wand-sparkles', video: 'profile-quick-setup' },
+      { id: 'diet-allergies', icon: 'i-lucide-shield-alert', video: 'profile-diet-allergies' },
+      { id: 'likes', icon: 'i-lucide-thumbs-up', video: 'profile-likes' },
+      { id: 'memory', icon: 'i-lucide-brain', video: 'profile-memory' },
+      { id: 'details', icon: 'i-lucide-id-card', video: 'profile-details' },
+      { id: 'privacy', icon: 'i-lucide-lock', video: 'profile-privacy' }
     ]
   },
   {
@@ -222,9 +216,9 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/profiles',
     match: p => p === '/profiles',
     features: [
-      { id: 'choose', icon: 'i-lucide-mouse-pointer-click' },
-      { id: 'add', icon: 'i-lucide-user-plus' },
-      { id: 'manage', icon: 'i-lucide-user-cog' },
+      { id: 'choose', icon: 'i-lucide-mouse-pointer-click', video: 'profiles-choose' },
+      { id: 'add', icon: 'i-lucide-user-plus', video: 'profiles-add' },
+      { id: 'manage', icon: 'i-lucide-user-cog', video: 'profiles-manage' },
       { id: 'setup', icon: 'i-lucide-house' }
     ]
   }
