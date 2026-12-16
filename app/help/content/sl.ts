@@ -151,7 +151,7 @@ const sl: HelpContent = {
         },
         'why': {
           title: 'Zakaj ta načrt',
-          body: 'Poglej, katerim tvojim pravilom obroki ustrezajo, kakšne ocene imajo in kaj je FoodChat uporabil o tebi.',
+          body: 'Poglej, katerim tvojim pravilom obroki ustrezajo, kakšne ocene imajo in kaj je FoodChat upošteval o tebi.',
           steps: [
             'Pod obroki klikni: [[foodChatHome.why.title]].',
             'Ali klikni [[foodChatHome.unmet.seeWhy]] ob vsem, česar načrt ni povsem izpolnil.',
@@ -192,7 +192,7 @@ const sl: HelpContent = {
           body: 'Ko ima gospodinjstvo več profilov, izberi, kdo bo jedel, in načrt upošteva potrebe vseh.',
           steps: [
             'Pred prvim sporočilom tukaj vklopi osebe, ki bodo jedle: [[foodChatHome.diners.label]].',
-            'Ko načrt že obstaja, klikni [[foodChatHome.planHeader.adjustPlan]] in izberi pod: [[foodChatHome.adjust.who]].',
+            'Ko načrt že obstaja, klikni [[foodChatHome.planHeader.adjustPlan]] in izberi pri [[foodChatHome.adjust.who]].',
             'Tvoj profil je vedno vključen.'
           ],
           note: 'Prikazano le, ko ima gospodinjstvo več kot en profil.'
@@ -267,7 +267,7 @@ const sl: HelpContent = {
           title: 'Naj si FoodScholar zapomni',
           body: 'Ko omeniš cilj, navado ali hrano, ki se ji izogibaš, ti FoodScholar lahko ponudi, da si to zapomni, da so poznejši odgovori in načrti prilagojeni tebi. Brez tvojega soglasja se nič ne shrani.',
           steps: [
-            'Po odgovoru ob odgovorih preberi: [[foodScholarHome.qa.memory.title]]; na manjšem zaslonu klikni gumb »za zapomniti« nad pogovorom.',
+            'Po odgovoru ob odgovorih preberi: [[foodScholarHome.qa.memory.title]]; na manjšem zaslonu klikni gumb »Za zapomnitev« nad pogovorom.',
             'Klikni [[foodChatHome.chat.memory.remember]], da to obdržiš, ali [[foodChatHome.chat.memory.noThanks]].',
             'V profilu, v razdelku [[myProfile.sections.memory]], to vidiš, popraviš ali izbrišeš.'
           ]
@@ -356,9 +356,9 @@ const sl: HelpContent = {
           body: 'Začni s preprosto različico, nato po želji pojdi globlje. Na voljo je pri člankih s temo: v iskanju člankov odpri filtre in izberi temo.',
           steps: [
             'Lažja različica povzetka: [[foodScholarArticle.actions.simplify]].',
-            'Preprosto razloženo, kako trdni so dokazi: [[foodScholarLearn.howSure.title]].',
+            'Preberi [[foodScholarLearn.howSure.title]]: preprosto razloži, kako trdni so dokazi.',
             'Preberi: [[foodScholarArticle.sections.keyTakeaways]].',
-            'Podrobne ocene: [[foodScholarArticle.sections.studyEvaluation]].'
+            'Podrobne ocene najdeš v razdelku [[foodScholarArticle.sections.studyEvaluation]].'
           ]
         },
         questions: {

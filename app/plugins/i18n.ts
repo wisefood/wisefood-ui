@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n'
 import en from '~/i18n/locales/en.json'
 import hu from '~/i18n/locales/hu.json'
 import sl from '~/i18n/locales/sl.json'
+import { pluralRules } from '~/i18n/pluralRules'
 
 const SUPPORTED_LOCALES = ['en', 'hu', 'sl'] as const
 type SupportedLocale = typeof SUPPORTED_LOCALES[number]
@@ -32,6 +33,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     legacy: false,
     locale: localeState.value,
     fallbackLocale: 'en',
+    pluralRules,
     messages: {
       en,
       hu,

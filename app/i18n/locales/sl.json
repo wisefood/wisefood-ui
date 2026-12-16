@@ -506,7 +506,7 @@
       "save": "Shrani",
       "saved": "Shranjeno",
       "editInConsole": "Uredi v konzoli",
-      "servings": "porcija | porcije",
+      "servings": "porcija | porciji | porcije | porcij",
       "minutes": "minute",
       "minuteShort": "min",
       "nutriScore": "Nutri-Score",
@@ -743,15 +743,15 @@
           "leanMince": "Uporabi pusto mleto meso iste vrste",
           "hamForPepperoni": "Namesto feferonske salame uporabi pusto ali puranjo šunko (obloga se spremeni)",
           "poultryBreast": "Namesto mastnejšega mesa uporabi pusto perutninsko prsno meso (jed se spremeni; skrajšaj čas kuhanja)",
-          "lightCoconutMilk": "Uporabi lahko kokosovo mleko",
-          "lightCreamCheese": "Uporabi lahki kremni sir",
-          "lightMozzarella": "Uporabi lahko mocarelo",
-          "lightSourCream": "Uporabi lahko kislo smetano",
+          "lightCoconutMilk": "Uporabi kokosovo mleko z manj maščobe",
+          "lightCreamCheese": "Uporabi kremni sir z manj maščobe",
+          "lightMozzarella": "Uporabi mocarelo z manj maščobe",
+          "lightSourCream": "Uporabi kislo smetano z manj maščobe",
           "lowFatYogurt": "Uporabi navaden jogurt z malo maščobe",
           "lowSodiumSalt": "Uporabi sol z manj natrija in je dodaj približno četrtino manj",
           "yogurtForSourCream": "Namesto kisle smetane uporabi navaden jogurt z malo maščobe (vmešaj ga, ko jed odstaviš)",
           "plainYogurt": "Namesto sadnega jogurta uporabi navadnega",
-          "reducedBakedBeans": "Uporabi pečen fižol z manj sladkorja in soli",
+          "reducedBakedBeans": "Uporabi fižol v paradižnikovi omaki z manj sladkorja in soli",
           "reducedFatCheddar": "Uporabi čedar z manj maščobe",
           "reducedFatMayonnaise": "Uporabi majonezo z manj maščobe",
           "reducedFatSausages": "Uporabi klobase z manj maščobe",
@@ -760,7 +760,7 @@
           "reducedSugarJam": "Uporabi marmelado z manj sladkorja",
           "reducedSugarKetchup": "Uporabi kečap z manj sladkorja",
           "semiSkimmedMilk": "Namesto polnomastnega mleka uporabi delno posneto",
-          "skinlessChicken": "Namesto bedrc s kožo uporabi piščančje prsi brez kože (drug kos mesa; peci le toliko, da je pečeno)",
+          "skinlessChicken": "Namesto bedrc s kožo uporabi piščančje prsi brez kože (drug kos mesa; peci le toliko, da se ravno speče)",
           "noAddedSaltTin": "Uporabi različico iz pločevinke brez dodane soli",
           "tunaInWater": "Namesto tune v olju uporabi tuno v vodi ali slanici",
           "wholemealBread": "Namesto belega kruha uporabi polnozrnatega",
@@ -772,7 +772,7 @@
           "groupLowerSalt": "Uporabi različico istega živila z manj soli",
           "groupLowerSugar": "Uporabi različico istega živila z manj sladkorja",
           "groupWholegrain": "Uporabi polnozrnato različico istega živila",
-          "swapSameAmount": "Enaka količina: namesto {from} uporabi {to}",
+          "swapSameAmount": "Namesto {from} uporabi {to}, v enaki količini",
           "addYogurt": "Na porcijo dodaj lonček navadnega jogurta z malo maščobe ({grams} g)",
           "addOats": "Na porcijo dodaj {grams} g ovsenih kosmičev",
           "addBerries": "Na porcijo dodaj {grams} g svežega jagodičja",
@@ -1139,9 +1139,9 @@
       "generalKnowledge": "Splošno znanje",
       "generalKnowledgeTitle": "Ne iz virov, ki jih je našel FoodScholar: uveljavljena splošna priporočila",
       "memory": {
-        "title": "Si zapomnim za naslednjič?",
-        "toggle": "Za zapomniti: {count}",
-        "contradicts": "V tvojem profilu zdaj piše »{values}«. Zapomni si to zamenja."
+        "title": "Naj si zapomnim za naslednjič?",
+        "toggle": "Za zapomnitev: {count}",
+        "contradicts": "V tvojem profilu zdaj piše »{values}«. Gumb »Zapomni si« to zamenja."
       }
     }
   },
@@ -2137,7 +2137,7 @@
       "cook": "Načrtuj iz tega",
       "planning": "Načrtujem…",
       "empty": "Nič še ni izbrano",
-      "count": "{n} izbrano | {n} izbranih",
+      "count": "{n} izbrano | {n} izbrani | {n} izbrana | {n} izbranih",
       "noMatches": "Za »{query}« ni zadetkov — vseeno dodaj, šteje enako.",
       "groups": {
         "vegetables": "Zelenjava",
@@ -2168,7 +2168,7 @@
       "intro": "To je moj načrt. Kako se ti zdi?"
     },
     "builtAround": {
-      "label": "Zgrajeno okoli",
+      "label": "Temelji na",
       "adjust": "Prilagodi",
       "nothing": "Samo tvoj profil. S Prilagodi dodaš več.",
       "using": "Porabi: {list}",
@@ -2975,9 +2975,9 @@
         "not_supported": "Dokazi tega ne podpirajo: mit",
         "unclear": "Dokazov še ni dovolj"
       },
-      "humanStudies": "{n} študija na ljudeh | {n} študij na ljudeh",
+      "humanStudies": "{n} študija na ljudeh | {n} študiji na ljudeh | {n} študije na ljudeh | {n} študij na ljudeh",
       "labStudies": "{n} na živalih ali celicah",
-      "guidelines": "{n} uradna smernica | {n} uradnih smernic"
+      "guidelines": "{n} uradna smernica | {n} uradni smernici | {n} uradne smernice | {n} uradnih smernic"
     },
     "composer": {
       "send": "Vprašaj",
@@ -3011,7 +3011,7 @@
       "youChecked": "Tvoja trditev",
       "checking": "Preverjam dokaze…",
       "noVerdict": "Ni jasne ocene: glej odgovor spodaj",
-      "mixBased": "{n} vir | {n} virov"
+      "mixBased": "{n} vir | {n} vira | {n} viri | {n} virov"
     }
   }
 }
