@@ -1175,7 +1175,7 @@
     "fields": {
       "profileName": "Profil neve",
       "profileNamePlaceholder": "pl. János, Anya, Apa",
-      "ageGroupOptional": "Korosztály (opcionális)",
+      "ageGroupOptional": "Korosztály",
       "selectAgeGroup": "Korosztály kiválasztása"
     },
     "ageGroups": {
@@ -1221,7 +1221,7 @@
         "subtitle": "Add hozzá magad a háztartás első tagjaként",
         "profileNameLabel": "Profil neve",
         "profileNamePlaceholder": "pl. János, Anya, Apa",
-        "ageGroupOptionalLabel": "Korosztály (opcionális)",
+        "ageGroupOptionalLabel": "Korosztály",
         "genderOptionalLabel": "Nem (opcionális)",
         "selectAgeGroupPlaceholder": "Korosztály kiválasztása",
         "selectGenderPlaceholder": "Válasszon nemet"

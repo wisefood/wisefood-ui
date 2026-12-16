@@ -158,6 +158,9 @@ class Browser:
         init += "try { localStorage.setItem('wisefood_locale', %s) } catch (e) {}\n" % json.dumps(lang)
         if guest:
             init += "try { sessionStorage.setItem('wisefood_guest_session', %s) } catch (e) {}\n" % json.dumps(json.dumps(guest))
+            # The dashboard opens the preferences wizard for a new guest by itself;
+            # the clips are about other things (the quick-setup clip opens it on purpose).
+            init += "try { sessionStorage.setItem('wisefood_guest_preferences_prompt', 'dismissed') } catch (e) {}\n"
             # The guest's own profile is chosen, so no page detours through /profiles.
             if guest.get('memberId'):
                 init += "try { localStorage.setItem('wisefood_selected_member_id', %s) } catch (e) {}\n" % json.dumps(guest['memberId'])

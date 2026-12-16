@@ -262,3 +262,38 @@ T = {
         },
     },
 }
+
+# Two more plan clips (2026-12-16): the view switch and "Why this plan".
+T.update({
+    'foodchat-views': {
+        'en': {'title': 'Chat, plan or both', 'fast': 'Sped up',
+               'c1': 'Pick Chat, Both or Plan at the top right',
+               'c2': 'Plan: the plan alone, with a box to ask for changes; Show the chat brings it back',
+               'c3': 'Chat: the chat alone; Open beside the chat shows the plan again',
+               'c4': 'In Both, drag the line to resize; double-click resets it'},
+        'hu': {'title': 'Beszélgetés, terv vagy mindkettő', 'fast': 'Gyorsítva',
+               'c1': 'Válassz a jobb felső sarokban: Beszélgetés, Mindkettő vagy Terv',
+               'c2': 'Terv: csak a terv, alul egy mezővel a módosításokhoz; a Beszélgetés mutatása visszahozza',
+               'c3': 'Beszélgetés: csak a beszélgetés; a Megnyitás a beszélgetés mellett újra mutatja a tervet',
+               'c4': 'Mindkettő nézetben a vonal húzásával méretezel; dupla kattintás visszaállítja'},
+        'sl': {'title': 'Pogovor, načrt ali oboje', 'fast': 'Pospešeno',
+               'c1': 'Zgoraj desno izberi: Klepet, Oboje ali Načrt',
+               'c2': 'Načrt: samo načrt, spodaj s poljem za spremembe; Pokaži klepet ga vrne',
+               'c3': 'Klepet: samo pogovor; Odpri ob klepetu znova pokaže načrt',
+               'c4': 'V pogledu Oboje povleci črto za velikost; dvoklik jo ponastavi'},
+    },
+    'foodchat-why': {
+        'en': {'title': 'Why this plan', 'fast': 'Sped up',
+               'c1': 'Under the meals, click Why this plan',
+               'c2': 'Your rules, how the plan scores, and what FoodChat used about you',
+               'c3': 'Or click See why next to anything the plan did not fully meet'},
+        'hu': {'title': 'Miért ez a terv', 'fast': 'Gyorsítva',
+               'c1': 'Az étkezések alatt kattints erre: Miért ez a terv',
+               'c2': 'A szabályaid, a terv pontszámai, és mit használt fel rólad a FoodChat',
+               'c3': 'Vagy kattints a Miért? gombra ott, ahol a terv valamit nem teljesít teljesen'},
+        'sl': {'title': 'Zakaj ta načrt', 'fast': 'Pospešeno',
+               'c1': 'Pod obroki klikni: Zakaj ta načrt',
+               'c2': 'Tvoja pravila, ocena načrta in kaj je FoodChat upošteval o tebi',
+               'c3': 'Ali klikni Zakaj? ob vsem, česar načrt ni povsem izpolnil'},
+    },
+})

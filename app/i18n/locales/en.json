@@ -1175,7 +1175,7 @@
     "fields": {
       "profileName": "Profile Name",
       "profileNamePlaceholder": "e.g., John, Mom, Dad",
-      "ageGroupOptional": "Age Group (optional)",
+      "ageGroupOptional": "Age Group",
       "selectAgeGroup": "Select age group"
     },
     "ageGroups": {
@@ -1221,7 +1221,7 @@
         "subtitle": "Add yourself as the first member of your household",
         "profileNameLabel": "Profile Name",
         "profileNamePlaceholder": "e.g., John, Mom, Dad",
-        "ageGroupOptionalLabel": "Age Group (optional)",
+        "ageGroupOptionalLabel": "Age Group",
         "genderOptionalLabel": "Gender (optional)",
         "selectAgeGroupPlaceholder": "Select age group",
         "selectGenderPlaceholder": "Select gender"

@@ -1176,7 +1176,7 @@
     "fields": {
       "profileName": "Ime profila",
       "profileNamePlaceholder": "npr. Janez, Mama, Oče",
-      "ageGroupOptional": "Starostna skupina (neobvezno)",
+      "ageGroupOptional": "Starostna skupina",
       "selectAgeGroup": "Izberi starostno skupino"
     },
     "ageGroups": {
@@ -1222,7 +1222,7 @@
         "subtitle": "Dodaj se kot prvega člana gospodinjstva",
         "profileNameLabel": "Ime profila",
         "profileNamePlaceholder": "npr. Janez, Mama, Oče",
-        "ageGroupOptionalLabel": "Starostna skupina (neobvezno)",
+        "ageGroupOptionalLabel": "Starostna skupina",
         "genderOptionalLabel": "Spol (neobvezno)",
         "selectAgeGroupPlaceholder": "Izberi starostno skupino",
         "selectGenderPlaceholder": "Izberi spol"

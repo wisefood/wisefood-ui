@@ -395,6 +395,8 @@ import { humaniseSlot, mealGridColumns, planMealsBySlot, plateRoleBadgeClass, sl
 import type { HouseholdMember } from '~/services/householdsApi'
 import { avatarForMember, stringToAvatarConfig, type AvatarConfig } from '~/utils/avatarPresets'
 import { buildGuideDetailPath } from '~/utils/guidesCatalog'
+import { normalizeAllergens } from '~/utils/allergens'
+import { dietTagsForGroups } from '~/utils/dietTags'
 
 const { t, te, locale } = useI18n()
 
@@ -570,6 +572,8 @@ const RECOMMENDED_RECIPES_DISPLAY_COUNT = 4
 
 interface RecommendedRecipesCachePayload {
   savedAt: number
+  /** Whose profile the sample was drawn for: member and filters. */
+  scope?: string
   recipes: RecipeSearchResult[]
 }
 
@@ -584,7 +588,7 @@ const shuffleList = <T,>(items: T[]): T[] => {
   return copy
 }
 
-const readRecommendedRecipesCache = (): RecipeSearchResult[] | null => {
+const readRecommendedRecipesCache = (scope: string): RecipeSearchResult[] | null => {
   if (!import.meta.client) return null
 
   try {
@@ -593,6 +597,7 @@ const readRecommendedRecipesCache = (): RecipeSearchResult[] | null => {
 
     const parsed = JSON.parse(raw) as Partial<RecommendedRecipesCachePayload>
     if (typeof parsed.savedAt !== 'number' || !Array.isArray(parsed.recipes)) return null
+    if (parsed.scope !== scope) return null
 
     if ((Date.now() - parsed.savedAt) > RECOMMENDED_RECIPES_CACHE_TTL_MS) {
       localStorage.removeItem(RECOMMENDED_RECIPES_CACHE_KEY)
@@ -605,11 +610,12 @@ const readRecommendedRecipesCache = (): RecipeSearchResult[] | null => {
   }
 }
 
-const writeRecommendedRecipesCache = (recipes: RecipeSearchResult[]) => {
+const writeRecommendedRecipesCache = (scope: string, recipes: RecipeSearchResult[]) => {
   if (!import.meta.client) return
 
   const payload: RecommendedRecipesCachePayload = {
     savedAt: Date.now(),
+    scope,
     recipes
   }
 
@@ -623,11 +629,32 @@ const writeRecommendedRecipesCache = (recipes: RecipeSearchResult[]) => {
 const recipeKey = (recipe: RecipeSearchResult): string =>
   String(recipe.recipe_id ?? recipe.id ?? '')
 
+/** The profile in use, as search filters: its allergies and its diets. */
+const recommendationFilters = async (): Promise<{ allergens: string[], dietTags: string[] }> => {
+  const memberId = householdStore.currentMember?.id
+  if (!memberId) return { allergens: [], dietTags: [] }
+  try {
+    const profile = (await householdStore.getMemberProfile(memberId) || {}) as Record<string, unknown>
+    return {
+      allergens: normalizeAllergens(Array.isArray(profile.allergies) ? profile.allergies : []),
+      dietTags: dietTagsForGroups(profile.dietary_groups)
+    }
+  } catch {
+    return { allergens: [], dietTags: [] }
+  }
+}
+
 const loadRecommendedRecipes = async () => {
   loadingRecommendedRecipes.value = true
 
   try {
-    const cachedRecipes = readRecommendedRecipesCache()
+    // "Recipes you might like" must not suggest what the profile in use is
+    // allergic to or does not eat: its allergies are hard excludes and its
+    // diets hard filters, as on the recipe search page. Without a member, or
+    // if the profile cannot be read, the sample stays unfiltered.
+    const { allergens, dietTags } = await recommendationFilters()
+    const scope = JSON.stringify([householdStore.currentMember?.id ?? null, allergens, dietTags])
+    const cachedRecipes = readRecommendedRecipesCache(scope)
     if (cachedRecipes?.length) {
       recommendedRecipes.value = shuffleList(cachedRecipes).slice(0, RECOMMENDED_RECIPES_DISPLAY_COUNT)
       failedRecommendedImages.value = {}
@@ -637,20 +664,16 @@ const loadRecommendedRecipes = async () => {
     // Pull a fresh random sample straight from the backend. `sort_by: 'random'`
     // maps to ORDER BY rand() and is evaluated per request, so each load draws a
     // different set — no need for a fixed natural-language query pool.
-    // `HouseholdMember` carries identity, not dietary data — allergies live
-    // on the member PROFILE, which this widget does not fetch. Reading a field
-    // that is never present silently sent no allergen exclusions at all, which
-    // is worse than the honest empty list it already resolved to.
-    const excludeAllergens: string[] = []
     const { results } = await recipeApi.searchRecipesByParams({
       sort_by: 'random',
       limit: RECOMMENDED_RECIPES_POOL_SIZE,
       include_facets: false,
-      ...(excludeAllergens.length ? { exclude_allergens: excludeAllergens } : {})
+      ...(allergens.length ? { exclude_allergens: allergens } : {}),
+      ...(dietTags.length ? { diet_tags: dietTags } : {})
     })
 
     const pool = Array.from(new Map(results.map(recipe => [recipeKey(recipe), recipe])).values())
-    writeRecommendedRecipesCache(pool)
+    writeRecommendedRecipesCache(scope, pool)
     recommendedRecipes.value = shuffleList(pool).slice(0, RECOMMENDED_RECIPES_DISPLAY_COUNT)
     failedRecommendedImages.value = {}
   } catch (err) {

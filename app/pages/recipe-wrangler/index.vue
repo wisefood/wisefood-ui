@@ -1045,6 +1045,7 @@
 
 <script setup lang="ts">
 import { normalizeAllergens } from '~/utils/allergens'
+import { DIETARY_GROUP_TO_DIET_TAG } from '~/utils/dietTags'
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { track } from '~/composables/useTelemetry'
@@ -1748,23 +1749,6 @@ const togglePersonalizedSearch = async () => {
   await handleFilterChange()
 }
 
-// Profile dietary groups → recipes_v2 diet tags (the index only carries the
-// tags on the right side; unmapped groups like halal/kosher have no tag yet).
-const DIETARY_GROUP_TO_DIET_TAG: Record<string, string> = {
-  vegan: 'vegan',
-  raw_vegan: 'vegan',
-  vegetarian: 'vegetarian',
-  lacto_vegetarian: 'vegetarian',
-  ovo_vegetarian: 'vegetarian',
-  lacto_ovo_vegetarian: 'vegetarian',
-  buddhist_vegetarian: 'vegetarian',
-  plant_based: 'vegetarian',
-  pescatarian: 'pescatarian',
-  gluten_free: 'gluten_free',
-  nut_free: 'nut_free',
-  peanut_free: 'nut_free',
-  dairy_free: 'dairy_free'
-}
 
 const memberProfileCache = ref<{ memberId: string, profile: Record<string, unknown> } | null>(null)
 

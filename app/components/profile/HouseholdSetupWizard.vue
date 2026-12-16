@@ -268,7 +268,8 @@ const householdRegion = ref<string | undefined>(undefined)
 
 // Step 2: Member data
 const memberName = ref('')
-const memberAgeGroup = ref<string | undefined>(undefined)
+// The API requires an age group (the column is NOT NULL); start on adult, changeable.
+const memberAgeGroup = ref<string | undefined>('adult')
 const memberGender = ref<Gender | undefined>(undefined)
 const selectedAvatarIndex = ref(0)
 
