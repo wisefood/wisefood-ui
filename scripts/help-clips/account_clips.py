@@ -209,7 +209,8 @@ async def prepare_saved_plan(page, t):
     plan = fc.result(r) or {}
     pid = plan.get('id') or plan.get('plan_id')
     if pid:
-        await fc.api(page, 'POST', f'/foodchat/sessions/{sid}/meal-plans/{pid}/save')
+        await fc.api(page, 'POST', f'/foodchat/sessions/{sid}/meal-plans/{pid}/save',
+                     {'member_id': g['memberId'], 'saved': True})
     await open_page(page, '/library', '[data-flows="library-saved-recipes"]')
 
 
@@ -262,7 +263,7 @@ async def clip_quick_setup(d: Director, t, lang, phone):
     await d.wait(2400)
 
 
-async def card_add(d: Director, card_flow: str, pick_text: str | None = None):
+async def card_add(d: Director, card_flow: str, pick_index: int = 1):
     page = d.page
     lang = lang_now()
     card = page.locator(f'[data-flows="{card_flow}"]').first
@@ -274,7 +275,7 @@ async def card_add(d: Director, card_flow: str, pick_text: str | None = None):
     options = dialog.locator('button').filter(has_not_text=re.compile(
         '^(%s|%s)$' % (re.escape(L(lang, 'myProfile.actions.cancel')), re.escape(L(lang, 'myProfile.actions.addPreference'))))
     ).locator('visible=true')
-    pick = options.filter(has_text=pick_text).first if pick_text else options.nth(1)
+    pick = options.nth(pick_index)   # 0 is the dialog's close button
     await d.click(pick)
     await d.wait(600)
     confirm = dialog.locator('button').locator('visible=true').last
@@ -300,7 +301,7 @@ async def clip_diet_allergies(d: Director, t, lang, phone):
     page = d.page
     await d.title('WiseFood', t['title'])
     await d.caption(1, t['c1'], hold=300)
-    await card_add(d, 'card-dietary-preferences')
+    await card_add(d, 'card-dietary-preferences', 2)   # vegetarian (1 is omnivore)
     await d.caption(2, t['c2'], hold=300)
     card = await card_add(d, 'card-allergies')
     d.rec.mark('poster')
@@ -323,14 +324,12 @@ async def clip_likes(d: Director, t, lang, phone):
     await dialog.wait_for(timeout=20000)
     await d.wait(900)
     await d.caption(2, t['c2'], hold=300)
-    search = dialog.locator('input').locator('visible=true').first
-    if await search.count():
-        await d.type(search, t['food'], delay=70)
-        await d.wait(1600)
+    # Food names are the catalogue's (English); browsing works in every language.
     boxes = dialog.locator('[role="checkbox"], label:has(input[type="checkbox"]), button[aria-pressed]').locator('visible=true')
-    if await boxes.count():
-        await d.click(boxes.first)
-        await d.wait(700)
+    for i in (4, 10):
+        if await boxes.count() > i:
+            await d.click(boxes.nth(i))
+            await d.wait(600)
     d.rec.mark('poster')
     await d.caption(3, t['c3'], hold=300)
     await d.click(dialog.locator('button').locator('visible=true').last)
@@ -470,6 +469,30 @@ async def clip_profiles_choose(d: Director, t, lang, phone):
     await d.wait(2400)
 
 
+async def pick_age_group(page, dialog, lang, director=None):
+    """Choose Adult in the age-group menu (the API needs one; the live form
+    before 2026-12-16 sent none when it was left empty)."""
+    menu = dialog.get_by_role('combobox').first
+    if not await menu.count():
+        menu = dialog.get_by_text(L(lang, 'profileSelection.fields.selectAgeGroup'), exact=True).first
+    if not await menu.count():
+        return
+    current = (await menu.inner_text()).strip()
+    if current == L(lang, 'profileSelection.ageGroups.adult'):
+        return
+    if director:
+        await director.click(menu)
+    else:
+        await menu.click()
+    await page.wait_for_timeout(500)
+    option = page.get_by_role('option', name=L(lang, 'profileSelection.ageGroups.adult')).first
+    if director:
+        await director.click(option)
+    else:
+        await option.click()
+    await page.wait_for_timeout(400)
+
+
 async def clip_profiles_add(d: Director, t, lang, phone):
     page = d.page
     await d.title('WiseFood', t['title'])
@@ -480,6 +503,7 @@ async def clip_profiles_add(d: Director, t, lang, phone):
     await d.wait(900)
     await d.caption(2, t['c2'], hold=300)
     await d.type(dialog.get_by_placeholder(L(lang, 'profileSelection.fields.profileNamePlaceholder')).first, t['name'], delay=70)
+    await pick_age_group(page, dialog, lang, d)
     d.rec.mark('poster')
     await d.wait(800)
     await d.caption(3, t['c3'], hold=300)
@@ -491,12 +515,13 @@ async def prepare_profiles_extra(page, t):
     """Off camera: a second profile to remove (made if missing)."""
     await prepare_profiles(page, t)
     lang = lang_now()
-    if await page.get_by_text(t['name'], exact=True).count():
+    if await page.locator('[data-flows="profiles-add-member"]').locator('xpath=..').get_by_text(t['name']).count():
         return
     await page.locator('[data-flows="profiles-add-member"]').first.click()
     dialog = page.get_by_role('dialog').first
     await dialog.wait_for(timeout=20000)
     await dialog.get_by_placeholder(L(lang, 'profileSelection.fields.profileNamePlaceholder')).first.fill(t['name'])
+    await pick_age_group(page, dialog, lang)
     await dialog.get_by_role('button', name=L(lang, 'profileSelection.actions.createProfile')).first.click()
     await page.wait_for_timeout(2500)
 
