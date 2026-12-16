@@ -15,7 +15,6 @@ import type { HelpTopicDef, HelpTopicId } from './types'
 
 const normalise = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path)
 
-
 const FOODSCHOLAR_SECTIONS = new Set(['catalog', 'guides', 'textbooks', 'hierarchy'])
 
 export const HELP_TOPICS: HelpTopicDef[] = [
