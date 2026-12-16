@@ -299,7 +299,8 @@ const deleteError = ref<string | null>(null)
 
 // New member form
 const newMemberName = ref('')
-const newMemberAgeGroup = ref<string | undefined>(undefined)
+// The API requires an age group (the column is NOT NULL); start on adult, changeable.
+const newMemberAgeGroup = ref<string | undefined>('adult')
 const newMemberAvatarIndex = ref(0)
 
 const ageGroupOptions = computed(() => [
@@ -408,7 +409,7 @@ async function addMember() {
 
     // Reset form and close modal
     newMemberName.value = ''
-    newMemberAgeGroup.value = undefined
+    newMemberAgeGroup.value = 'adult'
     newMemberAvatarIndex.value = 0
     showAddMember.value = false
   } catch (err) {
