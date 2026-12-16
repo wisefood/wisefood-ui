@@ -719,7 +719,7 @@
         "nudgeSuggestion": "{headline} — elérhetné a(z) {grade} Nutri-Score értékelést.",
         "reasons": {
           "moreVeg": "Tegyél ebből a zöldségből vagy hüvelyesből másfélszer annyit, hogy laktatóbb legyen az étel",
-          "leanerCut": "Használj soványabb vagy könnyebb részt vagy változatot ugyanebből",
+          "leanerCut": "Használj ugyanebből soványabb vagy könnyebb részt vagy változatot",
           "lessChocolate": "Használj negyedével kevesebb csokoládét",
           "lessSugar": "Használj negyedével kevesebb cukrot vagy mézet; az íz és az állag felismerhető marad",
           "reducedFatCheese": "Használd ugyanennek a sajtnak a csökkentett zsírtartalmú változatát",
@@ -741,7 +741,7 @@
           "leanBacon": "Használj sovány bacont",
           "leanBeefMince": "Használj sovány darált marhahúst",
           "leanMince": "Használj ugyanabból a húsból sovány darálthúst",
-          "hamForPepperoni": "Pepperoni helyett használj sovány vagy pulykasonkát (megváltozik a feltét)",
+          "hamForPepperoni": "Pepperoni helyett használj sovány sonkát vagy pulykasonkát (megváltozik a feltét)",
           "poultryBreast": "A zsírosabb hús helyett használj sovány szárnyasmellet (megváltozik az étel; rövidítsd a főzési időt)",
           "lightCoconutMilk": "Használj light kókusztejet",
           "lightCreamCheese": "Használj light krémsajtot",
@@ -751,7 +751,7 @@
           "lowSodiumSalt": "Használj csökkentett nátriumtartalmú sót, és nagyjából negyedével kevesebbet",
           "yogurtForSourCream": "Tejföl helyett használj zsírszegény natúr joghurtot (a tűzről levéve keverd bele)",
           "plainYogurt": "Ízesített joghurt helyett használj natúr joghurtot",
-          "reducedBakedBeans": "Használj kevesebb cukrot és sót tartalmazó sült babot",
+          "reducedBakedBeans": "Használj kevesebb cukrot és sót tartalmazó paradicsomszószos babot",
           "reducedFatCheddar": "Használj csökkentett zsírtartalmú cheddart",
           "reducedFatMayonnaise": "Használj csökkentett zsírtartalmú majonézt",
           "reducedFatSausages": "Használj csökkentett zsírtartalmú kolbászt",
@@ -760,7 +760,7 @@
           "reducedSugarJam": "Használj csökkentett cukortartalmú lekvárt",
           "reducedSugarKetchup": "Használj csökkentett cukortartalmú ketchupot",
           "semiSkimmedMilk": "Teljes tej helyett használj félzsíros tejet",
-          "skinlessChicken": "Bőrös comb helyett használj bőr nélküli csirkemellet (más a hús; csak épp átsüsd)",
+          "skinlessChicken": "Bőrös comb helyett használj bőr nélküli csirkemellet (más a hús; csak addig süsd, amíg épp átsül)",
           "noAddedSaltTin": "Használd a hozzáadott só nélküli konzervváltozatot",
           "tunaInWater": "Olajos tonhal helyett használj vizes vagy sós lében eltett tonhalat",
           "wholemealBread": "Fehér kenyér helyett használj teljes kiőrlésű kenyeret",
@@ -772,7 +772,7 @@
           "groupLowerSalt": "Használd ugyanennek az ételnek a kevésbé sós változatát",
           "groupLowerSugar": "Használd ugyanennek az ételnek a kevesebb cukrot tartalmazó változatát",
           "groupWholegrain": "Használd ugyanennek az ételnek a teljes kiőrlésű változatát",
-          "swapSameAmount": "Ugyanannyi mennyiségben: {from} helyett {to}",
+          "swapSameAmount": "{from} helyett {to}, ugyanakkora mennyiségben",
           "addYogurt": "Adagonként adj hozzá egy pohár zsírszegény natúr joghurtot ({grams} g)",
           "addOats": "Adagonként adj hozzá {grams} g zabpelyhet",
           "addBerries": "Adagonként adj hozzá {grams} g friss bogyós gyümölcsöt",
@@ -1140,7 +1140,7 @@
       "memory": {
         "title": "Megjegyezzem legközelebbre?",
         "toggle": "{count} megjegyzendő",
-        "contradicts": "A profilodban most ez áll: „{values}”. A Jegyezd meg gomb ezt lecseréli."
+        "contradicts": "A profilodban most ez áll: „{values}”. A „Jegyezd meg” gomb ezt lecseréli."
       }
     }
   },
@@ -2115,8 +2115,8 @@
       "title": "Terv beállításai"
     },
     "panes": {
-      "label": "Csevegés vagy terv",
-      "chat": "Csevegés",
+      "label": "Beszélgetés vagy terv",
+      "chat": "Beszélgetés",
       "plan": "Terv",
       "newPlan": "Új terv"
     },
@@ -2904,7 +2904,7 @@
       },
       "early": {
         "title": "Korai nyom",
-        "body": "Állatokon vagy sejteken végezték. Segít megérteni, hogyan működhet valami, de az eredmények gyakran nem igazak az emberekre."
+        "body": "Állatokon vagy sejteken végezték. Segít megérteni, hogyan működhet valami, de az eredmények gyakran nem érvényesek az emberekre."
       },
       "opinion": {
         "title": "Vélemény vagy rövid beszámoló",
@@ -2925,7 +2925,7 @@
       "title": "Mennyire lehetünk biztosak?",
       "studiedIn": "Kiken vizsgálták",
       "population": "Kik vettek részt",
-      "appliesNote": "Az eredmények nem feltétlenül érvényesek mindenkire: ez a vizsgálat ezt a csoportot nézte: {group}.",
+      "appliesNote": "Az eredmények nem feltétlenül érvényesek mindenkire: a vizsgálatban ez a csoport vett részt: {group}.",
       "earlyNote": "Embereken még nem vizsgálták. Tekintsd nyomnak, ne tanácsnak.",
       "unknownBody": "Ennél a cikknél még nincs megadva a vizsgálat típusa. Három kérdés olvasás közben:",
       "askWho": "Kiket vizsgáltak: embereket, állatokat vagy sejteket?",
@@ -2968,7 +2968,7 @@
       "claimTitle": "Válassz egy ellenőrizendő állítást, vagy írd be a sajátodat",
       "everydayTitle": "Válassz egy kérdést, vagy írd be a sajátodat",
       "suggestedTitle": "Neked ajánlott",
-      "shuffle": "Mások mutatása",
+      "shuffle": "Mutass másikat",
       "close": "Bezárás"
     },
     "claim": {

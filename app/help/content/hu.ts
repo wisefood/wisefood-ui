@@ -133,7 +133,7 @@ const hu: HelpContent = {
           steps: [
             'Írd be a változtatást a mezőbe, és küldd el; a válasz felsorolja, mi változott.',
             'Egy étkezés cseréjéhez kattints a kártyáján erre: [[foodChatHome.mealCard.swap]].',
-            'Válassz: [[foodChatHome.mealCard.swapOptions.lighter]], [[foodChatHome.mealCard.swapOptions.quicker]], [[foodChatHome.mealCard.swapOptions.vegetarian]], [[foodChatHome.mealCard.swapOptions.protein]] vagy [[foodChatHome.mealCard.swapOptions.surprise]]. Csak ez az étkezés változik, jelölése: [[foodChatHome.mealCard.newPlain]].',
+            'Válassz: [[foodChatHome.mealCard.swapOptions.lighter]], [[foodChatHome.mealCard.swapOptions.quicker]], [[foodChatHome.mealCard.swapOptions.vegetarian]], [[foodChatHome.mealCard.swapOptions.protein]] vagy [[foodChatHome.mealCard.swapOptions.surprise]]. Csak ez az étkezés változik, és ezt a jelölést kapja: [[foodChatHome.mealCard.newPlain]].',
             'Vagy kattints erre: [[foodChatHome.mealCard.swapOwn]], írd át a mezőbe kerülő mondatot, és küldd el.'
           ],
           note: 'Heti tervnél és nassolnivalóknál a Csere gomb rögtön a mezőbe írja a mondatot.'
@@ -356,9 +356,9 @@ const hu: HelpContent = {
           body: 'Kezdd a közérthető változattal, és ha szeretnéd, menj mélyebbre. A témával ellátott cikkeknél érhető el: a cikkkeresésben nyisd meg a szűrőket, és válassz egy témát.',
           steps: [
             'Az összefoglaló egyszerűbb változata: [[foodScholarArticle.actions.simplify]].',
-            'Közérthetően arról, mennyire erős a bizonyíték: [[foodScholarLearn.howSure.title]].',
+            'Olvasd el ezt: [[foodScholarLearn.howSure.title]] – közérthetően elmondja, mennyire erős a bizonyíték.',
             'Olvasd el: [[foodScholarArticle.sections.keyTakeaways]].',
-            'A részletes pontszámok: [[foodScholarArticle.sections.studyEvaluation]].'
+            'A részletes pontszámokat itt találod: [[foodScholarArticle.sections.studyEvaluation]].'
           ]
         },
         questions: {
@@ -595,8 +595,8 @@ const hu: HelpContent = {
           steps: [
             'Kattints a hozzávalók mellett: [[recipeWrangler.detail.adaptation.improve]].',
             'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
-            'Olvasd el ezt: [[recipeWrangler.detail.adaptation.swapsTitle]], és az adagonkénti értékeket előtte és utána.',
-            'Nyisd meg: [[recipeWrangler.detail.adaptation.showFull]], és látod az új hozzávalókat és lépéseket.',
+            'Olvasd el ezt: [[recipeWrangler.detail.adaptation.swapsTitle]], és az adagonkénti értékeket a változtatás előtt és után.',
+            'Nyisd meg: [[recipeWrangler.detail.adaptation.showFull]], és megjelennek az új hozzávalók és lépések.',
             'Kattints ide: [[recipeWrangler.detail.adaptation.save]]. A változatodat csak te látod, és a FoodChat ezt használja a terveidben.'
           ],
           note: 'Akkor érhető el, amikor a recept tápértéke már elkészült.'
