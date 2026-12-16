@@ -15,6 +15,13 @@ import type { HelpTopicDef, HelpTopicId } from './types'
 
 const normalise = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path)
 
+/**
+ * RecipeWrangler's walk-through (2 min 15 s, English), shown on every recipe
+ * feature that has no short clip of its own yet. Replace a feature's
+ * `video` with its own clip id when that clip is recorded.
+ */
+const RECIPEWRANGLER_DEMO = 'recipewrangler-demo'
+
 const FOODSCHOLAR_SECTIONS = new Set(['catalog', 'guides', 'textbooks', 'hierarchy'])
 
 export const HELP_TOPICS: HelpTopicDef[] = [
@@ -147,12 +154,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
       || p.startsWith('/recipe-wrangler/fctables/'),
     features: [
       { id: 'search', icon: 'i-lucide-search', video: 'recipes-search' },
-      { id: 'personalized', icon: 'i-lucide-user-check' },
-      { id: 'filters', icon: 'i-lucide-filter' },
-      { id: 'compare', icon: 'i-lucide-columns-3' },
+      { id: 'personalized', icon: 'i-lucide-user-check', video: RECIPEWRANGLER_DEMO },
+      { id: 'filters', icon: 'i-lucide-filter', video: RECIPEWRANGLER_DEMO },
+      { id: 'compare', icon: 'i-lucide-columns-3', video: RECIPEWRANGLER_DEMO },
       { id: 'analyze', icon: 'i-lucide-scan-text', video: 'recipes-analyze' },
-      { id: 'favorites', icon: 'i-lucide-heart' },
-      { id: 'sources', icon: 'i-lucide-database' }
+      { id: 'favorites', icon: 'i-lucide-heart', video: RECIPEWRANGLER_DEMO },
+      { id: 'sources', icon: 'i-lucide-database', video: RECIPEWRANGLER_DEMO }
     ]
   },
   {
@@ -162,8 +169,8 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/recipe-wrangler/compare',
     match: p => p === '/recipe-wrangler/compare',
     features: [
-      { id: 'read', icon: 'i-lucide-table' },
-      { id: 'manage', icon: 'i-lucide-list-x' }
+      { id: 'read', icon: 'i-lucide-table', video: RECIPEWRANGLER_DEMO },
+      { id: 'manage', icon: 'i-lucide-list-x', video: RECIPEWRANGLER_DEMO }
     ]
   },
   {
@@ -174,12 +181,12 @@ export const HELP_TOPICS: HelpTopicDef[] = [
     home: '/recipe-wrangler',
     match: p => /^\/recipe-wrangler\/[^/]+$/.test(p),
     features: [
-      { id: 'scores', icon: 'i-lucide-gauge' },
-      { id: 'nutrition', icon: 'i-lucide-chart-pie' },
-      { id: 'servings', icon: 'i-lucide-replace' },
+      { id: 'scores', icon: 'i-lucide-gauge', video: RECIPEWRANGLER_DEMO },
+      { id: 'nutrition', icon: 'i-lucide-chart-pie', video: RECIPEWRANGLER_DEMO },
+      { id: 'servings', icon: 'i-lucide-replace', video: RECIPEWRANGLER_DEMO },
       { id: 'improve', icon: 'i-lucide-wand-sparkles', video: 'recipe-improve' },
-      { id: 'save', icon: 'i-lucide-heart' },
-      { id: 'report', icon: 'i-lucide-flag' }
+      { id: 'save', icon: 'i-lucide-heart', video: RECIPEWRANGLER_DEMO },
+      { id: 'report', icon: 'i-lucide-flag', video: RECIPEWRANGLER_DEMO }
     ]
   },
   {
