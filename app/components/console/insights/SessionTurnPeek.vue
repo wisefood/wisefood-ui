@@ -84,6 +84,7 @@
         >
           {{ showAll ? 'Hide the conversation' : `Show the whole conversation (${transcript.messages.length} messages)` }}
         </UButton>
+        <ConsoleInsightsConversationActions :transcript="transcript" />
       </div>
 
       <ol

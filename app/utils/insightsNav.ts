@@ -23,17 +23,48 @@ export interface InsightsGroup {
   links: InsightsLink[]
 }
 
+/*
+ * What people said, asked and looked for comes first. It is what the console
+ * is opened for: a reviewer of FoodChat wants the conversations, not a device
+ * breakdown, and had to find them through a visit, three clicks down, under a
+ * section called People. The pages that count and chart (how visits
+ * unfold, who came, whether it worked, what it cost) follow.
+ */
 export const INSIGHTS_NAV: InsightsGroup[] = [
   {
-    title: 'Activity',
-    icon: 'i-lucide-activity',
+    title: 'Content',
+    icon: 'i-lucide-messages-square',
     links: [
+      {
+        label: 'FoodChat conversations',
+        to: '/console/insights/conversations',
+        icon: 'i-lucide-messages-square',
+        hint: 'Every conversation: read it, narrow by how it went, download it'
+      },
+      {
+        label: 'Q&A review',
+        to: '/console/insights/qa',
+        icon: 'i-lucide-message-circle-question',
+        hint: 'The questions asked of FoodScholar, the answers, and a verdict'
+      },
       {
         label: 'Search insights',
         to: '/console/insights/queries',
         icon: 'i-lucide-search',
         hint: 'What people look for, and what the catalogue is missing'
       },
+      {
+        label: 'Feedback inbox',
+        to: '/console/insights/feedback',
+        icon: 'i-lucide-message-square',
+        hint: 'What people rated, and what they complained about'
+      }
+    ]
+  },
+  {
+    title: 'Activity',
+    icon: 'i-lucide-activity',
+    links: [
       {
         label: 'Journeys',
         to: '/console/insights/journeys',
@@ -74,31 +105,13 @@ export const INSIGHTS_NAV: InsightsGroup[] = [
         label: 'Sessions',
         to: '/console/insights/sessions',
         icon: 'i-lucide-monitor-smartphone',
-        hint: 'Every visit with its device, duration and errors'
+        hint: 'Every visit: what it came to, on what device, whether it went well'
       },
       {
         label: 'Audience',
         to: '/console/insights/audience',
         icon: 'i-lucide-languages',
         hint: 'Browser or SDK, which language, which role'
-      }
-    ]
-  },
-  {
-    title: 'Quality',
-    icon: 'i-lucide-badge-check',
-    links: [
-      {
-        label: 'Q&A review',
-        to: '/console/insights/qa',
-        icon: 'i-lucide-message-circle-question',
-        hint: 'Read the questions asked and record a verdict'
-      },
-      {
-        label: 'Feedback inbox',
-        to: '/console/insights/feedback',
-        icon: 'i-lucide-message-square',
-        hint: 'What people rated, and what they complained about'
       }
     ]
   },

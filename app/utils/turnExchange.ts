@@ -124,19 +124,33 @@ export function readingLines(request: PlanRequest | null | undefined): string[] 
   return lines
 }
 
+/*
+ * A profile field as a list. The profile kept with a plan is FoodChat's own
+ * JSON, not something this console shapes: a value kept as a bare string must
+ * read as a list of one rather than stop the page that is showing it.
+ */
+const listed = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.filter(item => item !== null && item !== undefined && item !== '').map(String)
+  return typeof value === 'string' && value ? [value] : []
+}
+
 /** The profile a plan was built around, as lines. */
 export function profileLines(request: PlanRequest | null | undefined): string[] {
   const profile = request?.profile
   if (!profile) return []
   const lines: string[] = []
-  if (profile.diet?.length) lines.push(`Diet: ${profile.diet.join(', ')}`)
-  if (profile.allergies?.length) lines.push(`Allergies: ${profile.allergies.join(', ')}`)
+  const add = (label: string, value: unknown) => {
+    const items = listed(value)
+    if (items.length) lines.push(`${label}: ${items.join(', ')}`)
+  }
+  add('Diet', profile.diet)
+  add('Allergies', profile.allergies)
   if (profile.calorie_target) lines.push(`${profile.calorie_target} kcal a day`)
-  if (profile.dietary_goals?.length) lines.push(`Goals: ${profile.dietary_goals.join(', ')}`)
+  add('Goals', profile.dietary_goals)
   if (profile.min_nutri_score) lines.push(`Nutri-Score ${profile.min_nutri_score} or better`)
-  if (profile.preferences?.length) lines.push(`Preferences: ${profile.preferences.join(', ')}`)
-  if (profile.food_likes?.length) lines.push(`Likes: ${profile.food_likes.join(', ')}`)
-  if (profile.food_dislikes?.length) lines.push(`Dislikes: ${profile.food_dislikes.join(', ')}`)
+  add('Preferences', profile.preferences)
+  add('Likes', profile.food_likes)
+  add('Dislikes', profile.food_dislikes)
   if (profile.age_group) lines.push(`Age group: ${profile.age_group}`)
   return lines
 }

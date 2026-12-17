@@ -67,11 +67,12 @@ const MAX_PER_LOAD = 3
 const MEDIA_PATH = /\.(?:png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|vtt|woff2?|ttf|css|js|map)$/i
 const FLOWS_PROXY_PATH = /^\/v2\/sdk\//
 /**
- * The page-view batches (`POST …/analytics/events`), the one part of the
- * analytics ingest `isRumUrl` leaves out. Nobody asked for them; ad blockers
- * refuse them by name, and the batch sent on `pagehide` can fail as the page
- * goes. A failure here was telling people "We lost contact with WiseFood".
- * The console still records it (useErrorCapture), which is where it belongs.
+ * The page-view batches (`POST …/analytics/events`). Nobody asked for them;
+ * ad blockers refuse them by name, and the batch sent on `pagehide` can fail
+ * as the page goes. A failure here was telling people "We lost contact with
+ * WiseFood". `isRumUrl` now covers the address as well, so the console no
+ * longer records each failed batch as an error either; this check is kept as
+ * the bubble's own guard, so it does not depend on that list staying as it is.
  * POST only: a screen that reads events back is somebody's request.
  */
 const INGEST_BATCH_PATH = /\/analytics\/events$/

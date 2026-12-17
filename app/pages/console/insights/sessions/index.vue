@@ -31,8 +31,11 @@
 
         <!-- Filters in the order people reach for them: which product, then
              what happened — "the FoodChat visits somebody rated down" is the
-             question, far more often than a browser. The machine filters are
-             still here, folded away until wanted. -->
+             question, far more often than a browser. A product means it was
+             used (a conversation, a question, a recipe opened), not that the
+             page asked it for something: every dashboard load reads saved
+             plans from FoodChat. The machine filters are still here, folded
+             away until wanted. -->
         <div class="space-y-3">
           <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div
@@ -145,7 +148,7 @@
           >
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <USelectMenu
-                v-model="filters.deviceType"
+                v-model="deviceChoice"
                 :items="deviceOptions"
                 value-key="value"
                 label-key="label"
@@ -153,7 +156,7 @@
                 aria-label="Device type"
               />
               <USelectMenu
-                v-model="filters.browser"
+                v-model="browserChoice"
                 :items="browserOptions"
                 value-key="value"
                 label-key="label"
@@ -161,7 +164,7 @@
                 aria-label="Browser"
               />
               <USelectMenu
-                v-model="filters.os"
+                v-model="osChoice"
                 :items="osOptions"
                 value-key="value"
                 label-key="label"
@@ -169,7 +172,7 @@
                 aria-label="Operating system"
               />
               <USelectMenu
-                v-model="filters.country"
+                v-model="countryChoice"
                 :items="countryOptions"
                 value-key="value"
                 label-key="label"
@@ -193,6 +196,12 @@
             >
               {{ board.bots.toLocaleString() }} crawler session{{ board.bots === 1 ? '' : 's' }} in this period
               {{ filters.includeBots ? 'are included.' : 'are left out.' }}
+            </p>
+            <p
+              v-if="board && board.without_device"
+              class="mt-1 text-xs text-gray-400 dark:text-gray-500"
+            >
+              A device filter only matches visits whose browser sent a device record.
             </p>
           </UCard>
         </div>
@@ -240,11 +249,24 @@
           :trail-query="trailQuery"
           :empty="board ? 'No sessions match these filters.' : 'No session records available.'"
           :empty-hint="board
-            ? 'Widen the period, or clear a filter. Crawlers are left out unless you ask for them.'
+            ? 'Widen the period, or clear a filter. Crawlers are left out unless you ask for them, and a device filter only matches visits that sent a device record.'
             : 'Sessions appear once the analytics schema is applied and collection is switched on.'"
         >
           <template #actions>
             <span class="text-xs text-gray-500 dark:text-gray-400">{{ showingLabel }}</span>
+          </template>
+
+          <template
+            v-if="board && board.without_device"
+            #note
+          >
+            {{ board.without_device.toLocaleString() }} of these {{ board.total.toLocaleString() }} visits
+            sent no device record and are listed from what they did.
+            <NuxtLink
+              v-if="filters.app === 'foodchat' || filters.activity === 'chat'"
+              :to="{ path: '/console/insights/conversations', query: conversationsQuery }"
+              class="text-brand-600 hover:underline dark:text-brand-300"
+            >Read the conversations themselves</NuxtLink>
           </template>
 
           <template #footer>
@@ -424,13 +446,28 @@ const customEndIgnored = computed(() => {
   return new Date(until).getTime() < Date.now() - 86_400_000
 })
 
-const option = (value: string, label: string) => ({ value, label })
+/*
+ * "Any" carries a sentinel rather than an empty string: the select is a
+ * combobox underneath, and it refuses to mount an item whose value is empty.
+ */
+const ANY = 'any'
+const option = (value: string, label: string) => ({ value: value || ANY, label })
+const choice = (key: 'deviceType' | 'browser' | 'os' | 'country') => computed({
+  get: () => filters[key] || ANY,
+  set: (value: string) => {
+    filters[key] = value === ANY ? '' : value
+  }
+})
+const deviceChoice = choice('deviceType')
+const browserChoice = choice('browser')
+const osChoice = choice('os')
+const countryChoice = choice('country')
 
 const PRODUCT_OPTIONS = [
   { value: '', label: 'Every product', icon: '' },
   { value: 'foodchat', label: 'FoodChat', icon: 'i-lucide-messages-square' },
   { value: 'foodscholar', label: 'FoodScholar', icon: 'i-lucide-graduation-cap' },
-  { value: 'recipewrangler', label: 'Recipes', icon: 'i-lucide-chef-hat' }
+  { value: 'recipewrangler', label: 'RecipeWrangler', icon: 'i-lucide-chef-hat' }
 ]
 
 /*
@@ -473,6 +510,9 @@ const machineFilterCount = computed(() =>
     .filter(Boolean).length
 )
 const showMore = ref(false)
+
+/** The same period on the conversations list, for the way across. */
+const conversationsQuery = computed(() => rangeQuery())
 
 /** The list's query as the session page will lead back to it. */
 const trailQuery = computed(() => ({ ...rangeQuery(), ...buildRouteQuery() }))

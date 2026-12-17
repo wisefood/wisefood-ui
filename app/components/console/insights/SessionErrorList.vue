@@ -9,14 +9,14 @@
           What broke in their browser
         </h3>
         <p class="text-xs text-gray-500 dark:text-gray-400">
-          Newest first. Open the group to see whether this is happening to everybody.
+          Each error once, in the order it first happened. Open the group to see whether this is happening to everybody.
         </p>
       </div>
       <span
         v-if="errors.length"
         class="shrink-0 text-xs text-gray-400 dark:text-gray-500"
       >
-        {{ errors.length }} recorded
+        {{ errors.length }} distinct
       </span>
     </div>
 
@@ -49,6 +49,15 @@
             <span class="font-mono tabular-nums">{{ formatTime(row.occurred_at) }}</span>
           </button>
           <UBadge
+            v-if="(row.repeats ?? 1) > 1"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+            :title="`Happened ${row.repeats} times in this visit`"
+          >
+            ×{{ row.repeats }}
+          </UBadge>
+          <UBadge
             v-if="!row.handled"
             color="error"
             variant="subtle"
@@ -60,8 +69,8 @@
             <span class="font-medium">{{ row.name || row.kind }}</span>
             <span
               v-if="row.message"
-              class="text-gray-500 dark:text-gray-400"
-            > {{ row.message }}</span>
+              class="ml-1.5 text-gray-500 dark:text-gray-400"
+            >{{ row.message }}</span>
           </span>
           <UButton
             :to="`/console/insights/errors/${encodeURIComponent(row.fingerprint)}`"

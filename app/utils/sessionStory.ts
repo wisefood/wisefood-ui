@@ -12,7 +12,9 @@ import { chatStepLabel, controlName, eventLabel, targetTypeLabel } from '~/utils
 export const PRODUCTS: Record<string, { name: string, icon: string }> = {
   foodchat: { name: 'FoodChat', icon: 'i-lucide-messages-square' },
   foodscholar: { name: 'FoodScholar', icon: 'i-lucide-graduation-cap' },
-  recipes: { name: 'Recipes', icon: 'i-lucide-chef-hat' },
+  // By its own name, as the app and the other two are: "Recipes" beside
+  // "FoodChat" and "FoodScholar" read as something other than a product.
+  recipes: { name: 'RecipeWrangler', icon: 'i-lucide-chef-hat' },
   other: { name: 'Around the site', icon: 'i-lucide-compass' }
 }
 
@@ -173,6 +175,7 @@ export function storyHeadline(story: SessionStory | null | undefined): string[] 
 
   if (t.errors || t.frustration) {
     const parts: string[] = []
+    // Distinct things that went wrong: one that kept happening is one.
     if (t.errors) parts.push(`hit ${plural(t.errors, 'error')}`)
     if (t.frustration) parts.push(`clicked ${plural(t.frustration, 'time')} on something that did not respond`)
     const line = parts.join(' and ')
@@ -241,6 +244,9 @@ export function momentIcon(m: StoryMoment): string {
   }
 }
 
+/** ", 46 times" for trouble the story tells once. Nothing when it happened once. */
+const timesOver = (m: StoryMoment) => ((m.repeats ?? 1) > 1 ? `, ${m.repeats} times` : '')
+
 /** The one line a moment reads as. Details and links are the component's. */
 export function momentTitle(m: StoryMoment): string {
   switch (m.kind) {
@@ -282,9 +288,9 @@ export function momentTitle(m: StoryMoment): string {
     case 'reading':
       return `Read ${m.entry_type ? `a ${m.entry_type}` : 'an entry'}`
     case 'error':
-      return `A request failed${m.status ? ` (${m.status})` : ''}`
+      return `A request failed${m.status ? ` (${m.status})` : ''}${timesOver(m)}`
     case 'client_error':
-      return `The page hit an error${m.name ? `: ${m.name}` : ''}`
+      return `The page hit an error${m.name ? `: ${m.name}` : ''}${timesOver(m)}`
     case 'frustration':
       return `${m.click_kind === 'rage' ? 'Clicked again and again on' : 'Clicked, and nothing happened:'} ${controlName(m)}`
     case 'event':

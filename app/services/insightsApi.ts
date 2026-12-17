@@ -1,3 +1,4 @@
+import { saveBlob } from '~/utils/download'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { ref } from 'vue'
 import wisefoodRestApi from './wisefoodRestApi'
@@ -458,6 +459,14 @@ export interface StoryMoment {
   event_type?: string | null
   feature?: string | null
   action?: string | null
+  /**
+   * How many times this error happened in this part of the visit. The story
+   * tells a repeated failure once; absent on anything that is not an error,
+   * and from an API older than that.
+   */
+  repeats?: number
+  /** Seconds into the visit of the last repeat. Absent when it happened once. */
+  last_offset_seconds?: number
 }
 
 export interface StoryChapter {
@@ -641,6 +650,81 @@ export interface ConversationReview {
   } | null
 }
 
+/** One FoodChat conversation as the list shows it: how it went, not what was said. */
+export interface ConversationRow {
+  conversation_id: string
+  started_at: string | null
+  ended_at: string | null
+  duration_seconds: number | null
+  turns: number
+  failed_turns: number
+  busy_turns: number
+  plans_generated: number
+  plans_refined: number
+  plans_saved: number
+  /** The intents FoodChat read, in order, runs collapsed; a failed turn is its outcome. */
+  path: JourneyStep[]
+  intents: string[]
+  avg_latency_ms: number | null
+  max_latency_ms: number | null
+  /** References of the visits it happened in. */
+  visits: string[]
+  who: 'guest' | 'signed_in'
+  /** Only where the person agreed to be identified. */
+  user_id: string | null
+  llm_calls: number
+  cost_usd: number
+  rated_up: number
+  rated_down: number
+  down_reasons: string[]
+}
+
+export interface ConversationList extends Window {
+  total: number
+  offset: number
+  limit: number
+  totals: {
+    conversations: number
+    turns: number
+    failed_turns: number
+    plans_generated: number
+    plans_saved: number
+    with_a_plan: number
+    with_a_saved_plan: number
+    with_a_failed_turn: number
+    by_guests: number
+    rated_down: number
+    median_latency_ms: number | null
+  }
+  /** What FoodChat read turns as in the period, for the intent filter. */
+  intents: Array<{ intent: string, conversations: number, turns: number }>
+  conversations: ConversationRow[]
+}
+
+export interface ConversationFilters extends RangeBounds {
+  days?: number
+  limit?: number
+  offset?: number
+  intent?: string
+  /** failed | plans | no_plan | saved | rated_down */
+  outcome?: string
+  /** guests | signed_in */
+  who?: string
+  /** A conversation id, or the reference of a visit it happened in. */
+  search?: string
+  minTurns?: number
+}
+
+/** What a finished download was, for the button that started it. */
+export interface DownloadResult {
+  ok: boolean
+  filename: string
+  /** How many rows matched in all, when the export says (`X-Total-Count`). */
+  total: number | null
+  /** The file's text, for a caller that wants to count what it got. */
+  size: number
+}
+
 export interface SessionSummary {
   session_id: string
   started_at: string | null
@@ -802,6 +886,13 @@ export interface FunnelStage {
 
 export interface ClientSessionRow {
   session_id: string
+  /**
+   * Whether the browser sent a device record. Most visits have none (browser
+   * recording was off, or blocked) and are listed from what they did alone,
+   * with every device field null. Absent from an API that listed only visits
+   * with a device record.
+   */
+  has_device?: boolean
   started_at: string | null
   last_seen_at: string | null
   user_id: string | null
@@ -857,6 +948,8 @@ export interface ClientSessionRow {
 
 export interface SessionBoard extends Window {
   total: number
+  /** Of `total`, the visits with no device record. Absent from older APIs. */
+  without_device?: number
   /** Crawlers, excluded from every figure here unless explicitly included. */
   bots: number
   offset: number
@@ -996,6 +1089,9 @@ export interface ClientErrorRow {
   browser: string | null
   os: string | null
   device_type: string | null
+  /** On a session's device tab: how often this same error happened there. */
+  repeats?: number
+  last_occurred_at?: string | null
 }
 
 export interface ErrorReport extends Window {
@@ -1129,6 +1225,11 @@ export interface VitalsReport extends Window {
 export interface SessionDevice {
   device: ClientSessionRow | null
   errors: ClientErrorRow[]
+  /**
+   * Batches of its own recording the browser could not deliver. Not an error
+   * of the product: it means this visit's page views are incomplete.
+   */
+  undelivered_batches?: number
   vitals: Array<{ metric: string, path: string, value: number, rating: string | null }>
   /** Rage and dead clicks: the clearest frustration signal recorded. */
   frustration: Array<{
@@ -1601,6 +1702,78 @@ class InsightsApiService {
     return read
   }
 
+  /** The query string of a conversations list, shared by the list and its exports. */
+  private conversationQuery(filters: ConversationFilters): string {
+    const query = new URLSearchParams({ days: String(filters.days ?? 30) })
+    if (filters.limit !== undefined) query.set('limit', String(filters.limit))
+    if (filters.offset) query.set('offset', String(filters.offset))
+    if (filters.since) query.set('since', filters.since)
+    if (filters.until) query.set('until', filters.until)
+    if (filters.intent) query.set('intent', filters.intent)
+    if (filters.outcome) query.set('outcome', filters.outcome)
+    if (filters.who) query.set('who', filters.who)
+    if (filters.search) query.set('search', filters.search)
+    if (filters.minTurns) query.set('min_turns', String(filters.minTurns))
+    return query.toString()
+  }
+
+  /** FoodChat conversations in a period, one row each, newest first. */
+  async getConversations(filters: ConversationFilters = {}): Promise<ConversationList | null> {
+    try {
+      return asResult<ConversationList | null>(
+        await wisefoodRestApi.get<unknown>(
+          `${this.basePath}/foodchat/conversations?${this.conversationQuery({ limit: 50, ...filters })}`
+        ),
+        null
+      )
+    } catch {
+      lastInsightsFailure.value++
+      return null
+    }
+  }
+
+  /**
+   * Where a conversations export lives, relative to the API: `csv` is the
+   * list (no words), `jsonl` is each conversation with what was said.
+   */
+  conversationsExportPath(kind: 'csv' | 'jsonl', filters: ConversationFilters = {}): string {
+    return `${this.basePath}/foodchat/conversations.${kind}?${this.conversationQuery(filters)}`
+  }
+
+  /** The same address in full, to show somebody who will call it from a script. */
+  apiUrl(path: string): string {
+    return `${getWisefoodRestApiUrl()}${path}`
+  }
+
+  /**
+   * Fetch a file from the API and hand it to the browser as a download.
+   *
+   * Every export sits behind a bearer token, and a link cannot carry one: the
+   * console's "Export CSV" buttons were plain links and each answered
+   * "Bearer token is missing". So the file is fetched like any other request
+   * and saved from memory. Exports are capped server-side (a thousand rows,
+   * five hundred conversations), which is what makes that reasonable.
+   */
+  async download(path: string, fallbackName: string): Promise<DownloadResult> {
+    const failed = { ok: false, filename: fallbackName, total: null, size: 0 }
+    try {
+      const response = await wisefoodRestApi.getStream(path, { headers: { Accept: '*/*' } })
+      const blob = await response.blob()
+      const named = /filename="?([^";]+)"?/i.exec(response.headers.get('content-disposition') ?? '')
+      const filename = named?.[1] || fallbackName
+      const total = Number(response.headers.get('x-total-count'))
+      saveBlob(blob, filename)
+      return {
+        ok: true,
+        filename,
+        total: Number.isFinite(total) && response.headers.has('x-total-count') ? total : null,
+        size: blob.size
+      }
+    } catch {
+      return failed
+    }
+  }
+
   async getRecentSessions(limit = 50, days = 30): Promise<Array<{
     session_id: string, started_at: string | null, ended_at: string | null
     events: number, user_id: string | null
@@ -1905,19 +2078,23 @@ class InsightsApiService {
   }
 
   /**
-   * The URL that downloads one report as a spreadsheet.
-   *
-   * A URL rather than a fetch: the browser's own download machinery handles
-   * the file, the progress and the filename, and pulling a large CSV into
-   * memory to re-offer it as a blob would achieve nothing but a memory spike.
+   * Where one report lives as a spreadsheet, in full: for showing somebody
+   * who will fetch it from a script. The console itself downloads with
+   * `download(exportPath(…))`, because following this as a link sends no
+   * token and the gateway refuses it.
    */
   exportUrl(report: string, days = 30, limit = 1000, bounds?: RangeBounds): string {
+    return `${getWisefoodRestApiUrl()}${this.exportPath(report, days, limit, bounds)}`
+  }
+
+  /** The same export relative to the API, for `download()`. */
+  exportPath(report: string, days = 30, limit = 1000, bounds?: RangeBounds): string {
     const query = new URLSearchParams({
       report, days: String(days), limit: String(limit)
     })
     if (bounds?.since) query.set('since', bounds.since)
     if (bounds?.until) query.set('until', bounds.until)
-    return `${getWisefoodRestApiUrl()}/analytics/export.csv?${query.toString()}`
+    return `${this.basePath}/export.csv?${query.toString()}`
   }
 
   /**

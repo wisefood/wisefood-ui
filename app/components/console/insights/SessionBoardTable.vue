@@ -18,6 +18,13 @@
       <slot name="actions" />
     </div>
 
+    <p
+      v-if="$slots.note"
+      class="border-b border-gray-200/70 bg-gray-50/60 px-5 py-2 text-xs text-gray-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-gray-400"
+    >
+      <slot name="note" />
+    </p>
+
     <ConsoleInsightsEmptyState
       v-if="!rows.length"
       :title="empty"
@@ -56,7 +63,7 @@
               <span
                 v-if="showPerson"
                 class="font-medium text-gray-900 dark:text-white"
-              >{{ row.user_id ? 'Signed in' : 'Anonymous' }}</span>
+              >{{ whoLabel(row) }}</span>
               <span
                 v-if="showPerson && row.user_id"
                 class="font-mono text-xs text-gray-400 dark:text-gray-500"
@@ -105,7 +112,17 @@
             >
               {{ flag.label }}
             </UBadge>
-            <span class="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
+            <!-- Most visits never send a device record. Said, so a blank
+                 here is not read as a missing value. -->
+            <span
+              v-if="row.has_device === false"
+              class="text-xs text-gray-400 dark:text-gray-500"
+              title="The browser sent no device record for this visit: browser recording was off for it, or blocked. What it did is recorded all the same."
+            >no device record</span>
+            <span
+              v-else
+              class="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500"
+            >
               <ConsoleInsightsDeviceGlyphs
                 :os="row.os"
                 :os-version="row.os_version"
@@ -177,8 +194,12 @@ function flagsOf(row: ClientSessionRow): Flag[] {
     failed_turns: d?.failed_turns ?? 0,
     frustration: d?.frustrated_clicks ?? 0
   })
-  // Errors are the browser's and the gateway's together, as the board counts them.
-  const errors = row.errors || row.failed_requests || 0
+  // What broke in the browser and what failed at the gateway, together. A
+  // current API counts each failure on one side only, so they add; an older
+  // one counted the same failure on both, so the larger stood for it.
+  const errors = row.has_device === undefined
+    ? row.errors || row.failed_requests || 0
+    : (row.errors || 0) + (row.failed_requests || 0)
   if (errors) {
     flags.splice(d?.rated_down ? 1 : 0, 0, {
       key: 'errors', label: `${errors} error${errors === 1 ? '' : 's'}`, icon: 'i-lucide-circle-alert', tone: 'bad'
@@ -186,6 +207,16 @@ function flagsOf(row: ClientSessionRow): Flag[] {
   }
   if (d?.meal_plans_saved) flags.push({ key: 'saved', label: 'plan saved', icon: 'i-lucide-bookmark-check', tone: 'good' })
   return flags
+}
+
+/*
+ * Who it was, as far as the record says. A guest is known to be one; a person
+ * who agreed to be identified has an id; everybody else signed in or not is
+ * simply not named.
+ */
+function whoLabel(row: ClientSessionRow) {
+  if (row.user_id) return 'Signed in'
+  return row.is_guest ? 'Guest' : 'Anonymous'
 }
 
 /** "Today 10:02", "Mon 13 Nov 18:40": how a list of visits is scanned. */

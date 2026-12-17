@@ -129,11 +129,19 @@ function supportsKeepalive(): boolean {
   return keepaliveSupported
 }
 
-/** The endpoints this module talks to. The fetch wrapper in `useErrorCapture`
- *  skips them, or a failing ingest would report itself as an error and then
- *  report the report. Anchored at the end so the console's own
- *  `/analytics/sessions/{id}` is not mistaken for the ingest route. */
-const RUM_PATH_PATTERN = /\/analytics\/(session|errors|interactions|vitals|client-flags)(?:[?#]|$)/
+/** The endpoints the browser posts its own recording to. The fetch wrapper in
+ *  `useErrorCapture` skips them, or a failing ingest would report itself as an
+ *  error and then report the report. Anchored at the end so the console's own
+ *  `/analytics/sessions/{id}` is not mistaken for the ingest route.
+ *
+ *  `events` is the page-view batch (`analyticsApi`), which this list used to
+ *  leave out. A browser whose blocker refuses that address failed every batch,
+ *  and each failure was reported as an error: one visit held forty-six copies
+ *  of "POST /analytics/events failed", and a reviewer reading it for what
+ *  FoodChat did could not find the two real errors among them. Nothing broke
+ *  for the person; the recording is incomplete, which the console says from
+ *  the visit itself. */
+const RUM_PATH_PATTERN = /\/analytics\/(events|session|errors|interactions|vitals|client-flags)(?:[?#]|$)/
 
 export function isRumUrl(url: string): boolean {
   try {

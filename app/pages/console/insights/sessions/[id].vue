@@ -402,6 +402,16 @@
                       </dl>
                     </UCard>
                     <ConsoleInsightsSessionErrorList :errors="device?.errors ?? []" />
+                    <!-- Said once, as what it means, instead of as an error
+                         per batch among the errors that are the product's. -->
+                    <UAlert
+                      v-if="device?.undelivered_batches"
+                      color="neutral"
+                      variant="subtle"
+                      icon="i-lucide-cloud-off"
+                      title="This visit's page views are incomplete"
+                      :description="`The browser could not send ${device.undelivered_batches.toLocaleString()} batch${device.undelivered_batches === 1 ? '' : 'es'} of its own activity record, usually because an extension blocks the address. Conversations, questions and searches are recorded by the services and are all here; pages visited and clicks may be missing. Nothing broke for the person.`"
+                    />
                   </div>
                   <div class="min-w-0 space-y-6">
                     <ConsoleInsightsSessionFrustration :items="device?.frustration ?? []" />

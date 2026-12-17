@@ -155,6 +155,13 @@ const ratingNegative = computed(() =>
   props.moment.kind === 'rating' ? Boolean(props.moment.negative) : Boolean(props.moment.rating?.negative)
 )
 
+/** For trouble told once: when in the visit it last happened. */
+const keptHappeningUntil = computed(() => {
+  const m = props.moment
+  if ((m.repeats ?? 1) < 2 || m.last_offset_seconds === undefined) return ''
+  return `kept happening until ${formatOffset(m.last_offset_seconds)}`
+})
+
 const said = computed(() => {
   const m = props.moment
   if (m.kind === 'rating') return (m.comment || m.reason || '').trim()
@@ -204,10 +211,13 @@ const details = computed(() => {
     case 'error':
       out.push([m.method, m.route].filter(Boolean).join(' ') || 'unknown route')
       if (m.duration_ms) out.push(`after ${seconds(m.duration_ms)}`)
+      if (keptHappeningUntil.value) out.push(keptHappeningUntil.value)
       break
     case 'client_error':
       if (m.message) out.push(m.message)
-      if (m.path) out.push(`on ${m.path}`)
+      // An asset's address is its message and its path both; once is enough.
+      if (m.path && m.path !== m.message) out.push(`on ${m.path}`)
+      if (keptHappeningUntil.value) out.push(keptHappeningUntil.value)
       break
     case 'frustration':
       out.push(`${m.clicks ?? 1} click${(m.clicks ?? 1) === 1 ? '' : 's'}`)
