@@ -4,6 +4,7 @@ import KeycloakAuthService, { TokenRefreshUnavailableError } from '~/services/ke
 import { canAccessConsole, includesAnyRole, includesRole, isAdmin } from '~/utils/authRoles'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { fetchWithDeadline } from '~/utils/requestTimeout'
+import { adoptPersonalState, clearPersonalState } from '~/utils/personalState'
 
 const isDebugEnabled = (): boolean => {
   if (typeof window === 'undefined') return false
@@ -126,6 +127,7 @@ export const useAuthStore = defineStore('auth', {
         const guestSession = loadGuestSession()
         if (guestSession) {
           this.applyGuestSession(guestSession)
+          adoptPersonalState(guestSession.userId)
           this.initialized = true
           log('[AuthStore] Restored guest session:', guestSession.username)
           return true
@@ -160,6 +162,8 @@ export const useAuthStore = defineStore('auth', {
           if (authenticated) {
             this.isAuthenticated = true
             this.user = KeycloakAuthService.getUserInfo() ?? { roles: [] }
+            // Clears whatever somebody else left in this browser.
+            adoptPersonalState(this.user.id)
             log('[AuthStore] User authenticated:', this.user?.username)
             try {
               await this.refreshToken()
@@ -225,6 +229,8 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async doGuestLogin() {
+      // A new guest starts with nothing from whoever used this browser before.
+      clearPersonalState()
       // Base URL already includes the /api/v1 prefix.
       const baseUrl = getWisefoodRestApiUrl()
       const response = await fetchWithDeadline(`${baseUrl}/system/guest`, {
@@ -263,11 +269,19 @@ export const useAuthStore = defineStore('auth', {
       }
 
       this.applyGuestSession(session)
+      adoptPersonalState(session.userId)
       this.initialized = true
       log('[AuthStore] Guest session started:', session.username)
       return true
     },
 
+    /**
+     * Drop the guest token and its markers.
+     *
+     * Not the person's local state: claiming the account calls this too, and
+     * the claimant is the same person keeping the same data. Signing out and
+     * erasing clear that as well (`clearPersonalState`).
+     */
     clearGuestSession() {
       this.guest = null
       if (typeof window !== 'undefined') {
@@ -305,7 +319,10 @@ export const useAuthStore = defineStore('auth', {
       }
 
       // The local session goes either way — a guest who asked to be forgotten
-      // does not stay logged in because the call failed.
+      // does not stay logged in because the call failed. Their questions,
+      // filters and history in this browser go too: the page is not reloaded,
+      // so without this the next visitor would see them.
+      clearPersonalState()
       this.clearGuestSession()
       this.isAuthenticated = false
       this.user = null
@@ -319,7 +336,25 @@ export const useAuthStore = defineStore('auth', {
       // their next request — and an id that spanned two accounts would link
       // them to each other.
       resetAnalyticsSession()
+      // Whatever this browser kept about the person goes with them, so the
+      // next one to sit down starts clean.
+      clearPersonalState()
       if (this.guest) {
+        // Nobody can get back into a guest account once its token is gone, so
+        // signing out erases it at the gateway now instead of leaving the
+        // household and conversations until the expiry reaper. Fire and
+        // forget: `keepalive` lets the request outlive the page it leaves,
+        // and "Erase my data now" remains the path that reports the result.
+        const token = this.guest.accessToken
+        if (typeof window !== 'undefined') {
+          fetch(`${getWisefoodRestApiUrl()}/system/guest`, {
+            method: 'DELETE',
+            keepalive: true,
+            headers: { Authorization: `Bearer ${token}`, ...analyticsHeaders() }
+          }).catch((error) => {
+            log('[AuthStore] Guest erase on sign-out failed:', error)
+          })
+        }
         this.clearGuestSession()
         this.isAuthenticated = false
         this.user = null
