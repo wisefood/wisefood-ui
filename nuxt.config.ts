@@ -63,6 +63,16 @@ export default defineNuxtConfig({
     collections: ['lucide', 'simple-icons'],
     serverBundle: {
       collections: ['lucide', 'simple-icons']
+    },
+    // The static build has no server to answer icon requests, so any icon
+    // not in the client bundle was fetched from api.iconify.design — one
+    // more third party seeing every visitor. Bundle every icon the source
+    // names (the scan reads .ts too: menus and tables name icons there).
+    clientBundle: {
+      scan: {
+        globInclude: ['app/**/*.{vue,ts,js}']
+      },
+      sizeLimitKb: 512
     }
   },
 

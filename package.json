@@ -15,6 +15,9 @@
   "dependencies": {
     "@flows/js": "^1.22.0",
     "@flows/js-components": "^2.10.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/quicksand": "^5.3.1",
     "@iconify-json/lucide": "^1.2.74",
     "@iconify-json/simple-icons": "^1.2.59",
     "@nuxt/ui": "^4.13.3",

@@ -191,6 +191,15 @@ importers:
       '@flows/js-components':
         specifier: ^2.10.0
         version: 2.10.0(@flows/js@1.22.0)
+      '@fontsource/atkinson-hyperlegible':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/cormorant-garamond':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/quicksand':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@iconify-json/lucide':
         specifier: ^1.2.74
         version: 1.2.74
@@ -984,6 +993,15 @@ packages:
 
   '@flows/js@1.22.0':
     resolution: {integrity: sha512-Svu863xYBVcYObMA9nbUQ/fN6MK+bdFj32k4WxV9ZCETktHKUn3fsbyPFZe09b7Vnu62yzKMuL/kUXvbmJ7Kbw==}
+
+  '@fontsource/atkinson-hyperlegible@5.3.1':
+    resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
+
+  '@fontsource/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
+
+  '@fontsource/quicksand@5.3.1':
+    resolution: {integrity: sha512-F8a4vSpx7CSpdvo/mMDs8cw3fki45Na0/SuEM8nctk2vz2Q1DtrYCZW9lnEONMD4AL8Kbfd29Q2zSnJ4VTlDRg==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -7120,6 +7138,12 @@ snapshots:
       clsx: 2.1.1
       es-toolkit: 1.47.0
       lit: 3.3.3
+
+  '@fontsource/atkinson-hyperlegible@5.3.1': {}
+
+  '@fontsource/cormorant-garamond@5.3.1': {}
+
+  '@fontsource/quicksand@5.3.1': {}
 
   '@humanfs/core@0.19.1': {}
 

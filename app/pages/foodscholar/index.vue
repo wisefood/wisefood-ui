@@ -3840,16 +3840,6 @@ onUnmounted(() => {
    reader deliberately engages with them. The sticky gradient above the list
    adds the top fade while scrolling through history. */
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
-
-@font-face {
-  font-family: 'ClaudeDisplay';
-  src: url('https://assets-proxy.anthropic.com/claude-ai/v2/assets/v1/c66fc489e-C-BHYa_K.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 .font-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
 }
