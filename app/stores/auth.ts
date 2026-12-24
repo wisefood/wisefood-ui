@@ -321,8 +321,10 @@ export const useAuthStore = defineStore('auth', {
       // The local session goes either way — a guest who asked to be forgotten
       // does not stay logged in because the call failed. Their questions,
       // filters and history in this browser go too: the page is not reloaded,
-      // so without this the next visitor would see them.
+      // so without this the next visitor would see them. A fresh analytics
+      // session too, as on sign-out: one id spanning two visitors links them.
       clearPersonalState()
+      resetAnalyticsSession()
       this.clearGuestSession()
       this.isAuthenticated = false
       this.user = null
