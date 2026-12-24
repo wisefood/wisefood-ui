@@ -389,6 +389,15 @@
                       color="neutral"
                       variant="ghost"
                       size="sm"
+                      icon="i-lucide-history"
+                      :title="t('artifactVersions.open')"
+                      :aria-label="t('artifactVersions.open')"
+                      @click.stop="openArtifactVersions(row.original)"
+                    />
+                    <UButton
+                      color="neutral"
+                      variant="ghost"
+                      size="sm"
                       icon="i-lucide-download"
                       :loading="downloadingArtifactId === row.original.id"
                       @click.stop="downloadArtifact(row.original)"
@@ -814,6 +823,14 @@
           </template>
 
           <div class="space-y-4 w-full">
+            <UAlert
+              v-if="artifactSaveError"
+              color="error"
+              variant="soft"
+              icon="i-lucide-alert-circle"
+              :title="artifactSaveError.message"
+              :actions="artifactSaveError.conflict ? [{ label: t('artifactVersions.reload'), color: 'error', variant: 'outline', onClick: reloadEditedArtifact }] : []"
+            />
             <UFormField
               label="Title"
               class="w-full"
@@ -1041,11 +1058,22 @@
         </UCard>
       </template>
     </UModal>
+
+    <ConsoleArtifactsVersionsModal
+      v-model:open="artifactVersionsOpen"
+      :artifact="versionsArtifact"
+      :parent-urn="selectedGuide?.urn || ''"
+      :guidelines="versionGuidelines"
+      :staged-hint="isPublicGuide ? t('artifactVersions.upload.publishedHint') : t('artifactVersions.upload.liveHint')"
+      @changed="refreshArtifact"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { describeCatalogError } from '~/services/artifactVersionsApi'
 import type {
   ArtifactUpdatePayload,
   CatalogApplicabilityStatus,
@@ -1085,6 +1113,7 @@ definePageMeta({
 
 const route = useRoute()
 const toast = useToast()
+const { t } = useI18n()
 
 const selectedGuide = ref<CatalogGuide | null>(null)
 const detailLoading = ref(false)
@@ -1135,6 +1164,9 @@ const artifactSavePending = ref(false)
 const publishPending = ref(false)
 const downloadingArtifactId = ref('')
 const editingArtifactId = ref('')
+const artifactSaveError = ref<{ message: string, conflict: boolean } | null>(null)
+const artifactVersionsOpen = ref(false)
+const versionsArtifactId = ref('')
 
 const guideEditorTabs = [
   { label: 'Basic Metadata', value: 'basic', slot: 'basic' },
@@ -1904,6 +1936,43 @@ function mergeGuide(updatedGuide: CatalogGuide) {
   guideArtifacts.value = updatedGuide.artifacts
 }
 
+const versionsArtifact = computed(() =>
+  guideArtifacts.value.find(artifact => artifact.id === versionsArtifactId.value) ?? null)
+
+// The catalog locks a guide's file when it is active and public, which is
+// narrower than the page's own "published" (active and verified).
+const isPublicGuide = computed(() =>
+  selectedGuide.value?.status === 'active' && selectedGuide.value?.visibility === 'public')
+
+const versionGuidelines = computed(() => guideGuidelines.value.map(guideline => ({
+  id: guideline.id,
+  label: guideline.rule_text
+})))
+
+function openArtifactVersions(artifact: CatalogArtifact) {
+  versionsArtifactId.value = artifact.id
+  artifactVersionsOpen.value = true
+}
+
+async function refreshArtifact(artifactId: string) {
+  try {
+    mergeArtifact(await catalogApi.getArtifact(artifactId))
+  } catch (error) {
+    console.error('[ConsoleGuideDetail] Failed to refresh artifact:', error)
+  }
+}
+
+async function reloadEditedArtifact() {
+  try {
+    const artifact = await catalogApi.getArtifact(editingArtifactId.value)
+    mergeArtifact(artifact)
+    setArtifactEditorForm(artifact)
+    artifactSaveError.value = null
+  } catch (error) {
+    console.error('[ConsoleGuideDetail] Failed to reload artifact:', error)
+  }
+}
+
 function mergeArtifact(updatedArtifact: CatalogArtifact) {
   guideArtifacts.value = guideArtifacts.value.map(artifact =>
     artifact.id === updatedArtifact.id ? updatedArtifact : artifact
@@ -2060,6 +2129,7 @@ function openGuideEditor() {
 
 function openArtifactEditor(artifact: CatalogArtifact) {
   editingArtifactId.value = artifact.id
+  artifactSaveError.value = null
   setArtifactEditorForm(artifact)
   artifactEditorOpen.value = true
 }
@@ -2217,6 +2287,7 @@ async function saveArtifact() {
   }
 
   artifactSavePending.value = true
+  artifactSaveError.value = null
 
   try {
     const updatedArtifact = await catalogApi.updateArtifact(editingArtifactId.value, payload)
@@ -2229,11 +2300,11 @@ async function saveArtifact() {
     })
   } catch (error) {
     console.error('[ConsoleGuideDetail] Failed to save artifact:', error)
-    toast.add({
-      title: 'Artifact update failed',
-      description: 'The artifact changes could not be saved.',
-      color: 'error'
-    })
+    const { status, detail } = describeCatalogError(error)
+    artifactSaveError.value = {
+      message: detail || 'The artifact changes could not be saved.',
+      conflict: status === 409
+    }
   } finally {
     artifactSavePending.value = false
   }

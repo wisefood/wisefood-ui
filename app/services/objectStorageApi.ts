@@ -15,6 +15,13 @@ export interface ArtifactUploadPayload {
   language?: string | null
 }
 
+export interface ArtifactVersionUploadPayload {
+  artifactId: string
+  parentUrn: string
+  file: File
+  changeNote?: string | null
+}
+
 interface PresignedArtifactUrlOptions {
   disposition?: 'inline' | 'attachment'
   expiresInSeconds?: number
@@ -84,7 +91,8 @@ function normalizeArtifact(value: unknown): CatalogArtifact {
 async function parseApiError(response: Response) {
   try {
     const payload = await response.json()
-    const detail = asRecord(payload)?.['detail']
+    // The catalog answers `{ error: { detail } }`; a bare `detail` is FastAPI's own.
+    const detail = asRecord(asRecord(payload)?.['error'])?.['detail'] ?? asRecord(payload)?.['detail']
 
     if (typeof detail === 'string' && detail.trim()) {
       return detail
@@ -195,8 +203,9 @@ async function tokenAfterUnauthorized(usedToken: string): Promise<string> {
 }
 
 // The deadlines cover the wait for the response to start, not the transfer.
-async function fetchArtifactResponse(artifactId: string, token: string) {
-  return fetchWithDeadline(`${getWisefoodApiUrl()}/v1/artifacts/${encodeURIComponent(artifactId)}/download`, {
+async function fetchArtifactResponse(artifactId: string, token: string, version?: number) {
+  const query = version ? `?version=${version}` : ''
+  return fetchWithDeadline(`${getWisefoodApiUrl()}/v1/artifacts/${encodeURIComponent(artifactId)}/download${query}`, {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${token}`
@@ -204,14 +213,14 @@ async function fetchArtifactResponse(artifactId: string, token: string) {
   }, SLOW_REQUEST_TIMEOUT_MS)
 }
 
-export async function fetchCatalogArtifactDownloadResponse(artifactId: string) {
+export async function fetchCatalogArtifactDownloadResponse(artifactId: string, version?: number) {
   let token = await ensureAccessToken()
-  let response = await fetchArtifactResponse(artifactId, token)
+  let response = await fetchArtifactResponse(artifactId, token, version)
 
   if (response.status === 401) {
     token = await tokenAfterUnauthorized(token)
 
-    response = await fetchArtifactResponse(artifactId, token)
+    response = await fetchArtifactResponse(artifactId, token, version)
   }
 
   return response
@@ -282,4 +291,43 @@ export async function uploadCatalogArtifact(payload: ArtifactUploadPayload): Pro
 
   const json = await parseJsonPayload(response)
   return normalizeArtifact(unwrapArtifactEntity(json))
+}
+
+/**
+ * A new version of an existing artifact. Whether it became active is the
+ * catalog's decision, readable from the two version numbers it answers with.
+ */
+export async function uploadArtifactVersion(payload: ArtifactVersionUploadPayload) {
+  let token = await ensureAccessToken()
+  const formData = new FormData()
+
+  formData.append('file', payload.file)
+  formData.append('parent_urn', payload.parentUrn)
+  formData.append('artifact_id', payload.artifactId)
+
+  if (payload.changeNote?.trim()) {
+    formData.append('change_note', payload.changeNote.trim())
+  }
+
+  let response = await uploadArtifactRequest(formData, token)
+
+  if (response.status === 401) {
+    token = await tokenAfterUnauthorized(token)
+    response = await uploadArtifactRequest(formData, token)
+  }
+
+  if (!response.ok) {
+    throw Object.assign(new Error(), {
+      status: response.status,
+      detail: await parseApiError(response)
+    })
+  }
+
+  const record = asRecord(unwrapArtifactEntity(await parseJsonPayload(response)))
+
+  return {
+    id: asString(record?.['id']),
+    activeVersion: asNumber(record?.['active_version']),
+    latestVersion: asNumber(record?.['latest_version'])
+  }
 }

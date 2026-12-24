@@ -3042,5 +3042,106 @@
       "report": "Report it",
       "dismiss": "Not now"
     }
+  },
+  "artifactVersions": {
+    "open": "Versions",
+    "title": "File versions",
+    "close": "Close",
+    "cancel": "Cancel",
+    "reload": "Reload",
+    "loading": "Loading versions…",
+    "loadFailed": "The versions of this artifact could not be loaded.",
+    "actionFailed": "The catalog could not make that change.",
+    "downloadFailed": "That version could not be downloaded.",
+    "unknown": "Unknown",
+    "active": "Active",
+    "identical": "Same file as v{version}",
+    "showDeleted": "Show deleted ({count})",
+    "makeActive": "Make active",
+    "download": "Download",
+    "delete": "Delete",
+    "purge": "Delete permanently",
+    "copyChecksum": "Copy the full SHA-256 checksum",
+    "checksumCopied": "Checksum copied",
+    "copyFailed": "Could not copy to the clipboard",
+    "columns": {
+      "version": "Version",
+      "file": "File",
+      "uploaded": "Uploaded",
+      "note": "Change note"
+    },
+    "status": {
+      "pending": "Uploading",
+      "available": "Available",
+      "failed": "Failed",
+      "deleted": "Deleted",
+      "purged": "Permanently deleted"
+    },
+    "source": {
+      "upload": "Uploaded file",
+      "import": "Import",
+      "url": "External link",
+      "migration": "Existing file"
+    },
+    "upload": {
+      "file": "New file",
+      "note": "Change note (optional)",
+      "submit": "Upload new version",
+      "active": "Version {version} was uploaded and is now the active file.",
+      "staged": "Version {version} was uploaded but is not active yet. It is waiting to be activated.",
+      "failed": "The new version could not be uploaded.",
+      "pdfOnly": "Only PDF files can be uploaded here.",
+      "tooLarge": "That file is too large; the limit is {limit}.",
+      "publishedHint": "Unpublish the guide before activating it.",
+      "liveHint": "On a reviewed or active record only an admin can activate it."
+    },
+    "confirm": {
+      "activateTitle": "Make version {version} active?",
+      "activateBody": "Version {version} becomes the file that readers and downstream tasks receive.",
+      "deleteTitle": "Delete version {version}?",
+      "deleteBody": "Version {version} is hidden and can no longer be activated or downloaded. Its file stays in storage.",
+      "purgeTitle": "Permanently delete version {version}?",
+      "purgeBody": "The file of version {version} is removed from storage. This cannot be undone.",
+      "type": "Type {text} to confirm"
+    },
+    "done": {
+      "activate": "Version {version} is now active",
+      "delete": "Version {version} deleted",
+      "purge": "Version {version} permanently deleted"
+    },
+    "stale": {
+      "passagesTitle": "Passages cut from another version: {count} of {total}",
+      "passagesNext": "Run the passage chunker on the active file, then ingest its output to replace them.",
+      "ingest": "Ingest passages",
+      "guidelinesTitle": "Guidelines citing pages of another version: {count}",
+      "guidelinesNext": "Check the page references of these guidelines against the active file, or run the extraction again.",
+      "loadFailed": "Could not check what was derived from earlier versions."
+    },
+    "history": {
+      "title": "History",
+      "empty": "No history yet.",
+      "more": "Show older",
+      "loadFailed": "The history could not be loaded."
+    },
+    "events": {
+      "created": "Artifact created",
+      "version_uploaded": "Version {version} uploaded",
+      "version_activated": "Version {version} made active",
+      "version_activated_from": "Version {version} made active (was v{previous})",
+      "metadata_updated": "Details updated",
+      "version_deleted": "Version {version} deleted",
+      "version_purged": "Version {version} permanently deleted",
+      "artifact_deleted": "Artifact deleted",
+      "artifact_purged": "Artifact permanently deleted",
+      "migration": "Existing file recorded as version {version}"
+    },
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "language": "Language",
+      "file_type": "File type",
+      "empty": "(empty)"
+    },
+    "replaceHint": "Upload a new version from Versions above."
   }
 }
