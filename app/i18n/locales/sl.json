@@ -652,17 +652,16 @@
         "stillWorking": "Še računamo…",
         "cta": "Izboljšaj recept",
         "panelTitle": "Izboljšaj recept",
-        "panelSubtitle": "Izberi cilj. Predlagamo eno zamenjavo sestavine ali podobne recepte, ki so že zdaj boljši.",
+        "panelSubtitle": "Izberi enega ali več ciljev. Predlagamo eno zamenjavo sestavine ali podobne recepte, ki so že zdaj boljši.",
         "goalLabel": "Kaj naj izboljšamo?",
         "goalNutrition": "Bolj zdravo",
         "goalSustainability": "Bolj zeleno",
-        "goalCombined": "Oboje",
+        "goalCost": "Ceneje",
         "budgetLabel": "Proračun",
         "timeLabel": "Čas",
         "budget": {
           "any": "Brez omejitve",
-          "same": "Enak strošek",
-          "cheaper": "Naj bo ceneje"
+          "same": "Enak strošek"
         },
         "time": {
           "any": "Kakršen koli čas",
@@ -690,7 +689,7 @@
         "oneGoalSustainability": "Zmanjša samo odtis",
         "costCheck": {
           "same": "Enak strošek",
-          "lower": "Ceneje",
+          "lower": "Na porcijo stane manj",
           "changed": "Strošek se spremeni",
           "unknown": "Strošek ni preverjen"
         },
@@ -779,7 +778,12 @@
           "addVegetables": "Na porcijo dodaj prilogo mešane zelenjave ({grams} g)",
           "addLentils": "Na porcijo dodaj {grams} g kuhane leče",
           "lessAmount": "Uporabi približno {after} g namesto {before} g"
-        }
+        },
+        "useInstead": "Uporabi {to} namesto {from}",
+        "footprint": "Odtis",
+        "analysisOutdated": "Podatki o živilih so se po tej analizi spremenili. Recept analiziraj znova.",
+        "analysisUnavailable": "Tega recepta še ni mogoče izboljšati.",
+        "analysisLoading": "Iščemo boljšo različico… to lahko traja do minute"
       },
       "sustainability": {
         "label": "Trajnost",
@@ -810,7 +814,66 @@
         "moreTags": "+{n} več",
         "fewerTags": "Pokaži manj"
       },
-      "nutritionFootprint": "Hranilne vrednosti in odtis"
+      "nutritionFootprint": "Hranilne vrednosti in odtis",
+      "simulate": {
+        "action": "Preizkusi zamenjavo",
+        "title": "Preizkusi svoje zamenjave",
+        "subtitle": "Spremeni sestavino in poglej, kaj se zgodi z oceno Nutri-Score, hranili in odtisom.",
+        "close": "Zapri",
+        "loading": "Pripravljamo recept…",
+        "reset": "Ponastavi",
+        "tagMain": "Glavna sestavina",
+        "tagFootprint": "Največji odtis",
+        "swap": "Zamenjaj",
+        "amount": "Količina",
+        "remove": "Odstrani",
+        "undo": "Razveljavi",
+        "grams": "Grami",
+        "gramsInstead": "{after} g namesto {before} g",
+        "swapped": "{name}, {weight} g",
+        "removed": "Odstranjeno",
+        "searchLabel": "Poišči živilo, ki bo nadomestilo: {food}",
+        "searchPlaceholder": "Poišči živila",
+        "searching": "Iščemo…",
+        "noFoods": "Ni ustreznih živil.",
+        "healthier": "Bolj zdravo",
+        "greener": "Bolj zeleno",
+        "oilTip": "Za cvrtje ima repično olje manj nasičenih maščob kot to olje.",
+        "useIt": "Uporabi",
+        "figuresCaption": "Vrednosti na porcijo pred tvojimi spremembami in po njih",
+        "now": "Zdaj",
+        "hint": "Za primerjavo spremeni sestavino.",
+        "recalculating": "Preračunavamo…",
+        "worse": "slabše",
+        "cost": {
+          "cheaper": "S tem je recept cenejši.",
+          "same": "Strošek ostane približno enak.",
+          "dearer": "S tem je recept dražji."
+        },
+        "addsAllergen": "Doda alergen: {allergen}",
+        "problemAllergen": "{food}: vsebuje {allergen}, čemur se izogibaš",
+        "problemDiet": "{food}: ne ustreza tvoji prehrani ({diet})",
+        "note": "Nekatere sestavine morda manjkajo ali so štete dvakrat, zato so številke lahko nekoliko netočne.",
+        "showFull": "Pokaži celoten recept",
+        "changed": "spremenjeno",
+        "originalSteps": "Koraki so izvirni; prilagodi jih svojim spremembam.",
+        "errors": {
+          "bad_position": "Te vrstice ni več v receptu. Znova naloži stran in poskusi znova.",
+          "bad_candidate": "To živilo ne more nadomestiti te sestavine.",
+          "bad_weight": "Vnesi količino v gramih, nič ali več.",
+          "bad_edit": "Recept potrebuje vsaj eno sestavino.",
+          "no_active_profile": "Ta recept še nima hranilnih vrednosti za to regijo.",
+          "generic": "Tega recepta še ni mogoče urejati.",
+          "offline": "Storitev ni dosegljiva. Poskusi znova."
+        },
+        "tagHealth": {
+          "saturatedFat": "Največ nasičenih maščob",
+          "salt": "Največ soli",
+          "sugar": "Največ sladkorja",
+          "energy": "Največ energije",
+          "other": "Največji vpliv na Nutri-Score"
+        }
+      }
     },
     "comparePage": {
       "pageTitle": "Primerjava receptov - RecipeWrangler",

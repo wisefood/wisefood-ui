@@ -28,6 +28,7 @@ const PROFILE_TIMEOUT = 120000 // 120 seconds for profiling pipeline
 // GET /adaptations answers `pending` while a live run goes on; ask again after
 // the pause it names (`retry_after_seconds`, clamped to 2 to 15 s, 10 s when it
 // names none), and give up after four minutes.
+const SIMULATION_START_TIMEOUT = 150_000
 const ADAPTATION_POLL_PAUSE = 10_000
 const ADAPTATION_POLL_MIN_PAUSE = 2_000
 const ADAPTATION_POLL_MAX_PAUSE = 15_000
@@ -537,6 +538,8 @@ export interface PipelineTrace {
 }
 
 export interface RecipeProfileResult {
+  /** `catalogue_release` is set only by the new matcher; legacy analyses have none. */
+  matching_metadata?: { catalogue_release?: string | null, matcher_mode?: string | null } | null
   title: string
   ingredient_names: string[]
   measurements: string[]
@@ -581,13 +584,21 @@ export interface RecipeProfileResult {
   cost_profile?: RecipeCostProfile | null
 }
 
+/** What to improve; any non-empty set of them. Budget and time are limits (below), not goals. */
+export type RecipeAdaptationGoal = 'nutrition' | 'sustainability' | 'cost'
 /**
- * What to improve. `combined` improves both at once and, where that is
- * impossible, fixes the weak goal. Budget and time are limits (below), not goals.
+ * The backend's name for the set of goals it answered. `combined` improves
+ * nutrition and footprint at once and, where that is impossible, fixes the weak one.
  */
-export type RecipeAdaptationMode = 'nutrition' | 'sustainability' | 'combined'
-/** Budget limit: no limit, the same cost category or lower, or cheaper. */
-export type RecipeAdaptationCost = 'any' | 'same' | 'cheaper'
+export type RecipeAdaptationMode
+  = | 'nutrition'
+    | 'sustainability'
+    | 'combined'
+    | 'cost'
+    | 'nutrition_cost'
+    | 'sustainability_cost'
+/** Budget limit: no limit, or the same cost category or lower. Cheaper is a goal. */
+export type RecipeAdaptationCost = 'any' | 'same'
 /** Cooking time limit: no limit, no longer than now, or faster. */
 export type RecipeAdaptationTime = 'any' | 'same' | 'faster'
 
@@ -627,6 +638,8 @@ export interface RecipeAdaptationMetric {
   change: number | null
   grade_before?: string | null
   grade_after?: string | null
+  /** Change of the footprint in percent; sent when there are no absolute CO₂e figures. */
+  co2_change_pct?: number | null
 }
 
 /** A cooking hint written for this exact swap: a plain string or `{kind, text}`. */
@@ -699,6 +712,7 @@ export interface RecipeAdaptationProvenance {
 export interface RecipeAdaptation {
   recipe_id?: string
   mode: RecipeAdaptationMode
+  goals?: RecipeAdaptationGoal[]
   region?: string
   version?: string | null
   status: RecipeAdaptationStatus
@@ -735,7 +749,7 @@ export interface RecipeAdaptation {
 }
 
 export interface RecipeAdaptationOptions {
-  mode: RecipeAdaptationMode
+  goals: RecipeAdaptationGoal[]
   region?: string
   allergens?: string[]
   diet?: 'vegan' | 'vegetarian' | 'pescatarian' | null
@@ -747,6 +761,114 @@ export interface RecipeAdaptationOptions {
   onPending?: () => void
   /** Stops asking again (the page or modal went away). */
   signal?: AbortSignal
+}
+
+/** `POST /adapt`: the same question asked about an analysed recipe that is not in the catalogue. */
+export interface RecipeAnalysisAdaptationRequest {
+  goals: RecipeAdaptationGoal[]
+  region: string
+  allergens: string[]
+  diet: 'vegan' | 'vegetarian' | 'pescatarian' | null
+  cost?: RecipeAdaptationCost
+  time?: RecipeAdaptationTime
+  /** The `/profile` response for this region, exactly as received. */
+  analysis: unknown
+}
+
+// --- /simulate: the member's own swaps, amounts and removals ---
+
+export interface RecipeSimulationLine {
+  position: number
+  text: string
+  food: string
+  shared_text?: boolean
+  weight_g: number
+  role?: string | null
+  swappable: boolean
+  is_main: boolean
+  worst_for_health: boolean
+  worst_for_environment: boolean
+  health_reason: string | null
+  suggestion: { candidate_id: string, name: string, message: string } | null
+}
+
+export interface RecipeSimulationSummary {
+  nutri_score: string | null
+  score: number | null
+  per_serving: RecipeAdaptationNutrients
+  co2e_kg_per_serving: number | null
+}
+
+export interface RecipeSimulationStart {
+  recipe_id: string
+  region: string
+  title: string
+  serves: number
+  ingredients: RecipeSimulationLine[]
+  note: { code: string, message: string } | null
+  baseline: RecipeSimulationSummary
+}
+
+export interface RecipeSimulationFood {
+  candidate_id: string
+  name: string
+  role?: string | null
+  suggested: 'healthier' | 'greener' | null
+}
+
+export interface RecipeSimulationEdit {
+  position: number
+  op: 'swap' | 'grams' | 'remove'
+  candidate_id?: string
+  weight_g?: number
+}
+
+export interface RecipeSimulationRequest {
+  region: string
+  edits: RecipeSimulationEdit[]
+  allergens: string[]
+  diet: 'vegan' | 'vegetarian' | 'pescatarian' | null
+}
+
+export interface RecipeSimulationResult {
+  allergens_added: string[]
+  user_restriction_problems: string[]
+  cost: { change: 'cheaper' | 'same' | 'dearer', message: string } | null
+  before: RecipeSimulationSummary
+  after: RecipeSimulationSummary
+}
+
+export interface RecipeSimulatedRecipe {
+  title: string
+  serves: number
+  ingredients: string[]
+  /** Indexes into `ingredients`. */
+  changed_lines: number[]
+  steps: string[]
+  steps_rewritten: boolean
+  steps_reason: string | null
+  duration_min: number | null
+}
+
+/** A refusal from RecipeWrangler, read from either transport's error body. */
+export interface RecipeUpstreamError {
+  status: number
+  /** The /simulate error code, or the backend's `detail` string (`profile_outdated`). */
+  reason: string
+  /** Nothing was refused: the network, a timeout or a server fault. Asking again can work. */
+  retryable: boolean
+}
+
+export const readRecipeError = (error: unknown): RecipeUpstreamError => {
+  const e = error as { status?: number, data?: { detail?: unknown, error?: { detail?: unknown, code?: string } } } | null
+  const status = e?.status ?? 0
+  const gatewayCode = e?.data?.error?.code ?? ''
+  const detail = e?.data?.error?.detail ?? e?.data?.detail
+  let reason = ''
+  if (gatewayCode.startsWith('recipewrangler/')) reason = gatewayCode.slice('recipewrangler/'.length)
+  else if (typeof detail === 'string') reason = detail
+  else reason = String((detail as { code?: string } | null | undefined)?.code ?? '')
+  return { status, reason, retryable: !status || status === 408 || status >= 500 }
 }
 
 export interface RecipeSubstituteResult {
@@ -1498,7 +1620,7 @@ class RecipeApiService {
     options: RecipeAdaptationOptions
   ): Promise<RecipeAdaptation> {
     const params = new URLSearchParams()
-    params.set('mode', options.mode)
+    for (const goal of options.goals) params.append('goals', goal)
     params.set('region', resolveRecipeRegion(options.region))
     for (const allergen of options.allergens ?? []) {
       if (allergen) params.append('allergens', allergen)
@@ -1526,6 +1648,62 @@ class RecipeApiService {
     } catch (error) {
       throw this.handleError(error, 'Failed to load improvement suggestions')
     }
+  }
+
+  // The calls below throw the raw error so that `readRecipeError` can read why.
+
+  /** One adaptation of an analysed recipe, computed in the request; nothing is stored. */
+  async adaptAnalysis(body: RecipeAnalysisAdaptationRequest, signal?: AbortSignal): Promise<RecipeAdaptation> {
+    const transport = this.resolveTransport()
+    return this.fetchWithTimeout<RecipeAdaptation>(
+      `${this.getRecipeBasePath(transport)}/adapt`, 'POST', body, PROFILE_TIMEOUT, transport, signal
+    )
+  }
+
+  private simulationRequest<T>(
+    recipeId: string,
+    suffix: string,
+    method: 'GET' | 'POST',
+    body: unknown,
+    timeoutMs: number,
+    signal?: AbortSignal
+  ): Promise<T> {
+    const transport = this.resolveTransport()
+    return this.fetchWithTimeout<T>(
+      `${this.getRecipeBasePath(transport)}/${encodeURIComponent(recipeId)}/simulate${suffix}`,
+      method, body, timeoutMs, transport, signal
+    )
+  }
+
+  /** The recipe's lines and today's figures. The first call after a backend restart is slow. */
+  async getSimulation(recipeId: string, region: string, signal?: AbortSignal): Promise<RecipeSimulationStart> {
+    return this.simulationRequest(recipeId, `?region=${resolveRecipeRegion(region)}`, 'GET', undefined, SIMULATION_START_TIMEOUT, signal)
+  }
+
+  /** Foods a line can be swapped for; the backend's own suggestions come first. */
+  async getSimulationFoods(
+    recipeId: string,
+    query: { region: string, position: number, q: string, allergens: string[], diet: string | null },
+    signal?: AbortSignal
+  ): Promise<{ foods: RecipeSimulationFood[] }> {
+    const params = new URLSearchParams({
+      region: resolveRecipeRegion(query.region),
+      position: String(query.position),
+      q: query.q,
+      limit: '30'
+    })
+    for (const allergen of query.allergens) params.append('allergens', allergen)
+    if (query.diet) params.set('diet', query.diet)
+    return this.simulationRequest(recipeId, `/foods?${params.toString()}`, 'GET', undefined, DEFAULT_TIMEOUT, signal)
+  }
+
+  async simulate(recipeId: string, body: RecipeSimulationRequest, signal?: AbortSignal): Promise<RecipeSimulationResult> {
+    return this.simulationRequest(recipeId, '', 'POST', body, SIMULATION_START_TIMEOUT, signal)
+  }
+
+  /** The recipe written out after the edits; the backend may rewrite the steps with a model. */
+  async getSimulatedRecipe(recipeId: string, body: RecipeSimulationRequest, signal?: AbortSignal): Promise<RecipeSimulatedRecipe> {
+    return this.simulationRequest(recipeId, '/recipe', 'POST', body, PROFILE_TIMEOUT, signal)
   }
 
   /**

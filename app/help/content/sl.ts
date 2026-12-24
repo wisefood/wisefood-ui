@@ -213,7 +213,7 @@ const sl: HelpContent = {
           body: 'Naredi obrok bolj zdrav ali zamenjaj sestavino, ne da bi zapustil načrt.',
           steps: [
             'Odpri meni ⋯ na obroku ([[foodChatHome.mealCard.menu]]) in izberi: [[foodChatHome.mealCard.adapt]].',
-            'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Izberi enega ali več ciljev: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] in/ali [[recipeWrangler.detail.adaptation.goalCost]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Preglej predlagane spremembe.',
             'Klikni: [[foodChatHome.adaptModal.save]].'
           ],
@@ -590,11 +590,11 @@ const sl: HelpContent = {
           ]
         },
         improve: {
-          title: 'Naj bo bolj zdravo ali bolj zeleno',
-          body: 'Izberi cilj: predlagamo eno zamenjavo sestavine ali podobne recepte, ki so že zdaj boljši.',
+          title: 'Naj bo bolj zdravo, bolj zeleno ali ceneje',
+          body: 'Izberi enega ali več ciljev: predlagamo eno zamenjavo sestavine ali podobne recepte, ki so že zdaj boljši.',
           steps: [
             'Ob sestavinah klikni: [[recipeWrangler.detail.adaptation.improve]].',
-            'Izberi: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] ali [[recipeWrangler.detail.adaptation.goalCombined]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Izberi enega ali več ciljev: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] in/ali [[recipeWrangler.detail.adaptation.goalCost]]; po želji nastavi še: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Preberi: [[recipeWrangler.detail.adaptation.swapsTitle]] in vrednosti na porcijo, pred spremembo in po njej.',
             'Odpri: [[recipeWrangler.detail.adaptation.showFull]], da vidiš nove sestavine in korake.',
             'Klikni: [[recipeWrangler.detail.adaptation.save]]. Tvojo različico vidiš samo ti, FoodChat pa jo uporabi v tvojih načrtih.'

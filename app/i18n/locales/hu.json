@@ -652,17 +652,16 @@
         "stillWorking": "Még dolgozunk rajta…",
         "cta": "Javítsd a receptet",
         "panelTitle": "Javítsd a receptet",
-        "panelSubtitle": "Válassz célt. Egy hozzávalócserét javasolunk, vagy hasonló recepteket, amelyek már most jobbak.",
+        "panelSubtitle": "Válassz egy vagy több célt. Egy hozzávalócserét javasolunk, vagy hasonló recepteket, amelyek már most jobbak.",
         "goalLabel": "Min javítsunk?",
         "goalNutrition": "Egészségesebb",
         "goalSustainability": "Zöldebb",
-        "goalCombined": "Mindkettő",
+        "goalCost": "Olcsóbb",
         "budgetLabel": "Költségkeret",
         "timeLabel": "Idő",
         "budget": {
           "any": "Nincs korlát",
-          "same": "Ugyanannyiba kerüljön",
-          "cheaper": "Legyen olcsóbb"
+          "same": "Ugyanannyiba kerüljön"
         },
         "time": {
           "any": "Bármennyi idő",
@@ -690,7 +689,7 @@
         "oneGoalSustainability": "Csak a lábnyomot csökkenti",
         "costCheck": {
           "same": "Ugyanannyiba kerül",
-          "lower": "Olcsóbb",
+          "lower": "Adagonként olcsóbb",
           "changed": "A költség változik",
           "unknown": "A költség nincs ellenőrizve"
         },
@@ -779,7 +778,12 @@
           "addVegetables": "Adagonként adj hozzá köretnek vegyes zöldséget ({grams} g)",
           "addLentils": "Adagonként adj hozzá {grams} g főtt lencsét",
           "lessAmount": "Használj nagyjából {after} g-ot {before} g helyett"
-        }
+        },
+        "useInstead": "Ezt használd: {to}, ennek a helyén: {from}",
+        "footprint": "Lábnyom",
+        "analysisOutdated": "Az élelmiszeradatok megváltoztak az elemzés óta. Elemezd újra a receptet.",
+        "analysisUnavailable": "Ezt a receptet még nem lehet javítani.",
+        "analysisLoading": "Jobb változatot keresünk… ez akár egy percig is tarthat"
       },
       "sustainability": {
         "label": "Fenntarthatóság",
@@ -810,7 +814,66 @@
         "moreTags": "+{n} további",
         "fewerTags": "Kevesebb"
       },
-      "nutritionFootprint": "Tápérték és lábnyom"
+      "nutritionFootprint": "Tápérték és lábnyom",
+      "simulate": {
+        "action": "Próbálj ki egy cserét",
+        "title": "Próbáld ki a saját cseréidet",
+        "subtitle": "Változtass meg egy hozzávalót, és nézd meg, mi történik a Nutri-Score-ral, a tápértékekkel és a lábnyommal.",
+        "close": "Bezárás",
+        "loading": "Előkészítjük a receptet…",
+        "reset": "Visszaállítás",
+        "tagMain": "Fő hozzávaló",
+        "tagFootprint": "A legnagyobb lábnyom",
+        "swap": "Csere",
+        "amount": "Mennyiség",
+        "remove": "Eltávolítás",
+        "undo": "Visszavonás",
+        "grams": "Gramm",
+        "gramsInstead": "{after} g ({before} g helyett)",
+        "swapped": "{name}, {weight} g",
+        "removed": "Eltávolítva",
+        "searchLabel": "Keress élelmiszert erre a hozzávalóra: {food}",
+        "searchPlaceholder": "Élelmiszer keresése",
+        "searching": "Keresés…",
+        "noFoods": "Nincs találat.",
+        "healthier": "Egészségesebb",
+        "greener": "Zöldebb",
+        "oilTip": "Sütéshez a repceolajban kevesebb a telített zsír, mint ebben az olajban.",
+        "useIt": "Használom",
+        "figuresCaption": "Adagonkénti értékek a változtatásaid előtt és után",
+        "now": "Most",
+        "hint": "Változtass meg egy hozzávalót az összehasonlításhoz.",
+        "recalculating": "Újraszámolás…",
+        "worse": "rosszabb",
+        "cost": {
+          "cheaper": "Így a recept olcsóbb lesz.",
+          "same": "A költség nagyjából ugyanaz marad.",
+          "dearer": "Így a recept drágább lesz."
+        },
+        "addsAllergen": "Allergént ad hozzá: {allergen}",
+        "problemAllergen": "{food}: ezt tartalmazza, amit kerülsz: {allergen}",
+        "problemDiet": "{food}: nem felel meg az étrendednek ({diet})",
+        "note": "Néhány hozzávaló hiányozhat vagy kétszer szerepelhet, ezért a számok kissé eltérhetnek.",
+        "showFull": "A teljes recept megjelenítése",
+        "changed": "módosítva",
+        "originalSteps": "A lépések az eredetiek; igazítsd őket a változtatásaidhoz.",
+        "errors": {
+          "bad_position": "Ez a sor már nincs a receptben. Töltsd újra az oldalt, és próbáld újra.",
+          "bad_candidate": "Ez az élelmiszer nem helyettesítheti ezt a hozzávalót.",
+          "bad_weight": "Add meg a mennyiséget grammban, nulla vagy több.",
+          "bad_edit": "A receptben legalább egy hozzávalónak maradnia kell.",
+          "no_active_profile": "Ehhez a recepthez még nincsenek tápértékadatok erre a régióra.",
+          "generic": "Ezt a receptet még nem lehet szerkeszteni.",
+          "offline": "Nem értük el a szolgáltatást. Próbáld újra."
+        },
+        "tagHealth": {
+          "saturatedFat": "A legtöbb telített zsír",
+          "salt": "A legtöbb só",
+          "sugar": "A legtöbb cukor",
+          "energy": "A legtöbb energia",
+          "other": "A legnagyobb hatás a Nutri-Score-ra"
+        }
+      }
     },
     "comparePage": {
       "pageTitle": "Receptek összehasonlítása - RecipeWrangler",
