@@ -3076,5 +3076,106 @@
       "noVerdict": "Ni jasne ocene: glej odgovor spodaj",
       "mixBased": "{n} vir | {n} vira | {n} viri | {n} virov"
     }
+  },
+  "artifactVersions": {
+    "open": "Različice",
+    "title": "Različice datoteke",
+    "close": "Zapri",
+    "cancel": "Prekliči",
+    "reload": "Znova naloži",
+    "loading": "Nalaganje različic…",
+    "loadFailed": "Različic te priloge ni bilo mogoče naložiti.",
+    "actionFailed": "Katalog spremembe ni mogel izvesti.",
+    "downloadFailed": "Te različice ni bilo mogoče prenesti.",
+    "unknown": "Neznano",
+    "active": "Aktivna",
+    "identical": "Enaka datoteka kot v{version}",
+    "showDeleted": "Pokaži izbrisane ({count})",
+    "makeActive": "Nastavi kot aktivno",
+    "download": "Prenesi",
+    "delete": "Izbriši",
+    "purge": "Trajno izbriši",
+    "copyChecksum": "Kopiraj celotno kontrolno vsoto SHA-256",
+    "checksumCopied": "Kontrolna vsota je kopirana",
+    "copyFailed": "Kopiranje v odložišče ni uspelo",
+    "columns": {
+      "version": "Različica",
+      "file": "Datoteka",
+      "uploaded": "Naloženo",
+      "note": "Opomba o spremembi"
+    },
+    "status": {
+      "pending": "Se nalaga",
+      "available": "Na voljo",
+      "failed": "Ni uspelo",
+      "deleted": "Izbrisana",
+      "purged": "Trajno izbrisana"
+    },
+    "source": {
+      "upload": "Naložena datoteka",
+      "import": "Uvoz",
+      "url": "Zunanja povezava",
+      "migration": "Obstoječa datoteka"
+    },
+    "upload": {
+      "file": "Nova datoteka",
+      "note": "Opomba o spremembi (neobvezno)",
+      "submit": "Naloži novo različico",
+      "active": "Različica {version} je naložena in je zdaj aktivna datoteka.",
+      "staged": "Različica {version} je naložena, vendar še ni aktivna. Čaka na aktivacijo.",
+      "failed": "Nove različice ni bilo mogoče naložiti.",
+      "pdfOnly": "Tukaj je mogoče naložiti le datoteke PDF.",
+      "tooLarge": "Datoteka je prevelika; omejitev je {limit}.",
+      "publishedHint": "Pred aktivacijo prekličite objavo vodnika.",
+      "liveHint": "Pri pregledanem ali aktivnem zapisu jo lahko aktivira le skrbnik."
+    },
+    "confirm": {
+      "activateTitle": "Nastavim različico {version} kot aktivno?",
+      "activateBody": "Bralci in nadaljnja opravila bodo odslej prejemali datoteko različice {version}.",
+      "deleteTitle": "Izbrišem različico {version}?",
+      "deleteBody": "Različica {version} bo skrita in je ne bo več mogoče aktivirati ali prenesti. Njena datoteka ostane v shrambi.",
+      "purgeTitle": "Trajno izbrišem različico {version}?",
+      "purgeBody": "Datoteka različice {version} bo odstranjena iz shrambe. Tega ni mogoče razveljaviti.",
+      "type": "Za potrditev vpišite {text}"
+    },
+    "done": {
+      "activate": "Različica {version} je zdaj aktivna",
+      "delete": "Različica {version} je izbrisana",
+      "purge": "Različica {version} je trajno izbrisana"
+    },
+    "stale": {
+      "passagesTitle": "Odlomki iz druge različice: {count} od {total}",
+      "passagesNext": "Na aktivni datoteki zaženite orodje za razrez besedila in uvozite rezultat, da jih nadomestite.",
+      "ingest": "Uvozi odlomke",
+      "guidelinesTitle": "Smernice, ki navajajo strani druge različice: {count}",
+      "guidelinesNext": "Preverite navedbe strani teh smernic v aktivni datoteki ali znova zaženite izluščevanje.",
+      "loadFailed": "Ni bilo mogoče preveriti, kaj izhaja iz prejšnjih različic."
+    },
+    "history": {
+      "title": "Zgodovina",
+      "empty": "Zgodovine še ni.",
+      "more": "Pokaži starejše",
+      "loadFailed": "Zgodovine ni bilo mogoče naložiti."
+    },
+    "events": {
+      "created": "Priloga je ustvarjena",
+      "version_uploaded": "Naložena različica {version}",
+      "version_activated": "Različica {version} je postala aktivna",
+      "version_activated_from": "Različica {version} je postala aktivna (prej v{previous})",
+      "metadata_updated": "Podatki so posodobljeni",
+      "version_deleted": "Različica {version} je izbrisana",
+      "version_purged": "Različica {version} je trajno izbrisana",
+      "artifact_deleted": "Priloga je izbrisana",
+      "artifact_purged": "Priloga je trajno izbrisana",
+      "migration": "Obstoječa datoteka je zabeležena kot različica {version}"
+    },
+    "fields": {
+      "title": "Naslov",
+      "description": "Opis",
+      "language": "Jezik",
+      "file_type": "Vrsta datoteke",
+      "empty": "(prazno)"
+    },
+    "replaceHint": "Novo različico naložite prek gumba »Različice« zgoraj."
   }
 }

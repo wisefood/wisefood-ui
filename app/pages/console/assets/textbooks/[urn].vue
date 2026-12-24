@@ -370,6 +370,16 @@
                 <p class="mt-0.5 truncate font-mono text-[0.6875rem] text-gray-400 dark:text-gray-500">
                   {{ artifact.id }}
                 </p>
+                <UButton
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  icon="i-lucide-history"
+                  class="mt-2"
+                  @click="openArtifactVersions(artifact.id)"
+                >
+                  {{ t('artifactVersions.open') }}
+                </UButton>
               </li>
             </ul>
             <p
@@ -383,8 +393,19 @@
               The page told editors to add the source PDF and gave them nowhere
               to add it: uploading was an article-only affordance, so a textbook
               could never reach the state its own empty message asked for.
+              A textbook holds one artifact, so once attached a corrected PDF is
+              a new version of it.
             -->
-            <div class="mt-4 space-y-3 border-t border-gray-100 pt-4 dark:border-white/10">
+            <p
+              v-if="artifacts.length"
+              class="mt-3 text-xs text-gray-500 dark:text-gray-400"
+            >
+              {{ t('artifactVersions.replaceHint') }}
+            </p>
+            <div
+              v-else
+              class="mt-4 space-y-3 border-t border-gray-100 pt-4 dark:border-white/10"
+            >
               <UAlert
                 v-if="uploadError"
                 color="error"
@@ -458,6 +479,17 @@
         </aside>
       </UPageBody>
     </template>
+
+    <ConsoleArtifactsVersionsModal
+      v-model:open="artifactVersionsOpen"
+      :artifact="versionsArtifact"
+      :parent-urn="textbookUrn"
+      :staged-hint="t('artifactVersions.upload.liveHint')"
+      accept=".pdf"
+      :max-bytes="MAX_UPLOAD_BYTES"
+      @changed="refreshArtifact"
+      @ingest-passages="ingestForArtifact"
+    />
 
     <!-- Passage ingestion -->
     <UModal
@@ -583,6 +615,8 @@
  * duplicates.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import catalogApi from '~/services/catalogApi'
 import textbooksApi, {
   type Textbook,
   type TextbookArtifact,
@@ -615,6 +649,7 @@ definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const toast = useToast()
+const { t } = useI18n()
 
 const textbookUrn = computed(() => {
   const raw = route.params.urn
@@ -963,6 +998,43 @@ async function uploadArtifact() {
   } finally {
     uploadPending.value = false
   }
+}
+
+const artifactVersionsOpen = ref(false)
+const versionsArtifactId = ref('')
+
+const versionsArtifact = computed(() =>
+  artifacts.value.find(artifact => artifact.id === versionsArtifactId.value) ?? null)
+
+function openArtifactVersions(artifactId: string) {
+  versionsArtifactId.value = artifactId
+  artifactVersionsOpen.value = true
+}
+
+/** The active file changed: update the card and the passages' standing. */
+async function refreshArtifact(artifactId: string) {
+  try {
+    const { file_type, file_size, title } = await catalogApi.getArtifact(artifactId)
+    // Patched in place: reloading the textbook would drop unsaved metadata edits.
+    if (textbook.value) {
+      textbook.value = {
+        ...textbook.value,
+        artifacts: textbook.value.artifacts.map(artifact =>
+          artifact.id === artifactId
+            ? { ...artifact, title, file_type, file_size: file_size ?? artifact.file_size }
+            : artifact)
+      }
+    }
+    await loadPassages()
+  } catch (err) {
+    console.error('[ConsoleTextbookDetail] Failed to refresh artifact:', err)
+  }
+}
+
+function ingestForArtifact(artifactId: string) {
+  artifactVersionsOpen.value = false
+  openIngestModal()
+  ingestArtifactId.value = artifactId
 }
 
 function openIngestModal() {

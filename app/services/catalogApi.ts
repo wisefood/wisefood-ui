@@ -959,7 +959,12 @@ class CatalogApiService {
 
   async updateArtifact(id: string, data: ArtifactUpdatePayload): Promise<CatalogArtifact> {
     const payload = await wisefoodApi.patch<unknown, ArtifactUpdatePayload>(`${this.basePath}/artifacts/${encodeURIComponent(id)}`, data)
-    return normalizeArtifact(unwrapEntity(payload, ['artifact', 'item', 'result', 'data']))
+    const artifact = normalizeArtifact(unwrapEntity(payload, ['artifact', 'item', 'result', 'data']))
+    // An answer without the artifact means nothing was saved.
+    if (artifact.id !== id) {
+      throw new Error('The catalog did not return the updated artifact')
+    }
+    return artifact
   }
 
   async autocompleteGuides(q: string, limit = 8): Promise<Array<{ urn: string, title: string, region?: string | null }>> {

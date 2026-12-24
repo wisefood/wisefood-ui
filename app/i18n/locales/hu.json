@@ -3040,5 +3040,106 @@
       "noVerdict": "Nincs egyértelmű ítélet: lásd lent a választ",
       "mixBased": "{n} forrás | {n} forrás"
     }
+  },
+  "artifactVersions": {
+    "open": "Verziók",
+    "title": "Fájlverziók",
+    "close": "Bezárás",
+    "cancel": "Mégse",
+    "reload": "Újratöltés",
+    "loading": "Verziók betöltése…",
+    "loadFailed": "Nem sikerült betölteni a csatolmány verzióit.",
+    "actionFailed": "A katalógus nem tudta végrehajtani a módosítást.",
+    "downloadFailed": "Nem sikerült letölteni ezt a verziót.",
+    "unknown": "Ismeretlen",
+    "active": "Aktív",
+    "identical": "Ugyanaz a fájl, mint a v{version}",
+    "showDeleted": "Töröltek megjelenítése ({count})",
+    "makeActive": "Aktívvá tétel",
+    "download": "Letöltés",
+    "delete": "Törlés",
+    "purge": "Végleges törlés",
+    "copyChecksum": "A teljes SHA-256 ellenőrzőösszeg másolása",
+    "checksumCopied": "Ellenőrzőösszeg másolva",
+    "copyFailed": "Nem sikerült a vágólapra másolni",
+    "columns": {
+      "version": "Verzió",
+      "file": "Fájl",
+      "uploaded": "Feltöltés",
+      "note": "Változtatás megjegyzése"
+    },
+    "status": {
+      "pending": "Feltöltés alatt",
+      "available": "Elérhető",
+      "failed": "Sikertelen",
+      "deleted": "Törölve",
+      "purged": "Véglegesen törölve"
+    },
+    "source": {
+      "upload": "Feltöltött fájl",
+      "import": "Importálás",
+      "url": "Külső hivatkozás",
+      "migration": "Meglévő fájl"
+    },
+    "upload": {
+      "file": "Új fájl",
+      "note": "Változtatás megjegyzése (nem kötelező)",
+      "submit": "Új verzió feltöltése",
+      "active": "A(z) {version}. verzió feltöltve, mostantól ez az aktív fájl.",
+      "staged": "A(z) {version}. verzió feltöltve, de még nem aktív. Aktiválásra vár.",
+      "failed": "Nem sikerült feltölteni az új verziót.",
+      "pdfOnly": "Ide csak PDF-fájl tölthető fel.",
+      "tooLarge": "A fájl túl nagy, a korlát {limit}.",
+      "publishedHint": "Aktiválás előtt vonja vissza az útmutató közzétételét.",
+      "liveHint": "Ellenőrzött vagy aktív rekordon csak adminisztrátor aktiválhatja."
+    },
+    "confirm": {
+      "activateTitle": "Aktívvá teszi a(z) {version}. verziót?",
+      "activateBody": "Ezentúl a(z) {version}. verzió fájlját kapják az olvasók és a további feldolgozási feladatok.",
+      "deleteTitle": "Törli a(z) {version}. verziót?",
+      "deleteBody": "A(z) {version}. verzió elrejtésre kerül, többé nem aktiválható és nem tölthető le. A fájlja a tárhelyen marad.",
+      "purgeTitle": "Véglegesen törli a(z) {version}. verziót?",
+      "purgeBody": "A(z) {version}. verzió fájlja törlődik a tárhelyről. Ez nem vonható vissza.",
+      "type": "A megerősítéshez írja be: {text}"
+    },
+    "done": {
+      "activate": "A(z) {version}. verzió mostantól aktív",
+      "delete": "A(z) {version}. verzió törölve",
+      "purge": "A(z) {version}. verzió véglegesen törölve"
+    },
+    "stale": {
+      "passagesTitle": "Más verzióból kivágott szövegrészek: {count} / {total}",
+      "passagesNext": "Futtassa le a szövegdaraboló eszközt az aktív fájlon, majd a kimenetét beolvasva cserélje le őket.",
+      "ingest": "Szövegrészek beolvasása",
+      "guidelinesTitle": "Más verzió oldalaira hivatkozó irányelvek: {count}",
+      "guidelinesNext": "Ellenőrizze ezeknek az irányelveknek az oldalhivatkozásait az aktív fájlban, vagy futtassa újra a kinyerést.",
+      "loadFailed": "Nem sikerült ellenőrizni, mi származik a korábbi verziókból."
+    },
+    "history": {
+      "title": "Előzmények",
+      "empty": "Még nincsenek előzmények.",
+      "more": "Régebbiek megjelenítése",
+      "loadFailed": "Nem sikerült betölteni az előzményeket."
+    },
+    "events": {
+      "created": "Csatolmány létrehozva",
+      "version_uploaded": "A(z) {version}. verzió feltöltve",
+      "version_activated": "A(z) {version}. verzió aktívvá téve",
+      "version_activated_from": "A(z) {version}. verzió aktívvá téve (előtte: v{previous})",
+      "metadata_updated": "Adatok módosítva",
+      "version_deleted": "A(z) {version}. verzió törölve",
+      "version_purged": "A(z) {version}. verzió véglegesen törölve",
+      "artifact_deleted": "Csatolmány törölve",
+      "artifact_purged": "Csatolmány véglegesen törölve",
+      "migration": "A meglévő fájl {version}. verzióként rögzítve"
+    },
+    "fields": {
+      "title": "Cím",
+      "description": "Leírás",
+      "language": "Nyelv",
+      "file_type": "Fájltípus",
+      "empty": "(üres)"
+    },
+    "replaceHint": "Új verziót a fenti „Verziók” gombbal tölthet fel."
   }
 }
