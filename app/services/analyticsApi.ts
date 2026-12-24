@@ -1,6 +1,7 @@
 import { useAuthStore } from '~/stores/auth'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { analyticsAllowed } from '~/utils/analyticsConsent'
 
 /**
  * Client-observed events.
@@ -30,8 +31,9 @@ export type ClientEventType =
   | 'qa.stream_abandoned'
   | 'qa.citation_opened'
   | 'chat.message'
-  | 'chat.plan_generated'
-  | 'chat.plan_saved'
+  // `chat.plan_generated` / `chat.plan_saved` are FoodChat's own facts: only
+  // its signed service channel may report them, and the gateway drops them
+  // from a browser batch.
   | 'chat.tool_invoked'
   | 'library.save'
   | 'library.remove'
@@ -88,6 +90,8 @@ class AnalyticsApiService {
    */
   async sendEvents(events: ClientEvent[], { keepalive = false } = {}): Promise<void> {
     if (!events.length) return
+    // The last gate before the wire: nothing leaves without consent.
+    if (!analyticsAllowed()) return
     const token = useAuthStore().getToken()
     if (!token) return
     const url = `${getWisefoodRestApiUrl()}/analytics/events`

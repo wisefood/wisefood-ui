@@ -2643,12 +2643,14 @@
     }
   },
   "consent": {
-    "message": "We use cookies and process your personal data to run WiseFood, to count your activity under your account so we can improve it, and — with names and other identifying details removed — to test WiseFood's answers using your conversations. Never to train AI models.",
-    "messageGuest": "We use cookies and process your personal data to provide the WiseFood service, and to count your activity under your account so we can improve it.",
+    "message": "WiseFood processes your personal data to run the service. The choices below are optional and stay off unless you tick them; WiseFood works the same either way.",
+    "messageGuest": "WiseFood processes your personal data to run the service. The choice below is optional and stays off unless you tick it; WiseFood works the same either way.",
     "privacyPolicy": "Privacy Policy",
     "accept": "Accept",
-    "analyticsNote": "You can turn activity attribution off at any time in your profile.",
-    "purposesNote": "Activity attribution and research use can each be switched off in your profile; WiseFood works the same without them."
+    "analyticsChoice": "Count my activity under my account, to help improve WiseFood",
+    "researchChoice": "Use my conversations, with names and other identifying details removed, to test WiseFood's answers. Never to train AI models.",
+    "analyticsNote": "You can change this at any time in your profile.",
+    "purposesNote": "You can change either choice at any time in your profile."
   },
   "guidelines": {
     "facets": {

@@ -1,6 +1,7 @@
 import { useAuthStore } from '~/stores/auth'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { analyticsAllowed } from '~/utils/analyticsConsent'
 
 /**
  * Real user monitoring: the device, what broke, where people clicked, how fast
@@ -166,6 +167,9 @@ class RumApiService {
    * outright and a best-effort beacon is strictly better than nothing.
    */
   private async send(endpoint: string, body: unknown, { keepalive = false } = {}): Promise<boolean> {
+    // Device, errors, clicks and page speed are recorded only for someone who
+    // agreed to analytics. A batch gathered before a withdrawal is dropped.
+    if (!analyticsAllowed()) return false
     const token = currentToken()
     if (!token) return false
     const url = this.path(endpoint)

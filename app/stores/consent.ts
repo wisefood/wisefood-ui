@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import consentApi, { CONSENT_VERSION } from '~/services/consentApi'
+import consentApi, { CONSENT_VERSION, type ConsentPurpose } from '~/services/consentApi'
 import { useAuthStore } from '~/stores/auth'
+import { setAnalyticsAllowed } from '~/utils/analyticsConsent'
 
 interface ConsentState {
   /** true once the consent status is known (server or session cache) */
@@ -30,6 +31,19 @@ interface ConsentState {
    * which cannot store research consent, so the banner does not ask for it.
    */
   unified: boolean
+  /**
+   * Whether this person agreed to analytics. Nothing in the browser records
+   * anything about them until this is true (see `utils/analyticsConsent`).
+   */
+  analyticsEnabled: boolean
+  /** Whether they agreed to research use of their conversations. */
+  researchEnabled: boolean
+}
+
+/** The one place the browser's tracking switch is thrown. */
+function applyAnalytics(state: ConsentState, enabled: boolean) {
+  state.analyticsEnabled = enabled
+  setAnalyticsAllowed(enabled)
 }
 
 // sessionStorage cache so navigations within a session don't refetch or
@@ -48,7 +62,9 @@ export const useConsentStore = defineStore('consent', {
     // Assumed answered until we learn otherwise, so a failed lookup never
     // produces a banner somebody has already dealt with.
     analyticsDecided: true,
-    unified: true
+    unified: true,
+    analyticsEnabled: false,
+    researchEnabled: false
   }),
 
   getters: {
@@ -74,6 +90,9 @@ export const useConsentStore = defineStore('consent', {
       if (!authStore.isAuthenticated || !userId) return
       if (this.loading) return
       if (this.loaded && this.loadedForUserId === userId) return
+      // A different person (or nobody yet): nothing is recorded until their
+      // own answer is known, not under the previous person's.
+      applyAnalytics(this, false)
 
       // Fast path: already accepted this version earlier in this session
       // The session cache covers the terms only. It deliberately does not
@@ -92,6 +111,8 @@ export const useConsentStore = defineStore('consent', {
           this.unified = true
           this.grantedVersion = all.terms.current ? CONSENT_VERSION : all.terms.version
           this.analyticsDecided = true
+          this.researchEnabled = Boolean(all.purposes?.research?.enabled)
+          applyAnalytics(this, Boolean(all.purposes?.analytics?.enabled))
           if (import.meta.client && all.terms.current) {
             window.sessionStorage.setItem(storageKey(userId, CONSENT_VERSION), 'granted')
           }
@@ -117,10 +138,13 @@ export const useConsentStore = defineStore('consent', {
         try {
           const analytics = await consentApi.getAnalyticsConsent()
           this.analyticsDecided = analytics.mode !== 'opt_in' || analytics.decided
+          applyAnalytics(this, analytics.enabled === true)
         } catch {
           // Unreachable or not deployed: assume answered rather than show a
-          // banner we cannot resolve.
+          // banner we cannot resolve — and record nothing, since we do not
+          // know that the answer was yes.
           this.analyticsDecided = true
+          applyAnalytics(this, false)
         }
 
         this.loaded = true
@@ -135,24 +159,35 @@ export const useConsentStore = defineStore('consent', {
     },
 
     /**
-     * Accept the current terms — every purpose they name — and hide the bar.
+     * Accept the current terms, with whichever optional purposes were ticked,
+     * and hide the bar.
      *
-     * One call and one transaction on the gateway: the terms, activity
-     * attribution and research use are recorded together, so the ledger never
-     * shows a person who accepted the text and only part of what it said. A
-     * guest's acceptance leaves research out, and the banner they saw did not
-     * mention it. Each purpose is withdrawn on its own from the profile.
+     * Analytics and research are separate, unticked choices: accepting the
+     * service does not agree to either. One call and one transaction on the
+     * gateway records the terms and exactly what was chosen. A guest is never
+     * asked about research. Each purpose can be changed later from the
+     * profile.
      */
-    async accept() {
+    async accept(choices: { analytics?: boolean, research?: boolean } = {}) {
       if (this.accepting) return
       const authStore = useAuthStore()
       const userId = authStore.user?.id
+      const purposes: ConsentPurpose[] = []
+      if (choices.analytics) purposes.push('analytics')
+      if (choices.research && !authStore.isGuest) purposes.push('research')
 
       this.accepting = true
       try {
-        await consentApi.acceptAll(CONSENT_VERSION)
+        const status = await consentApi.acceptAll(CONSENT_VERSION, purposes)
         this.grantedVersion = CONSENT_VERSION
         this.analyticsDecided = true
+        this.researchEnabled = status
+          ? Boolean(status.purposes?.research?.enabled)
+          : purposes.includes('research')
+        applyAnalytics(
+          this,
+          status ? Boolean(status.purposes?.analytics?.enabled) : purposes.includes('analytics')
+        )
         this.loaded = true
         if (userId) {
           this.loadedForUserId = userId
@@ -168,12 +203,23 @@ export const useConsentStore = defineStore('consent', {
       }
     },
 
+    /**
+     * Record an answer given elsewhere (the profile switches), so tracking
+     * starts or stops at once rather than at the next page load.
+     */
+    noteChoice(purpose: ConsentPurpose, enabled: boolean) {
+      if (purpose === 'analytics') applyAnalytics(this, enabled)
+      else this.researchEnabled = enabled
+    },
+
     reset() {
       this.loaded = false
       this.loading = false
       this.accepting = false
       this.grantedVersion = null
       this.loadedForUserId = null
+      this.researchEnabled = false
+      applyAnalytics(this, false)
     }
   }
 })

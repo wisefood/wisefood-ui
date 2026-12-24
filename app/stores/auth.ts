@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { analyticsHeaders, resetAnalyticsSession } from '~/composables/useAnalyticsSession'
+import { setAnalyticsAllowed } from '~/utils/analyticsConsent'
 import KeycloakAuthService, { TokenRefreshUnavailableError } from '~/services/keycloak'
 import { canAccessConsole, includesAnyRole, includesRole, isAdmin } from '~/utils/authRoles'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
@@ -314,7 +315,9 @@ export const useAuthStore = defineStore('auth', {
       // do this anyway when it next sees a different owner, but doing it here
       // means the id is gone the moment the person signs out rather than on
       // their next request — and an id that spanned two accounts would link
-      // them to each other.
+      // them to each other. Nothing is recorded again until the next person's
+      // own analytics answer is known.
+      setAnalyticsAllowed(false)
       resetAnalyticsSession()
       if (this.guest) {
         this.clearGuestSession()

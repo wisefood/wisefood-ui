@@ -2,6 +2,7 @@ import analyticsApi, { type AnalyticsApp, type ClientEvent, type ClientEventType
 import { touchAnalyticsSession } from '~/composables/useAnalyticsSession'
 import { useAuthStore } from '~/stores/auth'
 import { isClickmapBackdrop } from '~/utils/clickmapBackdrop'
+import { analyticsAllowed } from '~/utils/analyticsConsent'
 
 /**
  * Emitting what the browser knows and the server cannot see.
@@ -45,6 +46,8 @@ export async function flush({ keepalive = false } = {}): Promise<void> {
   if (!queue.length) return
   const batch = queue
   queue = []
+  // Consent withdrawn since these were queued: they are dropped, not sent.
+  if (!analyticsAllowed()) return
   try {
     await analyticsApi.sendEvents(batch, { keepalive })
   } catch {
@@ -74,6 +77,9 @@ export function track(
     // Nothing to send for a visitor with no token: the gateway requires one,
     // so queueing their events only wastes memory and a failed request later.
     if (!hasToken()) return
+    // Nor for anyone who has not agreed to analytics — not even queued, so a
+    // later "yes" never sends what happened before it.
+    if (!analyticsAllowed()) return
     // Keeps the session alive while someone is plainly still using the page,
     // even if they are not making API calls.
     touchAnalyticsSession()
