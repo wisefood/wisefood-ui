@@ -1310,6 +1310,7 @@ import consentApi from '~/services/consentApi'
 import notificationsApi from '~/services/notificationsApi'
 import { useAnalyticsSession } from '~/composables/useAnalyticsSession'
 import { useAuthStore } from '~/stores/auth'
+import { useConsentStore } from '~/stores/consent'
 
 definePageMeta({
   middleware: ['auth', 'profile']
@@ -1349,6 +1350,7 @@ async function loadAnalyticsConsent() {
     const status = await consentApi.getAnalyticsConsent()
     analyticsConsent.value = status.enabled
     analyticsConsentKnown.value = true
+    useConsentStore().noteChoice('analytics', status.enabled)
   } catch {
     analyticsConsentKnown.value = false
   } finally {
@@ -1361,6 +1363,9 @@ async function saveAnalyticsConsent(enabled: boolean) {
   try {
     const status = await consentApi.setAnalyticsConsent(enabled)
     analyticsConsent.value = status.enabled
+    // Tracking starts or stops now, not at the next page load; a withdrawal
+    // also forgets this browser's session reference.
+    useConsentStore().noteChoice('analytics', status.enabled)
   } catch {
     // Put the switch back where it was: a toggle that stays flipped after a
     // failed save is a user believing they opted out when they have not.
@@ -1404,6 +1409,7 @@ async function saveResearchConsent(enabled: boolean) {
   try {
     const status = await consentApi.setPurpose('research', enabled)
     researchConsent.value = status.purposes.research.enabled
+    useConsentStore().noteChoice('research', status.purposes.research.enabled)
   } catch {
     researchConsent.value = !enabled
   } finally {

@@ -1,4 +1,5 @@
 import rumApi, { type CaptureFlags } from '~/services/rumApi'
+import { analyticsAllowed, onAnalyticsAllowedChange } from '~/utils/analyticsConsent'
 
 /**
  * Whether the browser is allowed to capture anything, decided by the gateway.
@@ -38,6 +39,9 @@ const OFF: Readonly<Record<CaptureStream, boolean>> = Object.freeze({
   vitals: false
 })
 
+/** What the gateway last said, before the person's own answer is applied. */
+let serverEnabled: Record<CaptureStream, boolean> = { ...OFF }
+/** What is actually running: the gateway's switches, and only with consent. */
 let enabled: Record<CaptureStream, boolean> = { ...OFF }
 let sampleRate = DEFAULT_SAMPLE_RATE
 let vitalsSampleRate = DEFAULT_SAMPLE_RATE
@@ -97,7 +101,19 @@ function apply(flags: CaptureFlags | null): void {
   }
   sampleRate = flags ? readSampleRate(flags, 'interactions') : DEFAULT_SAMPLE_RATE
   vitalsSampleRate = flags ? readSampleRate(flags, 'vitals') : DEFAULT_SAMPLE_RATE
+  serverEnabled = next
+  publish()
+}
 
+/**
+ * Work out what runs and tell the streams if that changed.
+ *
+ * Nothing runs without the person's analytics consent, whatever the gateway
+ * says: the switches decide what the platform collects, the person decides
+ * whether it collects anything about them.
+ */
+function publish(): void {
+  const next: Record<CaptureStream, boolean> = analyticsAllowed() ? { ...serverEnabled } : { ...OFF }
   const changed = (Object.keys(next) as CaptureStream[]).some(key => next[key] !== enabled[key])
   enabled = next
   if (!changed) return
@@ -110,6 +126,9 @@ function apply(flags: CaptureFlags | null): void {
     }
   }
 }
+
+// An answer given or withdrawn applies at once, not at the next poll.
+onAnalyticsAllowedChange(() => publish())
 
 /** Ask now. Never throws; a failure leaves everything off. */
 export async function refreshCaptureFlags(): Promise<void> {
@@ -153,6 +172,7 @@ export function stopCaptureFlags(): void {
   if (timer !== null) clearInterval(timer)
   timer = null
   started = false
+  serverEnabled = { ...OFF }
   enabled = { ...OFF }
 }
 

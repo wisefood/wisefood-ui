@@ -2576,12 +2576,14 @@
     }
   },
   "consent": {
-    "message": "Piškotke uporabljamo in vaše osebne podatke obdelujemo za zagotavljanje storitve WiseFood, za štetje vaše dejavnosti pod vašim računom, da jo lahko izboljšamo, ter — brez imen in drugih podatkov, po katerih bi vas lahko prepoznali — za preizkušanje odgovorov WiseFood na podlagi vaših pogovorov. Nikoli za učenje modelov umetne inteligence.",
-    "messageGuest": "Piškotke uporabljamo in vaše osebne podatke obdelujemo za zagotavljanje storitve WiseFood ter za štetje vaše dejavnosti pod vašim računom, da jo lahko izboljšamo.",
+    "message": "WiseFood vaše osebne podatke obdeluje za zagotavljanje storitve. Spodnji izbiri nista obvezni in veljata le, če ju označite; WiseFood deluje enako v obeh primerih.",
+    "messageGuest": "WiseFood vaše osebne podatke obdeluje za zagotavljanje storitve. Spodnja izbira ni obvezna in velja le, če jo označite; WiseFood deluje enako v obeh primerih.",
     "privacyPolicy": "Politika zasebnosti",
     "accept": "Sprejmi",
-    "analyticsNote": "Pripisovanje dejavnosti lahko kadar koli izklopite v svojem profilu.",
-    "purposesNote": "Pripisovanje dejavnosti in uporabo za raziskave lahko vsako posebej izklopite v svojem profilu; WiseFood deluje enako tudi brez njiju."
+    "analyticsChoice": "Mojo dejavnost štejte pod mojim računom, da pomagam izboljšati WiseFood",
+    "researchChoice": "Moje pogovore – brez imen in drugih podatkov, po katerih bi me lahko prepoznali – uporabite za preizkušanje odgovorov WiseFood. Nikoli za učenje modelov umetne inteligence.",
+    "analyticsNote": "To lahko kadar koli spremenite v svojem profilu.",
+    "purposesNote": "Vsako izbiro lahko kadar koli spremenite v svojem profilu."
   },
   "featureGate": {
     "loading": "Nalaganje ...",

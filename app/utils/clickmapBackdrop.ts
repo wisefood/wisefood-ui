@@ -48,3 +48,39 @@ export function backdropViewportHeight(): number | null {
   const value = Number(window.name.slice(BACKDROP_FRAME_NAME.length + 1))
   return Number.isFinite(value) && value > 0 ? value : null
 }
+
+/** A URL path's own alphabet: no quotes, angle brackets, backslash or space. */
+const PATH_CHARS = /^\/[A-Za-z0-9\-._~%!$&()*+,;=:@/[\]]*$/
+const DOT_SEGMENT = /(^|\/)\.\.?(\/|$)/
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/
+
+/**
+ * A recorded page address that is safe to load behind a click map, or ''.
+ *
+ * The addresses come from what browsers reported, so any visitor could have
+ * written one. A `javascript:` URL bound to the frame's `src` ran in the
+ * console's own origin, with an administrator's session. Only a same-origin
+ * path under the app's base is accepted: no scheme, no host, no `//`, no dot
+ * segments, no control characters — the same rule the gateway applies when it
+ * stores them, applied again here for anything stored before it did. The query
+ * and fragment are dropped.
+ */
+export function safeBackdropPath(value: unknown, baseURL = '/', origin?: string): string {
+  if (typeof value !== 'string') return ''
+  const raw = value.trim()
+  if (!raw.startsWith('/') || raw.includes('//') || raw.includes('\\')) return ''
+  if (CONTROL_CHARS.test(raw) || !PATH_CHARS.test(raw) || DOT_SEGMENT.test(raw)) return ''
+  const here = origin ?? (typeof window !== 'undefined' ? window.location.origin : '')
+  if (!here) return ''
+  let url: URL
+  try {
+    url = new URL(raw, here)
+  } catch {
+    return ''
+  }
+  if (url.origin !== here || (url.protocol !== 'https:' && url.protocol !== 'http:')) return ''
+  const base = baseURL.endsWith('/') ? baseURL : `${baseURL}/`
+  if (base !== '/' && url.pathname !== base.slice(0, -1) && !url.pathname.startsWith(base)) return ''
+  return url.pathname
+}

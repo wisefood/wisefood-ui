@@ -142,20 +142,35 @@ class ConsentApiService {
   }
 
   /**
-   * Accept the current terms, and with them every purpose they name, in one
-   * call and one transaction. On a gateway older than the single consent the
-   * two halves it knows about are recorded the old way; research is not,
-   * because that gateway cannot store it.
+   * Accept the current terms, and with them only the optional purposes the
+   * person ticked, in one call and one transaction.
+   *
+   * A gateway from before the purposes were separated ignores `purposes` and
+   * records every purpose with the terms. So the answer is checked, and any
+   * purpose it shows as given that the person did not tick is withdrawn at
+   * once — the ledger then says what they chose. On a gateway older than the
+   * single consent the terms are recorded the old way, and analytics only if
+   * ticked; research is not, because that gateway cannot store it.
    */
-  async acceptAll(version: string = CONSENT_VERSION): Promise<ConsentsStatus | null> {
+  async acceptAll(
+    version: string = CONSENT_VERSION,
+    purposes: ConsentPurpose[] = []
+  ): Promise<ConsentsStatus | null> {
+    let status: ConsentsStatus
     try {
-      return await wisefoodRestApi.post<ConsentsStatus>('/users/me/consents', { version })
+      status = await wisefoodRestApi.post<ConsentsStatus>('/users/me/consents', { version, purposes })
     } catch (error) {
       if (!isNotFound(error)) throw error
       await this.recordConsent(SERVICE_DATA_PROCESSING, version)
-      await this.setAnalyticsConsent(true)
+      if (purposes.includes('analytics')) await this.setAnalyticsConsent(true)
       return null
     }
+    for (const purpose of ['analytics', 'research'] as ConsentPurpose[]) {
+      if (!purposes.includes(purpose) && status?.purposes?.[purpose]?.enabled) {
+        status = await this.setPurpose(purpose, false)
+      }
+    }
+    return status
   }
 
   /** Withdraw, or give again, one purpose. Takes effect on the next action. */
