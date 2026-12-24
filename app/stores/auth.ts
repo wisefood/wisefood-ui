@@ -3,6 +3,7 @@ import { analyticsHeaders, resetAnalyticsSession } from '~/composables/useAnalyt
 import KeycloakAuthService, { TokenRefreshUnavailableError } from '~/services/keycloak'
 import { canAccessConsole, includesAnyRole, includesRole, isAdmin } from '~/utils/authRoles'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
+import { fetchWithDeadline } from '~/utils/requestTimeout'
 
 const isDebugEnabled = (): boolean => {
   if (typeof window === 'undefined') return false
@@ -84,6 +85,8 @@ const loadGuestSession = (): GuestSession | null => {
 }
 
 const AUTH_INIT_TIMEOUT_MS = 8000
+/** Creating and erasing a guest account: a database write or two on the gateway. */
+const GUEST_REQUEST_TIMEOUT_MS = 20_000
 
 const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number, fallbackValue: T): Promise<T> => {
   return await Promise.race([
@@ -224,10 +227,10 @@ export const useAuthStore = defineStore('auth', {
     async doGuestLogin() {
       // Base URL already includes the /api/v1 prefix.
       const baseUrl = getWisefoodRestApiUrl()
-      const response = await fetch(`${baseUrl}/system/guest`, {
+      const response = await fetchWithDeadline(`${baseUrl}/system/guest`, {
         method: 'POST',
         headers: analyticsHeaders(),
-      })
+      }, GUEST_REQUEST_TIMEOUT_MS)
       if (!response.ok) {
         const body = await response.json().catch(() => null)
         const detail = body?.error?.detail ?? body?.detail
@@ -289,10 +292,10 @@ export const useAuthStore = defineStore('auth', {
 
       let erased = false
       try {
-        const response = await fetch(`${getWisefoodRestApiUrl()}/system/guest`, {
+        const response = await fetchWithDeadline(`${getWisefoodRestApiUrl()}/system/guest`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}`, ...analyticsHeaders() }
-        })
+        }, GUEST_REQUEST_TIMEOUT_MS)
         erased = response.ok
         if (!response.ok) {
           log('[AuthStore] Guest purge refused:', response.status)
@@ -355,6 +358,52 @@ export const useAuthStore = defineStore('auth', {
         console.error('[AuthStore] Token refresh failed:', err)
         return false
       }
+    },
+
+    /**
+     * What an API client should do after a 401.
+     *
+     * - `'retry'`: a fresh token is in hand (just fetched, or another request
+     *   refreshed it since `usedToken` was sent); repeat the request once.
+     * - `'signed-out'`: Keycloak says the session is over, or the guest
+     *   session has expired. The person has been signed out.
+     * - `'failed'`: nothing to retry with, but nothing says the session is
+     *   over either (a guest token cannot be refreshed from the browser).
+     *   Fail the request and keep the person signed in.
+     *
+     * Throws `TokenRefreshUnavailableError` when the sign-in server could not
+     * be reached; that too fails the request without signing anyone out.
+     *
+     * A 401 alone never signs anyone out. The gateway can answer 401 while the
+     * token is perfectly valid — its key cache failing during a restart, a
+     * downstream 401 passed through — and treating that as the end of the
+     * session logged every active user out of Keycloak at once.
+     */
+    async recoverFromUnauthorized(usedToken?: string): Promise<'retry' | 'signed-out' | 'failed'> {
+      if (this.guest) {
+        const now = Math.floor(Date.now() / 1000)
+        if (this.guest.tokenExpiresAt <= now || this.guest.guestExpiresAt <= now) {
+          log('[AuthStore] Guest session expired')
+          if (import.meta.client) await this.logout()
+          return 'signed-out'
+        }
+        return 'failed'
+      }
+
+      const current = KeycloakAuthService.getToken()
+      if (usedToken && current && current !== usedToken) {
+        // Several requests failing together share the first one's refresh.
+        return 'retry'
+      }
+
+      const refreshed = await KeycloakAuthService.forceRefreshToken()
+      if (refreshed) {
+        this.user = KeycloakAuthService.getUserInfo() ?? { roles: [] }
+        return 'retry'
+      }
+
+      if (import.meta.client) await this.logout()
+      return 'signed-out'
     },
 
     getToken(): string | undefined {

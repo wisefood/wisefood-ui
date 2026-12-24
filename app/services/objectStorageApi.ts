@@ -1,6 +1,7 @@
 import type { CatalogArtifact } from './catalogApi'
 import wisefoodApi from './wisefoodApi'
 import { useAuthStore } from '~/stores/auth'
+import { fetchWithDeadline, SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 import { getWisefoodApiUrl } from '~/utils/runtimeConfig'
 
 type UnknownRecord = Record<string, unknown>
@@ -168,7 +169,7 @@ async function ensureAccessToken() {
 
   if (!token) {
     const refreshed = await authStore.refreshToken()
-    token = refreshed ? authStore.getToken() : null
+    token = refreshed ? authStore.getToken() : undefined
   }
 
   if (!token) {
@@ -178,27 +179,37 @@ async function ensureAccessToken() {
   return token
 }
 
+/**
+ * The token to retry with after a 401: a freshly forced one. Throws when
+ * there is none — the session ended (the store has signed the person out)
+ * or a guest token cannot be refreshed. A 401 alone signs nobody out.
+ */
+async function tokenAfterUnauthorized(usedToken: string): Promise<string> {
+  const authStore = useAuthStore()
+  const outcome = await authStore.recoverFromUnauthorized(usedToken)
+  const token = outcome === 'retry' ? authStore.getToken() : undefined
+  if (!token) {
+    throw new Error('Authentication expired')
+  }
+  return token
+}
+
+// The deadlines cover the wait for the response to start, not the transfer.
 async function fetchArtifactResponse(artifactId: string, token: string) {
-  return fetch(`${getWisefoodApiUrl()}/v1/artifacts/${encodeURIComponent(artifactId)}/download`, {
+  return fetchWithDeadline(`${getWisefoodApiUrl()}/v1/artifacts/${encodeURIComponent(artifactId)}/download`, {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${token}`
     }
-  })
+  }, SLOW_REQUEST_TIMEOUT_MS)
 }
 
 export async function fetchCatalogArtifactDownloadResponse(artifactId: string) {
-  const authStore = useAuthStore()
   let token = await ensureAccessToken()
   let response = await fetchArtifactResponse(artifactId, token)
 
   if (response.status === 401) {
-    const refreshed = await authStore.refreshToken()
-    token = refreshed ? authStore.getToken() || '' : ''
-
-    if (!token) {
-      throw new Error('Authentication expired')
-    }
+    token = await tokenAfterUnauthorized(token)
 
     response = await fetchArtifactResponse(artifactId, token)
   }
@@ -207,13 +218,14 @@ export async function fetchCatalogArtifactDownloadResponse(artifactId: string) {
 }
 
 async function uploadArtifactRequest(formData: FormData, token: string) {
-  return fetch(`${getWisefoodApiUrl()}/v1/artifacts/upload`, {
+  // The server answers once the whole file is stored, so allow for a slow uplink.
+  return fetchWithDeadline(`${getWisefoodApiUrl()}/v1/artifacts/upload`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`
     },
     body: formData
-  })
+  }, 5 * 60_000)
 }
 
 function buildArtifactUploadFormData(payload: ArtifactUploadPayload, includeFileType = true) {
@@ -242,19 +254,13 @@ function buildArtifactUploadFormData(payload: ArtifactUploadPayload, includeFile
 }
 
 export async function uploadCatalogArtifact(payload: ArtifactUploadPayload): Promise<CatalogArtifact> {
-  const authStore = useAuthStore()
   let token = await ensureAccessToken()
   const formData = buildArtifactUploadFormData(payload)
 
   let response = await uploadArtifactRequest(formData, token)
 
   if (response.status === 401) {
-    const refreshed = await authStore.refreshToken()
-    token = refreshed ? authStore.getToken() || '' : ''
-
-    if (!token) {
-      throw new Error('Authentication expired')
-    }
+    token = await tokenAfterUnauthorized(token)
 
     response = await uploadArtifactRequest(formData, token)
   }
@@ -264,12 +270,7 @@ export async function uploadCatalogArtifact(payload: ArtifactUploadPayload): Pro
     response = await uploadArtifactRequest(fallbackFormData, token)
 
     if (response.status === 401) {
-      const refreshed = await authStore.refreshToken()
-      token = refreshed ? authStore.getToken() || '' : ''
-
-      if (!token) {
-        throw new Error('Authentication expired')
-      }
+      token = await tokenAfterUnauthorized(token)
 
       response = await uploadArtifactRequest(fallbackFormData, token)
     }

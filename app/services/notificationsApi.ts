@@ -1,6 +1,7 @@
 import wisefoodRestApi from './wisefoodRestApi'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { fetchWithDeadline } from '~/utils/requestTimeout'
 
 /**
  * Inactivity reminders: the admin card on Platform Operations, the switch on
@@ -165,11 +166,11 @@ class NotificationsApiService {
   private async publicPost<T>(path: string, token: string): Promise<T | null> {
     try {
       const url = `${getWisefoodRestApiUrl()}/notifications/${path}?token=${encodeURIComponent(token)}&source=page`
-      const response = await fetch(url, {
+      const response = await fetchWithDeadline(url, {
         method: 'POST',
         headers: { Accept: 'application/json', ...analyticsHeaders() },
         referrerPolicy: 'no-referrer'
-      })
+      }, 15_000)
       if (!response.ok) return null
       const body = await response.json() as { result?: T }
       return body?.result ?? null

@@ -1,4 +1,5 @@
 import wisefoodRestApi from './wisefoodRestApi'
+import { SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 
 export type QaRetriever = 'rag' | 'linearrag'
 
@@ -319,7 +320,10 @@ class FoodScholarApiService {
   private readonly basePath = '/foodscholar/qa'
 
   async askQuestion(payload: QaAskRequest): Promise<QaAskResult> {
-    const result = await wisefoodRestApi.post<QaAskResult, QaAskRequest>(`${this.basePath}/ask`, payload)
+    // The whole agentic answer in one response: as slow as the model is.
+    const result = await wisefoodRestApi.post<QaAskResult, QaAskRequest>(`${this.basePath}/ask`, payload, {
+      timeoutMs: SLOW_REQUEST_TIMEOUT_MS
+    })
     return normalizeQaCitations(result)
   }
 

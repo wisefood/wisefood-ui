@@ -8,6 +8,7 @@
 import wisefoodApi from './wisefoodApi'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { fetchWithDeadline } from '~/utils/requestTimeout'
 
 export interface ClusterState {
   reachable: boolean
@@ -145,12 +146,14 @@ class SystemApiService {
    * are talking to something that is not the gateway, and saying so is far
    * better than silently deciding the platform is open.
    */
-  async getInfo(): Promise<PlatformInfo> {
+  async getInfo(timeoutMs = 5000): Promise<PlatformInfo> {
     // With the client headers, like every other call: without them this one
     // request per page load was the largest share of "unattributed" traffic.
-    const response = await fetch(`${getWisefoodRestApiUrl()}/system/info`, {
+    // With a deadline too: every page load asks this, and a gateway that
+    // hangs rather than refuses would otherwise hold the answer forever.
+    const response = await fetchWithDeadline(`${getWisefoodRestApiUrl()}/system/info`, {
       headers: { Accept: 'application/json', ...analyticsHeaders() }
-    })
+    }, timeoutMs)
     if (!response.ok) {
       throw new Error(`system/info responded ${response.status}`)
     }
