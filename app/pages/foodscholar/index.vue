@@ -4319,7 +4319,7 @@ onUnmounted(() => {
   border-color: var(--color-brandp-300);
   background: rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 0 0 3px var(--color-brandp-400 / 0.12),
+    0 0 0 3px color-mix(in srgb, var(--color-brandp-400) 12%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
@@ -4327,7 +4327,7 @@ onUnmounted(() => {
   border-color: var(--color-brandp-400);
   background: rgba(24, 24, 27, 0.75);
   box-shadow:
-    0 0 0 3px var(--color-brandp-400 / 0.18),
+    0 0 0 3px color-mix(in srgb, var(--color-brandp-400) 18%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.3);
 }
 

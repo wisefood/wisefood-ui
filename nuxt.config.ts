@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url'
-
 const sentryDsn = process.env.NUXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN || ''
 const sentryEnabledSetting = process.env.SENTRY_ENABLED
 const isDevCommand = process.env.npm_lifecycle_event === 'dev' || process.argv.includes('dev')
@@ -126,16 +124,9 @@ export default defineNuxtConfig({
 
   vite: {
     resolve: {
-         alias: [
-        {
-          find: /^@vueuse\/core$/,
-          replacement: fileURLToPath(new URL('./shims/vueuse-core.ts', import.meta.url))
-        },
-        {
-          find: '#vueuse-core-original',
-          replacement: fileURLToPath(new URL('./node_modules/.pnpm/@vueuse+core@13.9.0_vue@3.5.23_typescript@5.9.3_/node_modules/@vueuse/core/index.mjs', import.meta.url))
-        }
-      ],
+      // No @vueuse/core shim any more: it only re-added `toValue`, which an
+      // older reka-ui imported from @vueuse/core. Nothing installed imports it
+      // from there now, and the shim's hard-coded store path broke on upgrade.
       dedupe: ['vue', '@vueuse/core', '@vueuse/shared']
     },
     define: {
