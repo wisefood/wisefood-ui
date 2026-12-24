@@ -1,4 +1,5 @@
 import wisefoodRestApi from './wisefoodRestApi'
+import { SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 
 export interface FoodScholarGuidelineStorage {
   artifact_uuid: string
@@ -305,7 +306,8 @@ class FoodScholarGuidelinesApiService {
   ): Promise<FoodScholarGuidelineImportResult | string> {
     return wisefoodRestApi.post<FoodScholarGuidelineImportResult | string, FoodScholarGuidelineImportRequest>(
       `${this.basePath}/import/${encodeURIComponent(artifactUuid)}`,
-      payload
+      payload,
+      { timeoutMs: SLOW_REQUEST_TIMEOUT_MS }
     )
   }
 
@@ -357,7 +359,9 @@ class FoodScholarGuidelinesApiService {
   ): Promise<FoodScholarEnrichmentPreview | string> {
     return wisefoodRestApi.post<FoodScholarEnrichmentPreview | string, FoodScholarEnrichmentPreviewRequest>(
       `${this.basePath}/enrichment/preview`,
-      payload
+      payload,
+      // Samples a guide's rules through the model before answering.
+      { timeoutMs: SLOW_REQUEST_TIMEOUT_MS }
     )
   }
 

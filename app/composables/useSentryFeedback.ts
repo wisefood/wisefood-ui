@@ -14,10 +14,22 @@ interface SentryFeedback {
   setTheme: (colorScheme: 'light' | 'dark' | 'system') => void
 }
 
-interface SentryModule {
-  getFeedback: () => SentryFeedback | undefined
-  addIntegration: (integration: unknown) => void
-  feedbackIntegration: (options: typeof sentryFeedbackOptions) => unknown
+interface SentryReplay {
+  start(): void
+  stop(): Promise<void>
+}
+
+/**
+ * The parts of `@sentry/nuxt` the app reaches through `window` (set by
+ * sentry.client.config.ts). Method syntax on purpose: it lets the real
+ * module, whose methods take Sentry's own types, be assigned here.
+ */
+export interface SentryModule {
+  getFeedback(): SentryFeedback | undefined
+  addIntegration(integration: unknown): void
+  feedbackIntegration(options: typeof sentryFeedbackOptions): unknown
+  replayIntegration(options: Record<string, unknown>): unknown
+  getReplay(): SentryReplay | undefined
 }
 
 declare global {

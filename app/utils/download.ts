@@ -34,3 +34,28 @@ export async function copyText(text: string): Promise<boolean> {
     return false
   }
 }
+
+/**
+ * A tab opened inside the click (so popup blockers allow it) and pointed at
+ * its destination once that is known — a presigned or blob URL that takes a
+ * request to get.
+ *
+ * `window.open('', '_blank', 'noopener')` returns null by specification, so
+ * the handle the old code kept was always null: every "Open" left an empty
+ * tab behind plus a second one with the file, and a failure could not close
+ * the empty one. Open without `noopener` and cut the opener by hand instead:
+ * the new page still gets no handle on ours.
+ */
+export function openPendingTab(): { go: (url: string) => void, close: () => void } {
+  const popup = typeof window === 'undefined' ? null : window.open('', '_blank')
+  if (popup) popup.opener = null
+  return {
+    go(url: string) {
+      if (popup && !popup.closed) popup.location.href = url
+      else window.open(url, '_blank', 'noopener,noreferrer')
+    },
+    close() {
+      popup?.close()
+    }
+  }
+}

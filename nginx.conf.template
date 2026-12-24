@@ -1,3 +1,11 @@
+# Rendered by docker-entrypoint.sh into /etc/nginx/wisefood/nginx.conf:
+# __LISTEN_PORT__ becomes NGINX_LISTEN_PORT (80 unless set).
+#
+# Everything nginx writes lives under /tmp, so the same file runs with a
+# root master (today's deployment) or entirely as the unprivileged `nginx`
+# user (uid 101) on an unprivileged port.
+pid /tmp/nginx.pid;
+
 events {
     worker_connections 1024;
 }
@@ -5,6 +13,14 @@ events {
 http {
     include       /etc/nginx/mime.types;
     default_type  application/octet-stream;
+
+    client_body_temp_path /tmp/nginx/client_body;
+    proxy_temp_path       /tmp/nginx/proxy;
+    fastcgi_temp_path     /tmp/nginx/fastcgi;
+    uwsgi_temp_path       /tmp/nginx/uwsgi;
+    scgi_temp_path        /tmp/nginx/scgi;
+
+    server_tokens off;
 
     # Carry the WebSocket upgrade through the Flows live-update proxy below.
     # A literal `Connection: upgrade` would break any plain HTTP request that
@@ -16,24 +32,19 @@ http {
     }
 
     server {
-        listen 80;
+        listen __LISTEN_PORT__;
         server_name localhost;
         root /usr/share/nginx/html;
         index index.html;
 
-        # CRITICAL: Force browser to treat this as secure context
-        add_header Content-Security-Policy "upgrade-insecure-requests" always;
-        
-        # Tell browser this is a secure context (for localhost)
-        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-        
-        # Additional security headers
-        add_header X-Content-Type-Options nosniff always;
-        add_header X-Frame-Options SAMEORIGIN always;
-        add_header X-XSS-Protection "1; mode=block" always;
-        
-        # Critical for Web Crypto API
-        add_header Permissions-Policy "crypto=*" always;
+        # Security headers: CSP, nosniff, X-Frame-Options, Referrer-Policy,
+        # Permissions-Policy (written by the entrypoint; see the file).
+        #
+        # nginx drops every inherited add_header in a location that sets one
+        # of its own, which is how all of these used to vanish from every
+        # HTML page. So the snippet is included HERE, for the locations that
+        # add nothing, AND in each location below that adds headers.
+        include /etc/nginx/wisefood/security-headers.conf;
 
         location = /app {
             return 302 /app/;
@@ -55,9 +66,20 @@ http {
             proxy_set_header Host api.flows-cloud.com;
             proxy_ssl_server_name on;
             proxy_ssl_name api.flows-cloud.com;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
-            proxy_pass_request_headers on;
+
+            # A third party: it gets the SDK's request and nothing of ours.
+            # No cookies (every cookie for this host would ride along), no
+            # Authorization, no visitor IP address; and it sets no cookies
+            # on our origin. Only the methods the SDK uses.
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_set_header X-Forwarded-For "";
+            proxy_set_header X-Real-IP "";
+            proxy_hide_header Set-Cookie;
+            limit_except GET POST {
+                deny all;
+            }
         }
 
         # Flows live block updates. The SDK derives this from the same apiUrl
@@ -82,8 +104,14 @@ http {
             proxy_set_header Host api.flows-cloud.com;
             proxy_ssl_server_name on;
             proxy_ssl_name api.flows-cloud.com;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
+
+            # As above: nothing of ours goes to the third party.
+            proxy_set_header Cookie "";
+            proxy_set_header Authorization "";
+            proxy_set_header X-Forwarded-For "";
+            proxy_set_header X-Real-IP "";
+            proxy_hide_header Set-Cookie;
 
             # Live updates idle for long stretches; the default 60s read
             # timeout would drop the socket and restart the retry loop this
@@ -98,6 +126,7 @@ http {
             add_header Cache-Control "no-cache, no-store, must-revalidate";
             add_header Pragma "no-cache";
             add_header Expires "0";
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         location = /app/runtime-config.js {
@@ -106,6 +135,7 @@ http {
             add_header Cache-Control "no-cache, no-store, must-revalidate";
             add_header Pragma "no-cache";
             add_header Expires "0";
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         # Serve ES module worker chunks with a JavaScript MIME type from both / and /app.
@@ -115,6 +145,7 @@ http {
             try_files $uri =404;
             expires 1y;
             add_header Cache-Control "public, immutable";
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         # Serve JS, font, image, JSON, and manifest files from both / and /app.
@@ -129,6 +160,7 @@ http {
             add_header Access-Control-Allow-Origin "*" always;
             add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
             add_header Access-Control-Allow-Headers "Range" always;
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         location /app/ {
@@ -138,6 +170,7 @@ http {
             add_header Cache-Control "no-cache, no-store, must-revalidate";
             add_header Pragma "no-cache";
             add_header Expires "0";
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         # Handle Vue Router history mode - serve index.html for all non-file routes
@@ -148,6 +181,7 @@ http {
             add_header Cache-Control "no-cache, no-store, must-revalidate";
             add_header Pragma "no-cache";
             add_header Expires "0";
+            include /etc/nginx/wisefood/security-headers.conf;
         }
 
         # Enable gzip compression

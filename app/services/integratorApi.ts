@@ -1,4 +1,5 @@
 import wisefoodRestApi from './wisefoodRestApi'
+import { SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 
 /**
  * The Source Integrator — research, propose, approve.
@@ -279,7 +280,9 @@ class IntegratorApiService {
   async chat(sessionId: string, message: string): Promise<ChatTurn> {
     return unwrap(
       await wisefoodRestApi.post<unknown>(
-        `${this.base}/sessions/${encodeURIComponent(sessionId)}/chat`, { message }
+        `${this.base}/sessions/${encodeURIComponent(sessionId)}/chat`, { message },
+        // A model turn, answered in one piece.
+        { timeoutMs: SLOW_REQUEST_TIMEOUT_MS }
       ),
       {} as ChatTurn
     )
@@ -387,7 +390,8 @@ class IntegratorApiService {
   ): Promise<Proposal> {
     const payload = await wisefoodRestApi.post<Record<string, unknown>, unknown>(
       `${this.base}/proposals`,
-      { ...suggestion, session_id: sessionId ?? null })
+      { ...suggestion, session_id: sessionId ?? null },
+      { timeoutMs: SLOW_REQUEST_TIMEOUT_MS })
     return unwrap<Proposal>(payload, {} as Proposal)
   }
 

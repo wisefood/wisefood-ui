@@ -92,8 +92,8 @@
             <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ formatSourceType(collection.source_type) }}</span>
           </div>
           <a
-            v-if="collection.url"
-            :href="collection.url"
+            v-if="safeHref(collection.url)"
+            :href="safeHref(collection.url)"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-brandg-400 dark:hover:border-brandg-500 px-3 py-2 rounded-xl transition-colors"
@@ -330,8 +330,9 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import rcollectionsApi from '~/services/rcollectionsApi'
 import {
   RCOLLECTION_SOURCE_TYPE_LABELS,
@@ -366,7 +367,8 @@ const descriptionExpanded = ref(true)
 const descriptionHtml = computed(() => {
   if (!collection.value?.description) return ''
   const raw = marked(collection.value.description, { breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw)
+  // Imported text, possibly model-written: no remote images, safe links only.
+  return sanitizeModelHtml(raw)
 })
 
 useHead(() => ({

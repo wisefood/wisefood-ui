@@ -105,13 +105,8 @@ const inputClass = 'w-full h-14 rounded-2xl border border-gray-200/80 bg-gradien
 </script>
 
 <style scoped>
-@font-face {
-  font-family: 'ClaudeDisplay';
-  src: url('https://assets-proxy.anthropic.com/claude-ai/v2/assets/v1/c66fc489e-C-BHYa_K.woff2') format('woff2');
-  font-display: swap;
-}
 .font-claude {
-  font-family: 'ClaudeDisplay', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: normal;
 }
 </style>

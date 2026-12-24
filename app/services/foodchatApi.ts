@@ -1004,25 +1004,41 @@ class FoodChatApiService {
     const url = `${baseUrl}${endpoint}`
 
     const authStore = useAuthStore()
-    const token = authStore.getToken()
-    if (!token) throw new Error('No authentication token available')
+    if (!authStore.getToken()) throw new Error('No authentication token available')
 
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
 
+    const doFetch = (token: string) => fetch(url, {
+      method,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        // Which visit and which client. Identity stays in the bearer
+        // token; these only say which sitting the request belongs to.
+        ...analyticsHeaders()
+      },
+      body: data ? JSON.stringify(data) : undefined,
+      signal: controller.signal
+    })
+
     try {
-      const response = await fetch(url, {
-        method,
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          // Which visit and which client. Identity stays in the bearer
-          // token; these only say which sitting the request belongs to.
-          ...analyticsHeaders()
-        },
-        body: data ? JSON.stringify(data) : undefined,
-        signal: controller.signal
-      })
+      const usedToken = authStore.getToken() as string
+      let response = await doFetch(usedToken)
+      let signedOut = false
+
+      // A 401 earns one retry after a forced token refresh. It never signs
+      // anyone out by itself: only a refresh Keycloak refuses does (the
+      // store does that), so a gateway hiccup no longer ends a plan mid-way.
+      if (response.status === 401) {
+        const outcome = await authStore.recoverFromUnauthorized(usedToken)
+        const freshToken = authStore.getToken()
+        if (outcome === 'retry' && freshToken) {
+          response = await doFetch(freshToken)
+        } else {
+          signedOut = outcome === 'signed-out'
+        }
+      }
 
       clearTimeout(timeoutId)
 
@@ -1039,9 +1055,7 @@ class FoodChatApiService {
           // Non-JSON body (e.g. an nginx 504 page) — keep the raw text
         }
 
-        if (response.status === 401) {
-          const refreshed = await authStore.refreshToken()
-          if (!refreshed && import.meta.client) await authStore.logout()
+        if (response.status === 401 && signedOut) {
           throw new Error('Authentication failed. Please log in again.')
         }
 

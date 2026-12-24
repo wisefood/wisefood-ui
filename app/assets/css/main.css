@@ -1,4 +1,17 @@
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+/* Self-hosted (OFL), not fetched from Google Fonts: no visitor's address goes
+   to a third party before they have agreed to anything. Same families,
+   weights and unicode-range subsets the Google import served. */
+@import "@fontsource/quicksand/300.css";
+@import "@fontsource/quicksand/400.css";
+@import "@fontsource/quicksand/500.css";
+@import "@fontsource/quicksand/600.css";
+@import "@fontsource/quicksand/700.css";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/cormorant-garamond/400.css";
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/400-italic.css";
+@import "@fontsource/cormorant-garamond/500-italic.css";
 @import "tailwindcss";
 @import "@nuxt/ui";
 /* Flows walkthrough theming — must precede other rules per the @import spec. */

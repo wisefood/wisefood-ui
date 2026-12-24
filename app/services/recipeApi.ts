@@ -2008,9 +2008,11 @@ class RecipeApiService {
 
       if (response.status === 401) {
         try {
-          await authStore.refreshToken()
-          token = await this.ensureAuthToken(authStore)
-          response = await doRequest(token)
+          // Forced refresh, one retry; signs out only if Keycloak ended the session.
+          if (await authStore.recoverFromUnauthorized(token) === 'retry') {
+            token = await this.ensureAuthToken(authStore)
+            response = await doRequest(token)
+          }
         } catch (error) {
           if (error instanceof TokenRefreshUnavailableError) refreshUnavailable = error
           // Let the shared error handling run below.
@@ -2036,9 +2038,6 @@ class RecipeApiService {
 
         if (response.status === 401) {
           if (refreshUnavailable) throw refreshUnavailable
-          if (import.meta.client) {
-            await authStore.logout()
-          }
           throw new Error('Authentication failed. Please log in again.')
         }
 
@@ -2114,9 +2113,11 @@ class RecipeApiService {
 
       if (response.status === 401) {
         try {
-          await authStore.refreshToken()
-          token = await this.ensureAuthToken(authStore)
-          response = await doRequest(token)
+          // Forced refresh, one retry; signs out only if Keycloak ended the session.
+          if (await authStore.recoverFromUnauthorized(token) === 'retry') {
+            token = await this.ensureAuthToken(authStore)
+            response = await doRequest(token)
+          }
         } catch (error) {
           if (error instanceof TokenRefreshUnavailableError) refreshUnavailable = error
           // Let normal error handling below run.
@@ -2143,9 +2144,6 @@ class RecipeApiService {
         // Handle 401 authentication errors (after retry attempt above)
         if (response.status === 401) {
           if (refreshUnavailable) throw refreshUnavailable
-          if (import.meta.client) {
-            await authStore.logout()
-          }
           throw new Error('Authentication failed. Please log in again.')
         }
 
