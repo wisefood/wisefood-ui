@@ -181,8 +181,6 @@ onUnmounted(() => {
 </script>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
-
 .font-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
 }

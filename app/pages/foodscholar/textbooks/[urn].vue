@@ -593,6 +593,7 @@
 </template>
 
 <script setup lang="ts">
+import { openPendingTab } from '~/utils/download'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { track } from '~/composables/useTelemetry'
@@ -929,13 +930,11 @@ async function downloadArtifact(artifact: TextbookArtifact) {
 }
 
 async function openArtifact(artifact: TextbookArtifact) {
-  const popup = window.open('', '_blank', 'noopener,noreferrer')
+  const popup = openPendingTab()
   openingArtifactId.value = artifact.id
   try {
     if (hasS3Backing(artifact)) {
-      const url = await getArtifactPresignedUrl(artifact)
-      if (popup) popup.location.href = url
-      else window.open(url, '_blank', 'noopener,noreferrer')
+      popup.go(await getArtifactPresignedUrl(artifact))
       return
     }
 
@@ -943,11 +942,10 @@ async function openArtifact(artifact: TextbookArtifact) {
     if (!response.ok) throw new Error(`Open failed with status ${response.status}`)
 
     const blobUrl = URL.createObjectURL(await response.blob())
-    if (popup) popup.location.href = blobUrl
-    else window.open(blobUrl, '_blank', 'noopener,noreferrer')
+    popup.go(blobUrl)
     window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000)
   } catch (openError) {
-    popup?.close()
+    popup.close()
     console.error('[TextbookDetail] Failed to open artifact:', openError)
     toast.add({
       title: 'File could not be opened',

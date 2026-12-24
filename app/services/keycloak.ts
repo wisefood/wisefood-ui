@@ -317,17 +317,47 @@ class KeycloakAuthService {
   }
 
   /**
-   * Refresh the access token if it is about to expire.
+   * Make sure the access token is good for at least another 70 seconds,
+   * refreshing it if it is not.
    *
-   * Resolves `true` when it refreshed, `false` when it did not need to or
-   * when Keycloak rejected the session (callers sign out on `false`), and
-   * throws `TokenRefreshUnavailableError` when the sign-in server could not
-   * be reached: the session may well be fine, so the caller should fail the
-   * request, not sign anyone out.
+   * Resolves `true` while the session is usable — whether or not a refresh
+   * was needed — and `false` only when Keycloak rejected the session (callers
+   * sign out on `false`). Throws `TokenRefreshUnavailableError` when the
+   * sign-in server could not be reached: the session may well be fine, so the
+   * caller should fail the request, not sign anyone out.
+   *
+   * It used to pass `updateToken`'s own answer on, and that answer is `false`
+   * when the token simply did not need refreshing. Every API client read that
+   * `false` as "session over" and signed the person out of Keycloak, so a
+   * single 401 from the gateway while the token was still valid ended the SSO
+   * session of whoever made a request at that moment.
    */
   async refreshToken(): Promise<boolean> {
     try {
-      return await this.getKeycloak().updateToken(70)
+      await this.getKeycloak().updateToken(70)
+      return true
+    } catch (error) {
+      if (this.sessionRejected(error)) {
+        console.error(error)
+        return false
+      }
+      throw new TokenRefreshUnavailableError(error)
+    }
+  }
+
+  /**
+   * Fetch a new access token now, whatever the current one's expiry says.
+   *
+   * For a request the API refused with 401: the token may have been revoked
+   * or issued by a key the gateway no longer trusts, and its `exp` says
+   * nothing about that. Same answers as `refreshToken()`: `true` with a fresh
+   * token in hand, `false` when Keycloak ended the session, and
+   * `TokenRefreshUnavailableError` when it could not be asked.
+   */
+  async forceRefreshToken(): Promise<boolean> {
+    try {
+      await this.getKeycloak().updateToken(-1)
+      return true
     } catch (error) {
       if (this.sessionRejected(error)) {
         console.error(error)

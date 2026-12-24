@@ -624,8 +624,9 @@ import { useAuthStore } from '~/stores/auth'
 import articlesApi, { type Article } from '~/services/articlesApi'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { fetchWithDeadline, SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 
 const { t } = useI18n()
 const { isPhone } = useViewport()
@@ -900,9 +901,8 @@ const renderMarkdown = (text: string): string => {
     gfm: true
   }) as string
 
-  return DOMPurify.sanitize(rawHtml, {
-    ADD_ATTR: ['target'], // Allow target attribute for links
-  })
+  // No remote images, safe links only; links off the site open in a new tab.
+  return sanitizeModelHtml(rawHtml)
 }
 
 // Transform articles to match ArticleCard interface
@@ -1568,7 +1568,8 @@ const fetchSearchSummary = async (query: string, results: Article[]) => {
     }
 
     const baseUrl = getWisefoodRestApiUrl()
-    const response = await fetch(`${baseUrl}/foodscholar/search/summarize`, {
+    // A model summary of the result page: slow, but not endless.
+    const response = await fetchWithDeadline(`${baseUrl}/foodscholar/search/summarize`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1579,7 +1580,7 @@ const fetchSearchSummary = async (query: string, results: Article[]) => {
         ...analyticsHeaders(),
       },
       body: JSON.stringify(requestBody)
-    })
+    }, SLOW_REQUEST_TIMEOUT_MS)
 
     if (!response.ok) {
       throw new Error(`Failed to fetch summary: ${response.statusText}`)

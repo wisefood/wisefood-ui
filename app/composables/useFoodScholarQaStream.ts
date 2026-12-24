@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { getCurrentScope, onScopeDispose, ref } from 'vue'
 import { track } from '~/composables/useTelemetry'
 import foodscholarApi from '~/services/foodscholarApi'
 import type {
@@ -26,6 +26,16 @@ export function useFoodScholarQaStream() {
   const streamingAnswer = ref('')
   const steps = ref<QaReasoningStep[]>([])
   const supportsStreaming = ref(true)
+  // The stream in flight, so a new question or leaving the page ends it
+  // instead of leaving it running until the server hangs up.
+  let active: AbortController | null = null
+
+  function cancel() {
+    active?.abort()
+    active = null
+  }
+
+  if (getCurrentScope()) onScopeDispose(cancel)
 
   function reset() {
     streamingAnswer.value = ''
@@ -46,6 +56,9 @@ export function useFoodScholarQaStream() {
       return foodscholarApi.askQuestion(payload)
     }
 
+    cancel()
+    const controller = new AbortController()
+    active = controller
     streaming.value = true
     reset()
     let sawEvent = false
@@ -59,7 +72,7 @@ export function useFoodScholarQaStream() {
 
     try {
       let terminal: QaAskResult | null = null
-      for await (const { event, data } of foodscholarApi.askQuestionStream(payload)) {
+      for await (const { event, data } of foodscholarApi.askQuestionStream(payload, { signal: controller.signal })) {
         sawEvent = true
         if (event === 'step') {
           upsertStep(data as unknown as QaReasoningStep)
@@ -86,9 +99,12 @@ export function useFoodScholarQaStream() {
       }
       throw error
     } finally {
-      streaming.value = false
+      if (active === controller) {
+        active = null
+        streaming.value = false
+      }
     }
   }
 
-  return { streaming, streamingAnswer, steps, supportsStreaming, ask, reset }
+  return { streaming, streamingAnswer, steps, supportsStreaming, ask, reset, cancel }
 }

@@ -39,15 +39,37 @@
             >
               {{ t('consent.privacyPolicy') || 'Privacy Policy' }}
             </NuxtLink>
-            <!--
-              Named here rather than buried, because one Accept covers several
-              purposes and all but the first can be withdrawn on their own. A
-              consent nobody knew they gave is not a consent.
-            -->
-            <span class="block text-xs text-gray-500 dark:text-gray-400 mt-1">
-              {{ note }}
-            </span>
           </p>
+        </div>
+        <!--
+          The optional purposes are choices of their own, unticked until the
+          person ticks them. Accepting the service is not agreeing to either:
+          a consent bundled with the terms is not freely given. Nothing is
+          recorded about the visitor until analytics is ticked.
+        -->
+        <div
+          class="mt-2 flex flex-col gap-1.5"
+          role="group"
+          aria-labelledby="consent-bar-message"
+        >
+          <UCheckbox
+            v-model="analyticsChoice"
+            :label="t('consent.analyticsChoice')"
+            size="sm"
+            data-rum-private
+          />
+          <UCheckbox
+            v-if="asksResearch"
+            v-model="researchChoice"
+            :label="t('consent.researchChoice')"
+            size="sm"
+            data-rum-private
+          />
+          <span class="block text-xs text-gray-500 dark:text-gray-400">
+            {{ note }}
+          </span>
+        </div>
+        <div class="mt-2 flex justify-end">
           <UButton
             color="primary"
             size="sm"
@@ -112,9 +134,18 @@ const showBar = computed(
     && !guestPromptPending.value
 )
 
+// Unticked by default. What the person ticks is recorded with the terms; what
+// they leave unticked is not recorded at all, and can be given later from the
+// profile.
+const analyticsChoice = ref(false)
+const researchChoice = ref(false)
+
 const handleAccept = async () => {
   try {
-    await consentStore.accept()
+    await consentStore.accept({
+      analytics: analyticsChoice.value,
+      research: asksResearch.value && researchChoice.value
+    })
   } catch {
     // Error already logged in the store; keep the bar visible so the
     // user can retry.

@@ -1262,6 +1262,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { ArtifactUpdatePayload, CatalogArtifact } from '~/services/catalogApi'
 import catalogApi from '~/services/catalogApi'
@@ -1416,7 +1417,8 @@ const pageTitle = computed(() => articleForm.title.trim() || selectedArticle.val
 const urlFieldError = computed(() => httpUrlError(articleForm.url))
 const doiFieldError = computed(() => doiError(articleForm.doi))
 
-const sourceUrl = computed(() => articleForm.url.trim() || selectedArticle.value?.url || '')
+// Shown as a link: only a real http(s) URL qualifies (`safeHref`).
+const sourceUrl = computed(() => safeHref(articleForm.url.trim() || selectedArticle.value?.url) ?? '')
 const doiUrl = computed(() => formatDoiUrl(articleForm.doi.trim() || selectedArticle.value?.doi))
 const publicArticleRoute = computed(() =>
   selectedArticle.value ? `/foodscholar/${encodeURIComponent(selectedArticle.value.urn)}` : ''

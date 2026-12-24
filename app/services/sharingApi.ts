@@ -1,6 +1,7 @@
 import wisefoodRestApi from './wisefoodRestApi'
 import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
+import { fetchWithDeadline } from '~/utils/requestTimeout'
 
 /**
  * Keeping a guest account, and sharing what it made.
@@ -143,9 +144,10 @@ class SharingApiService {
    */
   async readShare(token: string): Promise<SharedPlan | null> {
     try {
-      const response = await fetch(
+      const response = await fetchWithDeadline(
         `${getWisefoodRestApiUrl()}/shares/public/${encodeURIComponent(token)}`,
-        { headers: { Accept: 'application/json', ...analyticsHeaders() }, referrerPolicy: 'no-referrer' }
+        { headers: { Accept: 'application/json', ...analyticsHeaders() }, referrerPolicy: 'no-referrer' },
+        15_000
       )
       if (!response.ok) return null
       const body = await response.json() as { result?: SharedPlan }

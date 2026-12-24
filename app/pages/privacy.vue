@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
     <main class="max-w-3xl mx-auto px-6 py-12">
       <h1 class="text-3xl font-semibold mb-2">Privacy notice</h1>
-      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-8">Last updated: 27 October 2026</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-8">Last updated: 24 December 2026</p>
 
       <!-- Anything a lawyer must supply is marked, rather than invented. -->
       <div class="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 mb-8 text-sm text-amber-900 dark:text-amber-200">
@@ -141,12 +141,51 @@
       </section>
 
       <section class="space-y-3 mb-10">
+        <h2 class="text-xl font-semibold">
+          Error reports
+        </h2>
+        <p class="leading-7 text-zinc-700 dark:text-zinc-300">
+          When something breaks in your browser, an error report is sent to
+          Sentry (Functional Software, Inc.), the service we use to find and fix
+          faults. A report contains the error itself, the address of the page and
+          of any request that failed — with search terms, filters and identifiers
+          removed — your browser and device type, and a short trail of what led
+          up to it, such as which page was opened and which request failed. It
+          does not contain your name, e-mail address, profile, household,
+          allergies or conversations, and your IP address is not stored with it.
+          Reports are kept in Sentry's EU data region. Retention period:
+          <strong>[TO BE COMPLETED]</strong>.
+        </p>
+        <p class="leading-7 text-zinc-700 dark:text-zinc-300">
+          If you use “Report a problem”, what you write there is sent with the
+          report, together with a name or e-mail address if you choose to give
+          one.
+        </p>
+        <p class="leading-7 text-zinc-700 dark:text-zinc-300">
+          Screen recordings (Sentry “session replay”) are switched off. If the
+          platform team ever switches them on, they will be made only for
+          signed-in people who allow analytics under
+          <NuxtLink
+            to="/my-profile"
+            class="text-primary hover:underline"
+          >
+            Privacy &amp; Data
+          </NuxtLink>
+          — never for guests — and every piece of text, every input field and
+          every image will be hidden in the recording.
+        </p>
+      </section>
+
+      <section class="space-y-3 mb-10">
         <h2 class="text-xl font-semibold">Guest sessions</h2>
         <p class="leading-7 text-zinc-700 dark:text-zinc-300">
           You can use WiseFood without registering. A guest session is a sandbox
           with its own household, isolated from every other user, and it is deleted
           automatically when it expires. You can also erase it immediately with
-          “Erase my data now” in the guest banner.
+          “Erase my data now” in the guest banner; signing out of a guest session
+          erases it too. Either way, what this browser kept about the session —
+          FoodScholar questions and answers, recipe filters and search history —
+          is cleared as well, as it is whenever anyone signs out.
         </p>
       </section>
 
@@ -224,6 +263,11 @@ const inventory = [
     data: 'Model request logs (prompt, response, tokens, cost, latency)',
     why: 'Debugging, cost control and measuring answer quality.',
     removal: 'Held in our observability system, keyed to your member id. These are NOT removed by account deletion today. Retention period and erasure route: [TO BE COMPLETED].'
+  },
+  {
+    data: 'Error reports: the error, page and request addresses without search terms or identifiers, browser and device type',
+    why: 'To find and fix faults. Sent to Sentry; no name, profile, conversation or IP address.',
+    removal: 'Expire at Sentry after the retention period: [TO BE COMPLETED].'
   },
   {
     data: 'Consent record: date, version, IP address, and each purpose you allowed or withdrew',

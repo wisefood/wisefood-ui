@@ -15,7 +15,9 @@
       <GuestBanner />
 
       <UMain class="flex min-h-0 flex-1 flex-col">
-        <slot />
+        <AppErrorBoundary>
+          <slot />
+        </AppErrorBoundary>
       </UMain>
     </div>
   </UApp>

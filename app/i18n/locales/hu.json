@@ -2575,12 +2575,14 @@
     }
   },
   "consent": {
-    "message": "Sütiket használunk, és személyes adatait a WiseFood működtetéséhez kezeljük, valamint azért, hogy tevékenységét a fiókjához rendelve fejleszthessük a szolgáltatást, továbbá – nevek és más azonosító adatok nélkül – beszélgetései alapján teszteljük a WiseFood válaszait. MI-modellek tanítására soha nem használjuk.",
-    "messageGuest": "Sütiket használunk, és személyes adatait a WiseFood szolgáltatás nyújtásához kezeljük, valamint azért, hogy tevékenységét a fiókjához rendelve fejleszthessük a szolgáltatást.",
+    "message": "A WiseFood a szolgáltatás működtetéséhez kezeli személyes adatait. Az alábbi lehetőségek nem kötelezők, és csak akkor érvényesek, ha bejelöli őket; a WiseFood mindkét esetben ugyanúgy működik.",
+    "messageGuest": "A WiseFood a szolgáltatás működtetéséhez kezeli személyes adatait. Az alábbi lehetőség nem kötelező, és csak akkor érvényes, ha bejelöli; a WiseFood mindkét esetben ugyanúgy működik.",
     "privacyPolicy": "Adatvédelmi irányelvek",
     "accept": "Elfogadom",
-    "analyticsNote": "A tevékenység hozzárendelését bármikor kikapcsolhatja a profiljában.",
-    "purposesNote": "A tevékenység hozzárendelését és a kutatási felhasználást a profiljában külön-külön kikapcsolhatja; a WiseFood nélkülük is ugyanúgy működik."
+    "analyticsChoice": "Tevékenységemet a fiókomhoz rendelve rögzítsék, hogy ezzel segítsem a WiseFood fejlesztését",
+    "researchChoice": "Beszélgetéseimet – nevek és más azonosító adatok nélkül – felhasználhatják a WiseFood válaszainak teszteléséhez. MI-modellek tanítására soha.",
+    "analyticsNote": "Ezt bármikor módosíthatja a profiljában.",
+    "purposesNote": "Mindkét választását bármikor módosíthatja a profiljában."
   },
   "featureGate": {
     "loading": "Betöltés...",

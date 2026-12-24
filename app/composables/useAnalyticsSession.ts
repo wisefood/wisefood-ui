@@ -8,6 +8,7 @@ import {
   type StoredSession
 } from '~/utils/analyticsSession'
 import { BACKDROP_CLIENT, isClickmapBackdrop } from '~/utils/clickmapBackdrop'
+import { analyticsAllowed, onAnalyticsAllowedChange } from '~/utils/analyticsConsent'
 
 /**
  * The session id shown in the footer, and the headers that tie a request to it.
@@ -66,9 +67,17 @@ function currentOwner(): string | null {
  *
  * Called on every outbound request, which is what keeps an active session from
  * expiring while someone is plainly still using the page.
+ *
+ * Only for someone who agreed to analytics. Without that there is no session:
+ * nothing is written to `localStorage`, any id left there is removed, and the
+ * request goes out without `X-Client-Session`.
  */
 export function touchAnalyticsSession(): StoredSession | null {
   if (typeof window === 'undefined') return null
+  if (!analyticsAllowed()) {
+    if (current.value !== null || readStored() !== null) resetAnalyticsSession()
+    return null
+  }
   const resolved = resolveSession(
     Date.now(),
     currentOwner(),
@@ -161,6 +170,15 @@ export function resetAnalyticsSession(): void {
   } catch {
     // nothing to do
   }
+}
+
+// A withdrawal ends the session at once rather than at the next request, so
+// the footer stops showing a reference that no longer leads anywhere.
+if (typeof window !== 'undefined') {
+  onAnalyticsAllowedChange((allowed) => {
+    if (allowed) touchAnalyticsSession()
+    else resetAnalyticsSession()
+  })
 }
 
 /** Reactive access, for the footer. */

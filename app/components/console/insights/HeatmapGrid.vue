@@ -47,6 +47,18 @@
     </div>
 
     <UAlert
+      v-if="layout === 'scriptless'"
+      color="neutral"
+      variant="subtle"
+      icon="i-lucide-shield"
+      class="mb-3"
+      title="This page is drawn by scripts, which the click map does not run"
+      description="The page behind the map is loaded without scripts, because its address was
+        reported by a visitor's browser. Pages the server renders still appear; this one does not,
+        so the clicks are drawn on a page-shaped canvas. Open the page in its own tab to compare."
+    />
+
+    <UAlert
       v-if="pageStateDiffers"
       color="info"
       variant="subtle"
@@ -95,12 +107,20 @@
         height, so a click recorded as a fraction of somebody's page lands on
         the same thing here. The frame's name puts the app in backdrop mode:
         it records nothing and offers nothing, it only lays the page out.
+
+        Sandboxed WITHOUT scripts: the address was reported by a browser, so
+        the frame may show a page but never run one. A page the server renders
+        is drawn; one built by scripts stays blank and the map says so (see
+        `onFrameLoad`). Only same-origin paths under the app ever reach
+        `chosen` (`safeBackdropPath`).
       -->
         <iframe
           v-if="showPage && chosen"
           ref="iframe"
           :key="frameKey"
           :src="chosen"
+          sandbox="allow-same-origin"
+          referrerpolicy="no-referrer"
           :name="frameName"
           class="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-white"
           :style="pageStyle"
@@ -283,7 +303,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { HeatmapCell } from '~/services/insightsApi'
-import { backdropFrameName } from '~/utils/clickmapBackdrop'
+import { backdropFrameName, safeBackdropPath } from '~/utils/clickmapBackdrop'
 import { controlName } from '~/utils/labels'
 
 /**
@@ -381,7 +401,12 @@ const widthSource = computed(() =>
     : `a typical ${props.deviceType || 'desktop'} window`
 )
 
-const examples = computed(() => props.examplePaths.filter(Boolean))
+// The app's own base (e.g. `/app/`): a recorded address outside it is not a
+// page of this app, whatever it says.
+const appBase = useRuntimeConfig().app?.baseURL || '/'
+const examples = computed(() =>
+  props.examplePaths.map(path => safeBackdropPath(path, appBase)).filter(Boolean)
+)
 const chosen = ref<string>('')
 const showPage = ref(true)
 const active = ref<string | null>(null)
@@ -400,8 +425,9 @@ watch(
 const pageHeight = ref<number | null>(null)
 /** Where each control was found, keyed by element key. */
 const anchors = ref<Record<string, Anchor>>({})
-/** idle → loading → ready, or unreadable when the frame cannot be measured. */
-const layout = ref<'idle' | 'loading' | 'ready' | 'unreadable'>('idle')
+/** idle → loading → ready; unreadable when the frame cannot be measured;
+ *  scriptless when the page is built by scripts the sandbox does not run. */
+const layout = ref<'idle' | 'loading' | 'ready' | 'unreadable' | 'scriptless'>('idle')
 
 const boxHeight = computed(() => pageHeight.value ?? Math.round(frameWidth.value * FALLBACK_RATIO))
 
@@ -523,6 +549,14 @@ async function onFrameLoad() {
   const doc = frameDocument()
   if (!doc) {
     layout.value = 'unreadable'
+    return
+  }
+  // With scripts off, a client-rendered page is an empty mount point. Waiting
+  // twenty seconds for it to render would show a spinner for nothing.
+  const mount = doc.getElementById('__nuxt')
+  if (!mount || mount.childElementCount === 0) {
+    layout.value = 'scriptless'
+    showPage.value = false
     return
   }
   layout.value = 'loading'

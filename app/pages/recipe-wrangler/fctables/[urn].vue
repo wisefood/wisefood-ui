@@ -74,8 +74,8 @@
             <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300 uppercase">{{ table.language }}</span>
           </div>
           <a
-            v-if="table.url"
-            :href="table.url"
+            v-if="safeHref(table.url)"
+            :href="safeHref(table.url)"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-brandg-400 dark:hover:border-brandg-500 px-3 py-2 rounded-xl transition-colors"
@@ -223,6 +223,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 /**
  * A registered food composition table, for readers.
  *
@@ -233,7 +234,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import fctablesApi from '~/services/fctablesApi'
 import type { FCTable, FCTableStatus } from '~/services/fctablesApi'
 
@@ -255,7 +256,8 @@ useHead(() => ({
 const descriptionHtml = computed(() => {
   if (!table.value?.description) return ''
   const raw = marked(table.value.description, { breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw)
+  // Imported text, possibly model-written: no remote images, safe links only.
+  return sanitizeModelHtml(raw)
 })
 
 /** "12-34" when the range is real, "12" when both ends agree. */

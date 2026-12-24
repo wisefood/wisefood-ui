@@ -9,7 +9,9 @@
     <GuestBanner />
 
     <UMain>
-      <slot />
+      <AppErrorBoundary>
+        <slot />
+      </AppErrorBoundary>
     </UMain>
 
     <USeparator />

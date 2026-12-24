@@ -23,6 +23,7 @@ interface RuntimeConfigWindow extends Window {
     recipeWranglerMode?: string
     sentryDsn?: string
     sentryEnabled?: boolean | string
+    sentryReplay?: boolean | string
     flowsOrgId?: string
     flowsEnvironment?: string
     flowsApiUrl?: string
@@ -83,6 +84,19 @@ export const isSentryEnabled = (): boolean => {
   const runtimeConfig = getWindowRuntimeConfig()
   const config = useRuntimeConfig()
   const value = runtimeConfig?.sentryEnabled ?? config.public.sentryEnabled
+
+  return value === true || value === 'true'
+}
+
+/**
+ * Whether Sentry Session Replay may run at all in this deployment. Off unless
+ * SENTRY_REPLAY_ENABLED=true; even then it starts only with analytics
+ * consent (see plugins/07.sentry-replay.client.ts).
+ */
+export const isSentryReplayEnabled = (): boolean => {
+  const runtimeConfig = getWindowRuntimeConfig()
+  const config = useRuntimeConfig()
+  const value = runtimeConfig?.sentryReplay ?? config.public.sentryReplay
 
   return value === true || value === 'true'
 }

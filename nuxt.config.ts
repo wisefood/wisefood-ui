@@ -1,4 +1,5 @@
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
+import { assertNoCommercialFonts } from './scripts/commercial-fonts-guard.mjs'
 
 const sentryDsn = process.env.NUXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN || ''
 const sentryEnabledSetting = process.env.SENTRY_ENABLED
@@ -41,6 +42,16 @@ export default defineNuxtConfig({
     }
   },
 
+  hooks: {
+    // A build must never publish the commercial TT Commons fonts tried
+    // locally under public/fonts (UI-8): fail it instead. Not in `nuxt dev`,
+    // which publishes nothing.
+    ready(nuxt) {
+      if (nuxt.options.dev) return
+      assertNoCommercialFonts([resolve(nuxt.options.rootDir, nuxt.options.dir.public || 'public')])
+    }
+  },
+
   devtools: {
     enabled: process.env.NUXT_DEVTOOLS === 'true',
 
@@ -65,6 +76,16 @@ export default defineNuxtConfig({
     collections: ['lucide', 'simple-icons'],
     serverBundle: {
       collections: ['lucide', 'simple-icons']
+    },
+    // The static build has no server to answer icon requests, so any icon
+    // not in the client bundle was fetched from api.iconify.design — one
+    // more third party seeing every visitor. Bundle every icon the source
+    // names (the scan reads .ts too: menus and tables name icons there).
+    clientBundle: {
+      scan: {
+        globInclude: ['app/**/*.{vue,ts,js}']
+      },
+      sizeLimitKb: 512
     }
   },
 
@@ -82,6 +103,8 @@ export default defineNuxtConfig({
     public: {
       sentryDsn,
       sentryEnabled: isSentryEnabled,
+      // Session Replay: off unless asked for, and then only with consent.
+      sentryReplay: process.env.SENTRY_REPLAY_ENABLED === 'true',
       keycloakUrl: process.env.VITE_KEYCLOAK_URL,
       keycloakRealm: process.env.VITE_KEYCLOAK_REALM,
       keycloakClientId: process.env.VITE_KEYCLOAK_CLIENT_ID,
@@ -126,16 +149,9 @@ export default defineNuxtConfig({
 
   vite: {
     resolve: {
-         alias: [
-        {
-          find: /^@vueuse\/core$/,
-          replacement: fileURLToPath(new URL('./shims/vueuse-core.ts', import.meta.url))
-        },
-        {
-          find: '#vueuse-core-original',
-          replacement: fileURLToPath(new URL('./node_modules/.pnpm/@vueuse+core@13.9.0_vue@3.5.23_typescript@5.9.3_/node_modules/@vueuse/core/index.mjs', import.meta.url))
-        }
-      ],
+      // No @vueuse/core shim any more: it only re-added `toValue`, which an
+      // older reka-ui imported from @vueuse/core. Nothing installed imports it
+      // from there now, and the shim's hard-coded store path broke on upgrade.
       dedupe: ['vue', '@vueuse/core', '@vueuse/shared']
     },
     define: {

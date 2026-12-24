@@ -369,7 +369,7 @@
                 <h4 class="text-sm font-semibold text-gray-900 dark:text-white">{{ t('foodScholarHome.qa.answer') }}</h4>
                 <UIcon name="i-lucide-loader-2" class="w-3.5 h-3.5 animate-spin text-gray-400 dark:text-zinc-500" />
               </div>
-              <div class="qa-answer-markdown text-sm text-gray-800 dark:text-gray-200 prose prose-sm dark:prose-invert max-w-none" @click="handleMarkdownClick" @mouseover="handleAnswerMouseOver" @mouseout="handleAnswerMouseOut" v-html="renderMarkdown(liveAnswerShown)" />
+              <div class="qa-answer-markdown text-sm text-gray-800 dark:text-gray-200 prose prose-sm dark:prose-invert max-w-none" @click="handleMarkdownClick" @mouseover="handleAnswerMouseOver" @mouseout="handleAnswerMouseOut" v-html="liveAnswerHtml" />
             </div>
 
             <!-- Skeleton only until the first pipeline event arrives (or when the
@@ -1342,7 +1342,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { track } from '~/composables/useTelemetry'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import articlesApi, { type Article } from '~/services/articlesApi'
 import catalogApi, { type CatalogGuide, type CatalogGuideline } from '~/services/catalogApi'
@@ -2395,6 +2395,21 @@ const {
 // under the question, never as text.
 const liveSplit = computed(() => (pendingClaim.value ? splitVerdict(liveAnswer.value) : { verdict: null, body: liveAnswer.value }))
 const liveAnswerShown = computed(() => liveSplit.value.body)
+// The streamed answer re-rendered at most once per frame. Rendering the
+// whole answer (markdown, sanitising, citation anchors) on every token made
+// long answers quadratic.
+const liveAnswerHtml = ref('')
+let liveAnswerFrame: number | null = null
+watch(liveAnswerShown, () => {
+  if (liveAnswerFrame !== null || typeof window === 'undefined') return
+  liveAnswerFrame = requestAnimationFrame(() => {
+    liveAnswerFrame = null
+    liveAnswerHtml.value = renderMarkdown(liveAnswerShown.value)
+  })
+}, { immediate: true })
+onUnmounted(() => {
+  if (liveAnswerFrame !== null) cancelAnimationFrame(liveAnswerFrame)
+})
 const liveVerdict = computed(() => liveSplit.value.verdict)
 // The settled answer replaces a streamed one that the reader has already
 // watched being written: it takes its place without the entrance animations
@@ -3601,7 +3616,8 @@ const renderMarkdown = (text: string): string => {
     gfm: true
   }) as string
 
-  const sanitized = DOMPurify.sanitize(rawHtml)
+  // No remote images, safe links only: see sanitizeModelHtml.
+  const sanitized = sanitizeModelHtml(rawHtml)
   return markGeneralKnowledge(annotateCitationAnchors(sanitized))
 }
 
@@ -3838,16 +3854,6 @@ onUnmounted(() => {
 /* Earlier exchanges of the thread: present but receded — dimmed until the
    reader deliberately engages with them. The sticky gradient above the list
    adds the top fade while scrolling through history. */
-
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap');
-
-@font-face {
-  font-family: 'ClaudeDisplay';
-  src: url('https://assets-proxy.anthropic.com/claude-ai/v2/assets/v1/c66fc489e-C-BHYa_K.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
 
 .font-serif {
   font-family: 'Cormorant Garamond', Georgia, serif;
@@ -4319,7 +4325,7 @@ onUnmounted(() => {
   border-color: var(--color-brandp-300);
   background: rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 0 0 3px var(--color-brandp-400 / 0.12),
+    0 0 0 3px color-mix(in srgb, var(--color-brandp-400) 12%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
@@ -4327,7 +4333,7 @@ onUnmounted(() => {
   border-color: var(--color-brandp-400);
   background: rgba(24, 24, 27, 0.75);
   box-shadow:
-    0 0 0 3px var(--color-brandp-400 / 0.18),
+    0 0 0 3px color-mix(in srgb, var(--color-brandp-400) 18%, transparent),
     0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
