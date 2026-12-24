@@ -1,3 +1,6 @@
+import { resolve } from 'node:path'
+import { assertNoCommercialFonts } from './scripts/commercial-fonts-guard.mjs'
+
 const sentryDsn = process.env.NUXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN || ''
 const sentryEnabledSetting = process.env.SENTRY_ENABLED
 const isDevCommand = process.env.npm_lifecycle_event === 'dev' || process.argv.includes('dev')
@@ -36,6 +39,16 @@ export default defineNuxtConfig({
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       authToken: process.env.SENTRY_AUTH_TOKEN
+    }
+  },
+
+  hooks: {
+    // A build must never publish the commercial TT Commons fonts tried
+    // locally under public/fonts (UI-8): fail it instead. Not in `nuxt dev`,
+    // which publishes nothing.
+    ready(nuxt) {
+      if (nuxt.options.dev) return
+      assertNoCommercialFonts([resolve(nuxt.options.rootDir, nuxt.options.dir.public || 'public')])
     }
   },
 

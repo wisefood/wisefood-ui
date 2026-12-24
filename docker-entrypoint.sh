@@ -68,5 +68,43 @@ echo "Configuration injected into index.html"
 echo "Verifying injection in index.html:"
 grep "runtime-config.js" /usr/share/nginx/html/index.html || echo "Script tag not found!"
 
+# ---------------------------------------------------------------------------
+# nginx configuration: listen port and security headers.
+#
+# Written under /etc/nginx/wisefood, which the image gives to the `nginx`
+# user, so this works with a root master (today) and as uid 101.
+# ---------------------------------------------------------------------------
+NGINX_DIR=/etc/nginx/wisefood
+LISTEN_PORT="${NGINX_LISTEN_PORT:-80}"
+case "$LISTEN_PORT" in
+  ''|*[!0-9]*) echo "NGINX_LISTEN_PORT must be a port number, got '$LISTEN_PORT'" >&2; exit 1 ;;
+esac
+mkdir -p /tmp/nginx
+sed "s/__LISTEN_PORT__/$LISTEN_PORT/" /etc/nginx/nginx.conf.template > "$NGINX_DIR/nginx.conf"
+
+# The policy is built from this deployment's origins and the build's inline
+# script hashes. CSP_REPORT_ONLY=true sends it as Report-Only instead: an
+# escape hatch if a policy change ever blocks something, without a rebuild.
+CSP="$(sh /etc/nginx/build-csp.sh /etc/nginx/csp-script-hashes.txt)"
+CSP_HEADER="Content-Security-Policy"
+if [ "${CSP_REPORT_ONLY:-false}" = "true" ]; then
+  CSP_HEADER="Content-Security-Policy-Report-Only"
+fi
+
+# HSTS is left to the ingress, which terminates TLS and already sends it;
+# a second copy from here would only duplicate the header.
+cat > "$NGINX_DIR/security-headers.conf" << HEADERS
+add_header $CSP_HEADER "$CSP" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()" always;
+HEADERS
+
+echo "Security headers ($CSP_HEADER):"
+cat "$NGINX_DIR/security-headers.conf"
+
+nginx -t -c "$NGINX_DIR/nginx.conf"
+
 # Start nginx
-exec nginx -g "daemon off;"
+exec nginx -c "$NGINX_DIR/nginx.conf" -g "daemon off;"
