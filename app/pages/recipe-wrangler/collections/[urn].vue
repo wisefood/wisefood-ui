@@ -331,7 +331,7 @@
 
 <script setup lang="ts">
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import rcollectionsApi from '~/services/rcollectionsApi'
 import {
   RCOLLECTION_SOURCE_TYPE_LABELS,
@@ -366,7 +366,8 @@ const descriptionExpanded = ref(true)
 const descriptionHtml = computed(() => {
   if (!collection.value?.description) return ''
   const raw = marked(collection.value.description, { breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw)
+  // Imported text, possibly model-written: no remote images, safe links only.
+  return sanitizeModelHtml(raw)
 })
 
 useHead(() => ({

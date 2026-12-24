@@ -626,7 +626,7 @@ import { getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
 import { fetchWithDeadline, SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 
 const { t } = useI18n()
 const { isPhone } = useViewport()
@@ -901,9 +901,8 @@ const renderMarkdown = (text: string): string => {
     gfm: true
   }) as string
 
-  return DOMPurify.sanitize(rawHtml, {
-    ADD_ATTR: ['target'], // Allow target attribute for links
-  })
+  // No remote images, safe links only; links off the site open in a new tab.
+  return sanitizeModelHtml(rawHtml)
 }
 
 // Transform articles to match ArticleCard interface

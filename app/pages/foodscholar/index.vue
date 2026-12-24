@@ -1342,7 +1342,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { track } from '~/composables/useTelemetry'
 import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import articlesApi, { type Article } from '~/services/articlesApi'
 import catalogApi, { type CatalogGuide, type CatalogGuideline } from '~/services/catalogApi'
@@ -3601,7 +3601,8 @@ const renderMarkdown = (text: string): string => {
     gfm: true
   }) as string
 
-  const sanitized = DOMPurify.sanitize(rawHtml)
+  // No remote images, safe links only: see sanitizeModelHtml.
+  const sanitized = sanitizeModelHtml(rawHtml)
   return markGeneralKnowledge(annotateCitationAnchors(sanitized))
 }
 

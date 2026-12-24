@@ -233,7 +233,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import fctablesApi from '~/services/fctablesApi'
 import type { FCTable, FCTableStatus } from '~/services/fctablesApi'
 
@@ -255,7 +255,8 @@ useHead(() => ({
 const descriptionHtml = computed(() => {
   if (!table.value?.description) return ''
   const raw = marked(table.value.description, { breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw)
+  // Imported text, possibly model-written: no remote images, safe links only.
+  return sanitizeModelHtml(raw)
 })
 
 /** "12-34" when the range is real, "12" when both ends agree. */

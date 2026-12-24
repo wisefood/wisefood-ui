@@ -1773,7 +1773,7 @@ import { ref, reactive, computed, nextTick, onBeforeUnmount, onMounted, watch } 
 import { useI18n } from 'vue-i18n'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { marked } from 'marked'
-import DOMPurify from 'dompurify'
+import { sanitizeModelHtml } from '~/utils/markdown'
 import { useFoodChat } from '~/composables/useFoodChat'
 import { useHouseholdStore } from '~/stores/household'
 import { useRecipeStore } from '~/stores/recipe'
@@ -2811,7 +2811,8 @@ function citationChipClass(citation: AttributionCitation): string {
 function renderMarkdown(text: string): string {
   if (!text) return ''
   const raw = marked(text, { breaks: true, gfm: true }) as string
-  return DOMPurify.sanitize(raw)
+  // No remote images, safe links only: see sanitizeModelHtml.
+  return sanitizeModelHtml(raw)
 }
 
 // ── Scroll to bottom ──
