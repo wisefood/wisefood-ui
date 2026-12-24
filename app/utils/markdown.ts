@@ -49,8 +49,9 @@ function getPurifier() {
   instance.addHook('uponSanitizeElement', (node, data) => {
     if (data.tagName !== 'img') return
     const alt = (node as Element).getAttribute?.('alt')?.trim()
-    if (alt && node.parentNode) {
-      node.parentNode.insertBefore(node.ownerDocument.createTextNode(alt), node)
+    const doc = node.ownerDocument
+    if (alt && doc && node.parentNode) {
+      node.parentNode.insertBefore(doc.createTextNode(alt), node)
     }
   })
 
