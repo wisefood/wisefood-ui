@@ -80,6 +80,8 @@ export default defineNuxtConfig({
     public: {
       sentryDsn,
       sentryEnabled: isSentryEnabled,
+      // Session Replay: off unless asked for, and then only with consent.
+      sentryReplay: process.env.SENTRY_REPLAY_ENABLED === 'true',
       keycloakUrl: process.env.VITE_KEYCLOAK_URL,
       keycloakRealm: process.env.VITE_KEYCLOAK_REALM,
       keycloakClientId: process.env.VITE_KEYCLOAK_CLIENT_ID,

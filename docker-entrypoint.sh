@@ -23,6 +23,7 @@ window.__RUNTIME_CONFIG__ = {
   recipeWranglerMode: '${VITE_RECIPE_WRANGLER_MODE}',
   sentryDsn: '${SENTRY_DSN_RUNTIME}',
   sentryEnabled: '${SENTRY_ENABLED_RUNTIME}',
+  sentryReplay: '${SENTRY_REPLAY_ENABLED:-false}',
   flowsOrgId: '${VITE_FLOWS_ORG_ID}',
   flowsEnvironment: '${VITE_FLOWS_ENVIRONMENT}',
   flowsApiUrl: '${VITE_FLOWS_API_URL}',
