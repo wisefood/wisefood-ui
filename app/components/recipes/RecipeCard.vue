@@ -188,7 +188,8 @@ import type { RecipeSearchResult } from '~/services/recipeApi'
 import { getCostLevel } from '~/utils/costCategory'
 import { formatDishTypeLabel, getDishTypeIcon, normalizeDishTypes } from '~/utils/dishTypes'
 import { CUISINE_EMOJI, MOOD_EMOJI, humanizeFacet } from '~/utils/facetPresentation'
-import { getRecipeWranglerMode, getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
+import { getRecipeWranglerMode } from '~/utils/runtimeConfig'
+import { previewUrlFor } from '~/services/imagePreviewApi'
 
 // ============================================================================
 // Props & Emits
@@ -227,27 +228,34 @@ const previewFailed = ref(false)
 // only after THAT fails show the placeholder.
 const CARD_PREVIEW_WIDTH = 480
 
-const previewImageUrl = (url: string): string => {
-  if (getRecipeWranglerMode() === 'local' || (import.meta.dev && getRecipeWranglerMode() !== 'rest')) {
-    return url
-  }
-  return `${getWisefoodRestApiUrl()}/images/preview?src=${encodeURIComponent(url)}&w=${CARD_PREVIEW_WIDTH}`
-}
+const usesPreview = () =>
+  !(getRecipeWranglerMode() === 'local' || (import.meta.dev && getRecipeWranglerMode() !== 'rest'))
 
 // ============================================================================
 // Computed
 // ============================================================================
 const effectiveRecipeId = computed(() => props.recipe.recipe_id || props.recipe.id || '')
-const recipeImageUrl = computed(() => {
+const normalizedImageUrl = computed(() => {
   const imageUrl = String(props.recipe.image_url || '').trim()
-  if (!imageUrl || imageLoadFailed.value) return null
-  const normalized = imageUrl.startsWith('http://')
-    ? `https://${imageUrl.slice('http://'.length)}`
-    : imageUrl
-  if (previewFailed.value || !/^https:\/\//.test(normalized)) {
+  return imageUrl.startsWith('http://') ? `https://${imageUrl.slice('http://'.length)}` : imageUrl
+})
+// The preview needs a signed link now (the gateway no longer serves it to
+// anyone who asks). Signing is batched across the cards on the page and
+// cached; see services/imagePreviewApi.ts. Null while the link is signed.
+const previewUrl = ref<string | null>(null)
+watch(normalizedImageUrl, async (url) => {
+  previewUrl.value = null
+  if (!url || !/^https:\/\//.test(url) || !usesPreview()) return
+  const preview = await previewUrlFor(url, CARD_PREVIEW_WIDTH)
+  if (normalizedImageUrl.value === url) previewUrl.value = preview
+}, { immediate: true })
+const recipeImageUrl = computed(() => {
+  const normalized = normalizedImageUrl.value
+  if (!normalized || imageLoadFailed.value) return null
+  if (previewFailed.value || !/^https:\/\//.test(normalized) || !usesPreview()) {
     return normalized
   }
-  return previewImageUrl(normalized)
+  return previewUrl.value
 })
 const isFavorite = computed(() => effectiveRecipeId.value ? recipeStore.isFavorite(effectiveRecipeId.value) : false)
 const isInCompare = computed(() => effectiveRecipeId.value ? recipeStore.isInCompareList(effectiveRecipeId.value) : false)
