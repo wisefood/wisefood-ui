@@ -652,17 +652,16 @@
         "stillWorking": "Still working this out…",
         "cta": "Improve this recipe",
         "panelTitle": "Improve this recipe",
-        "panelSubtitle": "Pick a goal. We suggest one ingredient swap, or similar recipes that already do better.",
+        "panelSubtitle": "Pick one or more goals. We suggest one ingredient swap, or similar recipes that already do better.",
         "goalLabel": "What should it improve?",
         "goalNutrition": "Healthier",
         "goalSustainability": "Greener",
-        "goalCombined": "Both",
+        "goalCost": "Cheaper",
         "budgetLabel": "Budget",
         "timeLabel": "Time",
         "budget": {
           "any": "No limit",
-          "same": "Keep the same cost",
-          "cheaper": "Make it cheaper"
+          "same": "Keep the same cost"
         },
         "time": {
           "any": "Any time",
@@ -690,7 +689,7 @@
         "oneGoalSustainability": "Lowers the footprint only",
         "costCheck": {
           "same": "Same cost",
-          "lower": "Costs less",
+          "lower": "Costs less per serving",
           "changed": "Cost changes",
           "unknown": "Cost not checked"
         },
@@ -779,7 +778,12 @@
           "addVegetables": "Add a side of mixed vegetables ({grams} g) per serving",
           "addLentils": "Add {grams} g of cooked lentils per serving",
           "lessAmount": "Use about {after} g instead of {before} g"
-        }
+        },
+        "useInstead": "Use {to} instead of {from}",
+        "footprint": "Footprint",
+        "analysisOutdated": "The food data changed since this analysis. Analyse the recipe again.",
+        "analysisUnavailable": "This recipe can't be improved yet.",
+        "analysisLoading": "Working out a better version… this can take up to a minute"
       },
       "sustainability": {
         "label": "Sustainability",
@@ -810,7 +814,66 @@
         "moreTags": "+{n} more",
         "fewerTags": "Show less"
       },
-      "nutritionFootprint": "Nutrition & footprint"
+      "nutritionFootprint": "Nutrition & footprint",
+      "simulate": {
+        "action": "Try a swap",
+        "title": "Try your own swaps",
+        "subtitle": "Change an ingredient and see what happens to the Nutri-Score, nutrients and footprint.",
+        "close": "Close",
+        "loading": "Getting the recipe ready…",
+        "reset": "Reset",
+        "tagMain": "Main ingredient",
+        "tagFootprint": "Biggest footprint",
+        "swap": "Swap",
+        "amount": "Amount",
+        "remove": "Remove",
+        "undo": "Undo",
+        "grams": "Grams",
+        "gramsInstead": "{after} g instead of {before} g",
+        "swapped": "{name}, {weight} g",
+        "removed": "Removed",
+        "searchLabel": "Search a food to use instead of {food}",
+        "searchPlaceholder": "Search foods",
+        "searching": "Searching…",
+        "noFoods": "No matching foods.",
+        "healthier": "Healthier",
+        "greener": "Greener",
+        "oilTip": "For frying, rapeseed oil has less saturated fat than this oil.",
+        "useIt": "Use it",
+        "figuresCaption": "Per-serving figures before and after your changes",
+        "now": "Now",
+        "hint": "Change an ingredient to compare.",
+        "recalculating": "Recalculating…",
+        "worse": "worse",
+        "cost": {
+          "cheaper": "This makes the recipe cheaper.",
+          "same": "The cost stays about the same.",
+          "dearer": "This makes the recipe more expensive."
+        },
+        "addsAllergen": "Adds an allergen: {allergen}",
+        "problemAllergen": "{food}: contains {allergen}, which you avoid",
+        "problemDiet": "{food}: not {diet}",
+        "note": "Some ingredients may be missing or counted twice, so the numbers may be slightly off.",
+        "showFull": "Show the full recipe",
+        "changed": "changed",
+        "originalSteps": "The steps are the original ones; adjust them for your changes.",
+        "errors": {
+          "bad_position": "That line is no longer in the recipe. Reload the page and try again.",
+          "bad_candidate": "That food can't replace this ingredient.",
+          "bad_weight": "Enter the amount in grams, zero or more.",
+          "bad_edit": "A recipe needs at least one ingredient.",
+          "no_active_profile": "This recipe has no nutrition figures for this region yet.",
+          "generic": "This recipe can't be edited yet.",
+          "offline": "Couldn't reach the service. Try again."
+        },
+        "tagHealth": {
+          "saturatedFat": "Most saturated fat",
+          "salt": "Most salt",
+          "sugar": "Most sugar",
+          "energy": "Most energy",
+          "other": "Biggest effect on the Nutri-Score"
+        }
+      }
     },
     "comparePage": {
       "pageTitle": "Compare Recipes - RecipeWrangler",

@@ -210,7 +210,7 @@ const en: HelpContent = {
           body: 'Make a meal healthier or change an ingredient without leaving the plan.',
           steps: [
             'Open the ⋯ menu on a meal ([[foodChatHome.mealCard.menu]]) and choose [[foodChatHome.mealCard.adapt]].',
-            'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
+            'Choose one or more of [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] and [[recipeWrangler.detail.adaptation.goalCost]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
             'Read the suggested changes.',
             'Click [[foodChatHome.adaptModal.save]].'
           ],
@@ -587,11 +587,11 @@ const en: HelpContent = {
           ]
         },
         improve: {
-          title: 'Make it healthier or greener',
-          body: 'Pick a goal: we suggest one ingredient swap, or similar recipes that already do better.',
+          title: 'Make it healthier, greener or cheaper',
+          body: 'Pick one or more goals: we suggest one ingredient swap, or similar recipes that already do better.',
           steps: [
             'Click [[recipeWrangler.detail.adaptation.improve]] next to the ingredients.',
-            'Choose [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] or [[recipeWrangler.detail.adaptation.goalCombined]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
+            'Choose one or more of [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] and [[recipeWrangler.detail.adaptation.goalCost]]; set [[recipeWrangler.detail.adaptation.budgetLabel]] and [[recipeWrangler.detail.adaptation.timeLabel]] if you like.',
             'Read [[recipeWrangler.detail.adaptation.swapsTitle]] and the figures per serving, before and after.',
             'Open [[recipeWrangler.detail.adaptation.showFull]] to read the new ingredients and steps.',
             'Click [[recipeWrangler.detail.adaptation.save]]. Only you see your version, and FoodChat uses it in your plans.'

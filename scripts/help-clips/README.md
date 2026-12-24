@@ -162,7 +162,7 @@ the kitchen picker) and Adapt's suggestions, which come from RecipeWrangler.
   that opens the same page, but adaptations are keyed by `recipe_id`: with
   the catalog id, Improve answers `not_scored` (`no_active_profile`). To check
   a candidate before recording:
-  `GET <rest>/recipewrangler/recipes/<recipe_id>/adaptations?mode=nutrition&region=IE|HU|SI`
+  `GET <rest>/recipewrangler/recipes/<recipe_id>/adaptations?goals=nutrition&region=IE|HU|SI`
   should answer `status: adapted`.
 - Clips that are new to the manifest: `manifest.py` builds a manifest from one
   folder only, so merge the new entries into the live `manifest.json` before

@@ -2,7 +2,7 @@ import type {
   RecipeAdaptation,
   RecipeAdaptationAlternative,
   RecipeAdaptationCost,
-  RecipeAdaptationMode,
+  RecipeAdaptationGoal,
   RecipeAdaptationNote,
   RecipeAdaptationSwap,
   RecipeAdaptationTime
@@ -30,31 +30,47 @@ const capitalise = (text: string): string => text.charAt(0).toLocaleUpperCase() 
 
 /**
  * One sentence per swap, for the headline of an adapted answer. The swap's own
- * `reason` is the sentence; without one, "<line> → <new food>". `benefit.tip`
- * is never used: the backend fills it with raw food-database names.
+ * `reason` is the sentence; without one, the `benefit.swap` pair as "Use <to>
+ * instead of <from>", and only then "<line> → <new food>". `benefit.tip` is
+ * never used: the backend fills it with raw food-database names.
  */
 export const adaptationHeadlines = (
   adaptation: RecipeAdaptation | null | undefined,
   /** The reason in the reader's language, or null to keep the backend's sentence (utils/adaptationReasons). */
-  localise?: (reason: string) => string | null
+  localise: (reason: string) => string | null,
+  /** "Use {to} instead of {from}" in the reader's language. */
+  useInstead: (from: string, to: string) => string
 ): string[] => {
   if (!adaptation) return []
+  const swaps = swapList(adaptation)
+  const pairs = adaptation.benefit?.swap ?? []
+  const sentence = (from: string, to: string) => {
+    if (!from || from.toLocaleLowerCase() === to.toLocaleLowerCase()) return ''
+    return capitalise(useInstead(from, to))
+  }
   const lines: string[] = []
-  for (const swap of swapList(adaptation)) {
+  swaps.forEach((swap, index) => {
     const reason = String(swap.reason ?? '').trim()
     if (reason) {
-      lines.push(capitalise(localise?.(reason) ?? reason))
-      continue
+      lines.push(capitalise(localise(reason) ?? reason))
+      return
+    }
+    // The pairs are matched to the swaps by position, so only when there is one each.
+    const pair = pairs.length === swaps.length ? pairs[index] : null
+    const named = pair ? sentence(String(pair.from || '').trim(), String(pair.to || '').trim()) : ''
+    if (named) {
+      lines.push(named)
+      return
     }
     const from = String(swap.source_line || '').trim()
     const to = String(swap.candidate_label || '').trim()
     if (to) lines.push(from ? `${from} → ${to}` : to)
-  }
+  })
   if (!lines.length) {
-    for (const pair of adaptation.benefit?.swap ?? []) {
+    for (const pair of pairs) {
       const from = String(pair?.from || '').trim()
       const to = String(pair?.to || '').trim()
-      if (to) lines.push(from ? `${from} → ${to}` : to)
+      if (to) lines.push(sentence(from, to) || to)
     }
   }
   return [...new Set(lines)]
@@ -122,20 +138,32 @@ export const buildAdaptedRecipePayload = (
   }
 }
 
+// The order goals are sent, cached and shown in.
+export const ADAPTATION_GOALS: RecipeAdaptationGoal[] = ['nutrition', 'sustainability', 'cost']
+
+export const orderGoals = (goals: RecipeAdaptationGoal[]): RecipeAdaptationGoal[] =>
+  ADAPTATION_GOALS.filter(goal => goals.includes(goal))
+
+/** Turns one goal on or off; the last one stays on. */
+export const toggleGoal = (goals: RecipeAdaptationGoal[], goal: RecipeAdaptationGoal): RecipeAdaptationGoal[] => {
+  if (!goals.includes(goal)) return orderGoals([...goals, goal])
+  return goals.length > 1 ? goals.filter(other => other !== goal) : goals
+}
+
 /**
- * The goal to open with: nutrition for a recipe scoring C, D or E in the
- * region, else combined (an A or B recipe, or one with no grade, has most to
- * gain on both).
+ * The goals to open with: nutrition for a recipe scoring C, D or E in the
+ * region, else nutrition and footprint (an A or B recipe, or one with no
+ * grade, has most to gain on both).
  */
-export const defaultAdaptationGoal = (grade: string | null | undefined): RecipeAdaptationMode =>
-  grade === 'C' || grade === 'D' || grade === 'E' ? 'nutrition' : 'combined'
+export const defaultAdaptationGoals = (grade: string | null | undefined): RecipeAdaptationGoal[] =>
+  grade === 'C' || grade === 'D' || grade === 'E' ? ['nutrition'] : ['nutrition', 'sustainability']
 
 /**
  * One cache key per question asked of the backend. Restrictions are part of
  * it: the same recipe answers differently for a member with an allergy.
  */
 export const adaptationCacheKey = (parts: {
-  goal: RecipeAdaptationMode
+  goals: RecipeAdaptationGoal[]
   cost: RecipeAdaptationCost
   time: RecipeAdaptationTime
   region: string
@@ -143,7 +171,7 @@ export const adaptationCacheKey = (parts: {
   diet: string | null
 }): string =>
   [
-    parts.goal,
+    orderGoals(parts.goals).join('+'),
     parts.cost,
     parts.time,
     parts.region,

@@ -27,7 +27,7 @@
           name="i-lucide-loader-2"
           class="h-4 w-4 animate-spin text-brandg-600 dark:text-brandg-400"
         />
-        {{ ta(pending ? 'stillWorking' : 'loading') }}
+        {{ pending ? ta('stillWorking') : (loadingText || ta('loading')) }}
       </p>
       <p
         v-if="pending"
@@ -56,6 +56,7 @@
         {{ error }}
       </p>
       <UButton
+        v-if="retryable"
         color="neutral"
         variant="outline"
         @click="emit('retry')"
@@ -201,6 +202,12 @@
             class="text-lg font-semibold leading-snug text-zinc-900 dark:text-white"
           >
             {{ line }}
+          </p>
+          <p
+            v-if="adaptation.cost_check === 'lower'"
+            class="text-sm text-zinc-700 dark:text-zinc-200"
+          >
+            {{ ta('costCheck.lower') }}
           </p>
           <p
             v-if="adaptation.reason"
@@ -445,6 +452,10 @@ const props = withDefaults(defineProps<{
   /** Null while nothing has been asked yet. */
   adaptation?: RecipeAdaptation | null
   loading?: boolean
+  /** What to say while loading, when it is not the usual wait. */
+  loadingText?: string
+  /** Whether a failed request is worth asking again. */
+  retryable?: boolean
   /** The backend answered "still working" at least once for this request. */
   pending?: boolean
   error?: string | null
@@ -456,6 +467,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   adaptation: null,
   loading: false,
+  loadingText: '',
+  retryable: true,
   pending: false,
   error: null,
   region: null,
@@ -482,7 +495,11 @@ const headingClass = 'font-claude text-base font-semibold text-zinc-900 dark:tex
 
 // --- Headline -------------------------------------------------------------
 
-const headlines = computed(() => adaptationHeadlines(props.adaptation, reason => localiseReason(reason, t, te)))
+const headlines = computed(() => adaptationHeadlines(
+  props.adaptation,
+  reason => localiseReason(reason, t, te),
+  (from, to) => ta('useInstead', { from, to })
+))
 
 // --- Before and after ---------------------------------------------------
 
@@ -570,6 +587,18 @@ const figureRows = computed(() => {
       better: improved(m.before, m.after, false)
     })
   }
+  // A percentage is all some answers know about the footprint.
+  const co2Pct = props.adaptation?.benefit?.metric?.co2_change_pct
+  if (isNumber(co2Pct) && !rows.some(() => isCo2Metric.value)) {
+    nutrientFigures.push({
+      key: 'footprint',
+      label: ta('footprint'),
+      before: '',
+      after: new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' })
+        .format(co2Pct / 100).replace('-', '−'),
+      better: co2Pct <= -5
+    })
+  }
   return [...rows, ...nutrientFigures]
 })
 
@@ -625,7 +654,7 @@ const metaLine = computed(() => {
   if (oneGoal === 'nutrition' || oneGoal === 'sustainability') {
     out.push(ta(oneGoal === 'nutrition' ? 'oneGoalNutrition' : 'oneGoalSustainability'))
   }
-  if (a.cost_check && ['same', 'lower', 'changed', 'unknown'].includes(a.cost_check)) out.push(ta(`costCheck.${a.cost_check}`))
+  if (a.cost_check && ['same', 'changed', 'unknown'].includes(a.cost_check)) out.push(ta(`costCheck.${a.cost_check}`))
   const flags = a.provenance?.flags
   if (flags?.indicative) out.push(ta('flagIndicative'))
   if (flags?.unreviewed) out.push(ta('flagUnreviewed'))

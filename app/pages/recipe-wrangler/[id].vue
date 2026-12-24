@@ -946,6 +946,19 @@
                     {{ t('recipeWrangler.detail.adaptation.improve') }}
                   </button>
                 </UTooltip>
+                <button
+                  type="button"
+                  :disabled="!adaptAvailable"
+                  data-flows="recipes-detail-simulate"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-9 pointer-coarse:min-h-11 rounded-full text-xs font-medium bg-brandg-50 dark:bg-brandg-900/30 text-brandg-700 dark:text-brandg-300 border border-brandg-200 dark:border-brandg-700 hover:bg-brandg-100 dark:hover:bg-brandg-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="openSimulator"
+                >
+                  <UIcon
+                    name="i-lucide-arrow-left-right"
+                    class="w-3.5 h-3.5"
+                  />
+                  {{ t('recipeWrangler.detail.simulate.action') }}
+                </button>
               </div>
               <!-- Why Improve is off. A disabled button raises no hover, so a
                    tooltip on it was never going to say. -->
@@ -1582,6 +1595,20 @@
       </UModal>
 
       <UModal
+        v-model:open="showSimulator"
+        :title="t('recipeWrangler.detail.simulate.title')"
+        :description="t('recipeWrangler.detail.simulate.subtitle')"
+        :ui="{ content: 'max-w-4xl' }"
+      >
+        <template #content>
+          <RecipeSimulator
+            :simulation="simulation"
+            @close="showSimulator = false"
+          />
+        </template>
+      </UModal>
+
+      <UModal
         v-model:open="showAdaptModal"
         :ui="{ content: 'max-w-2xl' }"
       >
@@ -1598,7 +1625,7 @@
 
             <!-- Goal, budget and time -->
             <RecipesAdaptationControls
-              v-model:goal="adaptGoal"
+              v-model:goals="adaptGoals"
               v-model:cost="adaptCost"
               v-model:time="adaptTime"
               :restrictions="adaptRestrictions ?? undefined"
@@ -1686,6 +1713,8 @@ import type {
 } from '~/services/recipeApi'
 import type { MemberAdaptedRecipe } from '~/services/memberAdaptedRecipesApi'
 import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
+import { useRecipeSimulation } from '~/composables/useRecipeSimulation'
+import RecipeSimulator from '~/components/recipes/simulate/RecipeSimulator.vue'
 import { adaptationHeadlines, adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, formatAdaptGrade } from '~/utils/adaptation'
 import { localiseReason } from '~/utils/adaptationReasons'
 import { getCostLevel } from '~/utils/costCategory'
@@ -1796,12 +1825,24 @@ const substituteTarget = ref<string>('')
 // --- Recipe adaptation (improvement suggestions) ---
 const showAdaptModal = ref(false)
 const {
-  goal: adaptGoal, cost: adaptCost, time: adaptTime, restrictions: adaptRestrictions,
+  goals: adaptGoals, cost: adaptCost, time: adaptTime, restrictions: adaptRestrictions,
   result: adaptResult, loading: adaptLoading, pending: adaptPending, error: adaptError,
   started: adaptStarted, start: startAdaptation, reset: resetAdaptation, retry: retryAdaptation
   // Adaptations are keyed by recipe_id. A page opened by the catalog id (the
   // console's public link) reached the same recipe but got "not assessed".
 } = useRecipeAdaptation({ recipeId: () => recipe.value?.recipe_id || recipeId.value, region: () => selectedRegion.value })
+
+// --- The member's own swaps (/simulate) ---
+const showSimulator = ref(false)
+const simulation = useRecipeSimulation({
+  recipeId: () => recipe.value?.recipe_id || recipeId.value,
+  region: () => selectedRegion.value
+})
+const openSimulator = () => {
+  if (!adaptAvailable.value) return
+  showSimulator.value = true
+  void simulation.start()
+}
 
 // --- Saved adapted recipe (owner-scoped, per household member) ---
 const savedAdaptation = ref<MemberAdaptedRecipe | null>(null)
@@ -2551,6 +2592,8 @@ const loadRecipe = async () => {
     substituteError.value = null
     showAdaptModal.value = false
     resetAdaptation()
+    showSimulator.value = false
+    simulation.clear()
     savedAdaptation.value = null
     adaptSaveError.value = null
 
@@ -2566,7 +2609,7 @@ const loadRecipe = async () => {
       // so the nudge can surface the top one.
       void loadSavedAdaptation()
       if (showImproveNudge.value) {
-        void startAdaptation('nutrition')
+        void startAdaptation(['nutrition'])
       }
       // Below the fold, and neither blocks the recipe: the strip has its own
       // loading state and the table link only decorates a line that already
@@ -2783,7 +2826,7 @@ const adaptAvailable = computed(() =>
 const openAdaptModal = () => {
   if (!adaptAvailable.value) return
   showAdaptModal.value = true
-  if (!adaptStarted.value) void startAdaptation('nutrition')
+  if (!adaptStarted.value) void startAdaptation(['nutrition'])
 }
 
 // --- Improve nudge (low Nutri-Score recipes) ---
@@ -2795,8 +2838,14 @@ const showImproveNudge = computed(() =>
 // raw food-database names), with the grade it would reach when that beats the
 // current one.
 const nudgeTopSuggestion = computed(() => {
-  const result = adaptGoal.value === 'nutrition' ? adaptResult.value : null
-  const headline = result?.status === 'adapted' ? adaptationHeadlines(result, reason => localiseReason(reason, t, te))[0] ?? '' : ''
+  const result = adaptGoals.value.join() === 'nutrition' ? adaptResult.value : null
+  const headline = result?.status === 'adapted'
+    ? adaptationHeadlines(
+      result,
+      reason => localiseReason(reason, t, te),
+      (from, to) => t('recipeWrangler.detail.adaptation.useInstead', { from, to })
+    )[0] ?? ''
+    : ''
   if (!headline) return ''
   const grade = formatAdaptGrade(result?.benefit?.metric?.grade_after)
   if (grade && nutriScoreGrade.value && grade < nutriScoreGrade.value) {

@@ -201,9 +201,17 @@
             class="mt-6"
             data-flows="recipes-analyzer-results"
           >
-            <h3 class="text-lg sm:text-xl font-semibold text-zinc-900 dark:text-white mb-3">
-              Analysis Results: {{ analysisResult.title }}
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-lg sm:text-xl font-semibold text-zinc-900 dark:text-white">
+                Analysis Results: {{ analysisResult.title }}
+              </h3>
+              <!-- Only the new matcher's analyses can be improved; the backend refuses older ones. -->
+              <RecipesAnalysedRecipeImprove
+                v-if="analysisAsReceived?.matching_metadata?.catalogue_release"
+                :analysis="analysisAsReceived"
+                :region="analysisResultRegion ?? analysisRegion"
+              />
+            </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div class="rounded-xl border border-brand-200 dark:border-brand-800 p-3 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-900/20 dark:to-brand-800/20">
                 <p class="text-sm text-brand-700 dark:text-brand-300">Calories / serving</p>
@@ -1046,7 +1054,7 @@
 <script setup lang="ts">
 import { normalizeAllergens } from '~/utils/allergens'
 import { DIETARY_GROUP_TO_DIET_TAG } from '~/utils/dietTags'
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, shallowRef, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { track } from '~/composables/useTelemetry'
 import { useActiveRecipeFilters } from '~/components/recipes/RecipeFilters.vue'
@@ -1130,6 +1138,8 @@ const analysisResult = ref<RecipeProfileResult | null>(null)
 // move ahead of it while a re-run is in flight, so the attribution line reads
 // from here and never claims a table the numbers did not come from.
 const analysisResultRegion = ref<typeof ANALYSIS_REGIONS[number] | null>(null)
+// The same response untouched, for "Improve this recipe" to send back.
+const analysisAsReceived = shallowRef<RecipeProfileResult | null>(null)
 const showCalculationDetails = ref(false)
 const analysisExpandedRow = ref<number | null>(null)
 let autocompleteDebounceTimer: ReturnType<typeof setTimeout> | null = null
@@ -1659,6 +1669,7 @@ const runRecipeAnalysis = async () => {
   try {
     const region = analysisRegion.value
     const result = await recipeApi.analyzeRecipe(analysisInput.value.trim(), region)
+    analysisAsReceived.value = JSON.parse(JSON.stringify(result)) as RecipeProfileResult
     analysisResult.value = result
     analysisResultRegion.value = region
   } catch (err: unknown) {

@@ -213,7 +213,7 @@ const hu: HelpContent = {
           body: 'Tedd egészségesebbé az ételt, vagy cserélj ki egy hozzávalót anélkül, hogy elhagynád a tervet.',
           steps: [
             'Nyisd meg egy étkezés ⋯ menüjét ([[foodChatHome.mealCard.menu]]), és válaszd ezt: [[foodChatHome.mealCard.adapt]].',
-            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] és/vagy [[recipeWrangler.detail.adaptation.goalCost]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Nézd át a javasolt változtatásokat.',
             'Kattints ide: [[foodChatHome.adaptModal.save]].'
           ],
@@ -590,11 +590,11 @@ const hu: HelpContent = {
           ]
         },
         improve: {
-          title: 'Legyen egészségesebb vagy zöldebb',
-          body: 'Válassz célt: egy hozzávalócserét javaslunk, vagy hasonló recepteket, amelyek már most jobbak.',
+          title: 'Legyen egészségesebb, zöldebb vagy olcsóbb',
+          body: 'Válassz egy vagy több célt: egy hozzávalócserét javaslunk, vagy hasonló recepteket, amelyek már most jobbak.',
           steps: [
             'Kattints a hozzávalók mellett: [[recipeWrangler.detail.adaptation.improve]].',
-            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] vagy [[recipeWrangler.detail.adaptation.goalCombined]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
+            'Válassz: [[recipeWrangler.detail.adaptation.goalNutrition]], [[recipeWrangler.detail.adaptation.goalSustainability]] és/vagy [[recipeWrangler.detail.adaptation.goalCost]]; ha szeretnéd, állítsd be: [[recipeWrangler.detail.adaptation.budgetLabel]], [[recipeWrangler.detail.adaptation.timeLabel]].',
             'Olvasd el ezt: [[recipeWrangler.detail.adaptation.swapsTitle]], és az adagonkénti értékeket a változtatás előtt és után.',
             'Nyisd meg: [[recipeWrangler.detail.adaptation.showFull]], és megjelennek az új hozzávalók és lépések.',
             'Kattints ide: [[recipeWrangler.detail.adaptation.save]]. A változatodat csak te látod, és a FoodChat ezt használja a terveidben.'

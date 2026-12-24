@@ -12,7 +12,7 @@
     <div class="space-y-4">
       <!-- Goal, budget and time -->
       <RecipesAdaptationControls
-        v-model:goal="goal"
+        v-model:goals="goals"
         v-model:cost="cost"
         v-model:time="time"
         :restrictions="restrictions ?? undefined"
@@ -147,7 +147,7 @@ import { createReusableTemplate } from '@vueuse/core'
 import recipeApi, { resolveRecipeRegion, type Recipe, type RecipeAdaptation } from '~/services/recipeApi'
 import memberAdaptedRecipesApi from '~/services/memberAdaptedRecipesApi'
 import { useRecipeAdaptation } from '~/composables/useRecipeAdaptation'
-import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, defaultAdaptationGoal } from '~/utils/adaptation'
+import { adaptedRecipeTitle, buildAdaptedRecipePayload, canSaveAdaptation, defaultAdaptationGoals } from '~/utils/adaptation'
 import { getNutriScoreGrade } from '~/utils/nutriScore'
 import { useHouseholdStore } from '~/stores/household'
 
@@ -204,20 +204,20 @@ const region = computed(() => resolveRecipeRegion(householdStore.currentHousehol
 
 // The same asking, caching and cancelling as the recipe page's panel.
 const {
-  goal, cost, time, restrictions, result, loading, pending, error, started, start, retry
+  goals, cost, time, restrictions, result, loading, pending, error, started, start, retry
 } = useRecipeAdaptation({
   recipeId: () => props.recipeId,
   region: () => region.value
 })
 
-watch([goal, cost, time], () => {
+watch([goals, cost, time], () => {
   saveError.value = null
 })
 
 onMounted(async () => {
   // The recipe is the title and picture of the saved record, and its Nutri-Score
-  // decides which goal to open with. A failure to load it must not hide the
-  // suggestion, so the goal then falls back to the one for an unknown grade.
+  // decides which goals to open with. A failure to load it must not hide the
+  // suggestion, so the goals then fall back to those for an unknown grade.
   try {
     recipe.value = await recipeApi.getRecipe(props.recipeId, { region: region.value })
   } catch {
@@ -226,7 +226,7 @@ onMounted(async () => {
   const grade = getNutriScoreGrade(
     recipe.value?.nutri_score_label ?? recipe.value?.nutri_score_raw ?? recipe.value?.nutri_score
   )
-  await start(defaultAdaptationGoal(grade))
+  await start(defaultAdaptationGoals(grade))
 })
 
 // Same payload as the RecipeWrangler detail page, so both entry points
