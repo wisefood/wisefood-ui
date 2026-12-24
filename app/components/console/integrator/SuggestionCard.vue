@@ -41,8 +41,8 @@
           {{ suggestion.title }}
         </p>
         <a
-          v-if="suggestion.source_url"
-          :href="suggestion.source_url"
+          v-if="safeHref(suggestion.source_url)"
+          :href="safeHref(suggestion.source_url)"
           target="_blank"
           rel="noopener noreferrer"
           class="mt-0.5 block truncate font-mono text-[0.6875rem] text-brand-600 hover:underline dark:text-brand-300"
@@ -102,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { computed, ref } from 'vue'
 import integratorApi, { failureText, type SourceSuggestion } from '~/services/integratorApi'
 import { KIND_SHORT, LICENCE_STATE, licenceState } from '~/utils/integratorSources'

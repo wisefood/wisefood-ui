@@ -441,8 +441,8 @@
                       <div v-if="msg.attribution.citations?.length" class="mt-1.5 flex flex-wrap gap-1">
                         <template v-for="(citation, cIdx) in msg.attribution.citations" :key="cIdx">
                           <NuxtLink
-                            v-if="citation.url"
-                            :to="citation.url"
+                            v-if="safeLink(citation.url)"
+                            :to="safeLink(citation.url)"
                             :class="['px-2 py-0.5 text-[0.625rem] rounded-full border transition-colors hover:underline', citationChipClass(citation)]"
                             :title="citation.title"
                           >
@@ -460,8 +460,8 @@
 
                       <!-- Learn more link -->
                       <NuxtLink
-                        v-if="msg.attribution.learn_more_url"
-                        :to="msg.attribution.learn_more_url"
+                        v-if="safeLink(msg.attribution.learn_more_url)"
+                        :to="safeLink(msg.attribution.learn_more_url)"
                         class="mt-1.5 inline-flex items-center gap-1 text-[0.6875rem] text-brandp-500 dark:text-brandp-400 hover:text-brandp-600 dark:hover:text-brandp-300 hover:underline transition-colors"
                       >
                         {{ t('foodChatHome.chat.attribution.learnMore') }}
@@ -1769,6 +1769,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeLink } from '~/utils/safeHref'
 import { ref, reactive, computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { DropdownMenuItem } from '@nuxt/ui'

@@ -34,8 +34,8 @@
           {{ proposal.title }}
         </h3>
         <a
-          v-if="proposal.source_url"
-          :href="proposal.source_url"
+          v-if="safeHref(proposal.source_url)"
+          :href="safeHref(proposal.source_url)"
           target="_blank"
           rel="noopener noreferrer"
           class="mt-0.5 block truncate font-mono text-[0.6875rem] text-brand-600 hover:underline dark:text-brand-300"
@@ -240,6 +240,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { computed, ref } from 'vue'
 import type { Proposal } from '~/services/integratorApi'
 import {

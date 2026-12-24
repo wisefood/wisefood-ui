@@ -92,8 +92,8 @@
             <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ formatSourceType(collection.source_type) }}</span>
           </div>
           <a
-            v-if="collection.url"
-            :href="collection.url"
+            v-if="safeHref(collection.url)"
+            :href="safeHref(collection.url)"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-brandg-400 dark:hover:border-brandg-500 px-3 py-2 rounded-xl transition-colors"
@@ -330,6 +330,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { marked } from 'marked'
 import { sanitizeModelHtml } from '~/utils/markdown'
 import rcollectionsApi from '~/services/rcollectionsApi'

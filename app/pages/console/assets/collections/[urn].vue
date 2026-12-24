@@ -45,11 +45,11 @@
         />
         <div class="flex shrink-0 items-center gap-2">
           <UButton
-            v-if="collection.url"
+            v-if="safeHref(collection.url)"
             color="neutral"
             variant="ghost"
             icon="i-lucide-external-link"
-            :to="collection.url"
+            :to="safeHref(collection.url)"
             target="_blank"
           >
             Source
@@ -302,6 +302,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { computed, onMounted, reactive, ref } from 'vue'
 import rcollectionsApi, { RCOLLECTION_SOURCE_TYPE_OPTIONS, type RecipeCollection } from '~/services/rcollectionsApi'
 import { apiErrorMessage } from '~/utils/apiErrorMessage'

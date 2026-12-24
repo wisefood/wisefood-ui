@@ -45,11 +45,11 @@
         />
         <div class="flex shrink-0 items-center gap-2">
           <UButton
-            v-if="table.url"
+            v-if="safeHref(table.url)"
             color="neutral"
             variant="ghost"
             icon="i-lucide-external-link"
-            :to="table.url"
+            :to="safeHref(table.url)"
             target="_blank"
           >
             Source
@@ -309,6 +309,7 @@
 </template>
 
 <script setup lang="ts">
+import { safeHref } from '~/utils/safeHref'
 import { computed, onMounted, reactive, ref } from 'vue'
 import fctablesApi, { type FCTable } from '~/services/fctablesApi'
 import { assetSectionBreadcrumb, recordCrumb } from '~/utils/consoleBreadcrumbs'
