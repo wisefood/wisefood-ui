@@ -1,5 +1,5 @@
 import wisefoodRestApi from './wisefoodRestApi'
-import { SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
+import { requestTimeoutError, SLOW_REQUEST_TIMEOUT_MS } from '~/utils/requestTimeout'
 
 export type QaRetriever = 'rag' | 'linearrag'
 
@@ -331,15 +331,45 @@ class FoodScholarApiService {
    * Streaming ask: yields the agentic pipeline's SSE events as they arrive —
    * `step` (reasoning steps), `stage.*` (detail), `answer_delta` (answer
    * tokens), `citations`, and a terminal `done` / `clarification` / `error`.
+   *
+   * Ends, and closes the connection, when `options.signal` aborts (a new
+   * question, the page going away), when nothing arrives for
+   * `options.idleTimeoutMs` (a stalled pipeline: 408 TIMEOUT), and when the
+   * caller stops reading early. It used to run until the server hung up.
    */
-  async* askQuestionStream(payload: QaAskRequest): AsyncGenerator<QaStreamEvent> {
-    const response = await wisefoodRestApi.postStream(`${this.basePath}/ask/stream`, payload)
-    const reader = response.body!.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
+  async* askQuestionStream(
+    payload: QaAskRequest,
+    options: { signal?: AbortSignal, idleTimeoutMs?: number } = {}
+  ): AsyncGenerator<QaStreamEvent> {
+    const idleTimeoutMs = options.idleTimeoutMs ?? 60_000
+    const controller = new AbortController()
+    const onCallerAbort = () => controller.abort(options.signal?.reason)
+    if (options.signal?.aborted) controller.abort(options.signal.reason)
+    else options.signal?.addEventListener('abort', onCallerAbort, { once: true })
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null
+    let idleFired = false
+    const armIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer)
+      idleTimer = setTimeout(() => {
+        idleFired = true
+        controller.abort()
+      }, idleTimeoutMs)
+    }
+
+    let finished = false
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
     try {
+      armIdle()
+      const response = await wisefoodRestApi.postStream(`${this.basePath}/ask/stream`, payload, {
+        signal: controller.signal
+      })
+      reader = response.body!.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
       for (;;) {
         const { done, value } = await reader.read()
+        armIdle()
         if (done) break
         buffer += decoder.decode(value, { stream: true })
         let frameEnd = buffer.indexOf('\n\n')
@@ -352,9 +382,17 @@ class FoodScholarApiService {
         }
       }
       const tail = parseSseFrame(buffer)
+      finished = true
       if (tail) yield tail
+    } catch (error) {
+      if (idleFired) throw requestTimeoutError(idleTimeoutMs)
+      throw error
     } finally {
-      reader.releaseLock()
+      if (idleTimer) clearTimeout(idleTimer)
+      options.signal?.removeEventListener('abort', onCallerAbort)
+      // Stopped early (an answer's `done`, an error, a cancel): hang up.
+      if (!finished) controller.abort()
+      reader?.releaseLock()
     }
   }
 
