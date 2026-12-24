@@ -111,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import { openPendingTab } from '~/utils/download'
 import { ref } from 'vue'
 import type { CatalogArtifact } from '~/services/catalogApi'
 import {
@@ -207,18 +208,13 @@ async function fetchArtifactResponse(artifact: CatalogArtifact) {
 }
 
 async function openArtifact(artifact: CatalogArtifact) {
-  const popup = window.open('', '_blank', 'noopener,noreferrer')
+  const popup = openPendingTab()
   openingArtifactId.value = artifact.id
   errorMessage.value = null
 
   try {
     if (hasS3Backing(artifact)) {
-      const url = await getArtifactPresignedUrl(artifact)
-      if (popup) {
-        popup.location.href = url
-      } else {
-        window.open(url, '_blank', 'noopener,noreferrer')
-      }
+      popup.go(await getArtifactPresignedUrl(artifact))
       return
     }
 
@@ -230,17 +226,13 @@ async function openArtifact(artifact: CatalogArtifact) {
     const blob = await response.blob()
     const objectUrl = URL.createObjectURL(blob)
 
-    if (popup) {
-      popup.location.href = objectUrl
-    } else {
-      window.open(objectUrl, '_blank', 'noopener,noreferrer')
-    }
+    popup.go(objectUrl)
 
     window.setTimeout(() => {
       URL.revokeObjectURL(objectUrl)
     }, 60_000)
   } catch (error) {
-    popup?.close()
+    popup.close()
     console.error('[GuideArtifactList] Failed to open artifact:', error)
     errorMessage.value = 'The selected artifact could not be opened right now.'
   } finally {
