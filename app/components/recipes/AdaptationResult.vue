@@ -491,7 +491,7 @@ const formatNum = (value: number, digits = 2) =>
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
 
-const headingClass = 'font-claude text-base font-semibold text-zinc-900 dark:text-white'
+const headingClass = 'text-base font-semibold text-zinc-900 dark:text-white'
 
 // --- Headline -------------------------------------------------------------
 

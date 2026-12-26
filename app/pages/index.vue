@@ -518,7 +518,7 @@
               </div>
             </div>
             <h3 class="text-xl sm:text-2xl font-light text-white mb-3 tracking-tight">
-              <span class="font-serif italic text-white/50 mr-2">0{{ index + 1 }}</span>
+              <span class="text-white/50 mr-2 tabular-nums">0{{ index + 1 }}</span>
               {{ t(`manifesto.points.${point.key}.title`) }}
             </h3>
             <p class="text-base text-white/65 font-light leading-relaxed">
@@ -584,7 +584,7 @@
           >
             <div class="relative flex items-center justify-center md:justify-start gap-4 mb-6">
               <div class="relative inline-flex items-center justify-center w-20 h-20 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-                <span class="font-serif italic text-5xl text-brandg-600 dark:text-brandg-400 leading-none">
+                <span class="text-4xl font-light text-brandg-600 dark:text-brandg-400 leading-none tabular-nums">
                   {{ index + 1 }}
                 </span>
               </div>
@@ -836,10 +836,6 @@ onUnmounted(() => {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }

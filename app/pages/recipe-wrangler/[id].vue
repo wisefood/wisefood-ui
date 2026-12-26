@@ -491,7 +491,7 @@
             class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 lg:p-10 border border-zinc-200 dark:border-zinc-700 shadow-lg"
           >
             <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
-              <h2 class="text-xl font-claude text-zinc-900 dark:text-white flex items-center gap-3">
+              <h2 class="text-xl font-serif text-zinc-900 dark:text-white flex items-center gap-3">
                 <UIcon
                   name="i-lucide-activity"
                   class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
@@ -853,7 +853,7 @@
 
           <!-- Instructions -->
           <section class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 lg:p-10 border border-zinc-200 dark:border-zinc-700 shadow-lg">
-            <h2 class="text-xl font-claude text-zinc-900 dark:text-white mb-8 flex items-center gap-3">
+            <h2 class="text-xl font-serif text-zinc-900 dark:text-white mb-8 flex items-center gap-3">
               <UIcon
                 name="i-lucide-chef-hat"
                 class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
@@ -909,7 +909,7 @@
           <!-- Ingredients -->
           <section class="bg-white dark:bg-zinc-800 rounded-3xl p-5 sm:p-8 border border-zinc-200 dark:border-zinc-700 shadow-lg lg:sticky lg:top-24 z-0">
             <div class="mb-6 sm:mb-8 flex flex-wrap items-center justify-between gap-3">
-              <h2 class="text-xl font-claude text-zinc-900 dark:text-white flex items-center gap-3">
+              <h2 class="text-xl font-serif text-zinc-900 dark:text-white flex items-center gap-3">
                 <UIcon
                   name="i-lucide-shopping-basket"
                   class="w-7 h-7 text-brandg-600 dark:text-brandg-400"
@@ -1615,7 +1615,7 @@
         <template #content>
           <div class="p-6 sm:p-7 bg-white dark:bg-zinc-900 max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <div class="mb-5">
-              <h3 class="text-2xl font-claude text-zinc-900 dark:text-white">
+              <h3 class="text-2xl font-serif text-zinc-900 dark:text-white">
                 {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
               </h3>
               <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
@@ -3051,14 +3051,3 @@ onMounted(async () => {
   loadRecipe()
 })
 </script>
-
-<style scoped>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.font-claude {
-  font-family: 'ClaudeDisplay', 'Cormorant Garamond', Georgia, serif;
-  font-weight: normal;
-}
-</style>

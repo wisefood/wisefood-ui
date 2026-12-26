@@ -46,6 +46,18 @@ body {
   font-family: inherit;
 }
 
+/* The display face, Cormorant Garamond, is for titles only: page titles,
+   section headings and hero headings, about 24px and up. Everything else
+   (messages, notices, empty states, tips, quotes, answers, buttons, labels,
+   captions, subtitles) stays in Quicksand, and so does every number:
+   Cormorant's old-style figures sink below the line.
+   This is the one definition. It is unlayered on purpose: Tailwind's own
+   `font-serif` utility sits in a layer, so the reset above would win over it
+   and the title would fall back to Quicksand. */
+.font-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
 @theme static {
   /* The earth pair above is deliberately not a theme token. Twenty-odd pages
      carry `from-earth-1 … to-earth-2` on their root, and registering it once

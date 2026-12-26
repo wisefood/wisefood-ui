@@ -27,7 +27,7 @@
       >
         <div class="w-full max-w-2xl lg:max-w-3xl my-auto">
           <div class="mb-10 text-center">
-            <h2 class="text-3xl font-claude text-gray-900 dark:text-white mb-2 inline-flex items-center justify-center gap-2 flex-wrap">
+            <h2 class="text-3xl font-serif text-gray-900 dark:text-white mb-2 inline-flex items-center justify-center gap-2 flex-wrap">
               <img ref="figImgRef" src="/fig.png" alt="" aria-hidden="true" class="fig-mark inline-block h-[1.2em] w-auto align-[-0.05em] select-none cursor-pointer" draggable="false" @load="onFigLoad" @mouseenter="replayFigTilt" :class="{ 'fig-mark--animate': figLoaded }" />
               <span>{{ qaHeading }}</span>
             </h2>
@@ -856,7 +856,7 @@
                 <div class="grainient-intro__mesh" />
                 <div class="grainient-intro__grain" />
               </div>
-              <h2 class="relative text-3xl sm:text-4xl font-claude text-gray-900 dark:text-white leading-tight mb-4">
+              <h2 class="relative text-3xl sm:text-4xl font-serif text-gray-900 dark:text-white leading-tight mb-4">
                 Access the science of human nutrition
               </h2>
               <p class="relative text-sm text-gray-500 dark:text-zinc-400 leading-relaxed max-w-3xl mb-6">
@@ -1006,7 +1006,7 @@
                 </div>
                 <div>
                   <p class="text-base font-semibold text-gray-900 dark:text-white">Hierarchy</p>
-                  <p class="font-claude text-sm text-gray-400 dark:text-zinc-500">Browse by theme</p>
+                  <p class="text-sm text-gray-400 dark:text-zinc-500">Browse by theme</p>
                 </div>
                 <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 text-gray-300 dark:text-zinc-600 ml-2 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
               </NuxtLink>
@@ -1020,7 +1020,7 @@
                 </div>
                 <div>
                   <p class="text-base font-semibold text-gray-900 dark:text-white">Articles</p>
-                  <p class="font-claude text-sm text-gray-400 dark:text-zinc-500">Browse by topic</p>
+                  <p class="text-sm text-gray-400 dark:text-zinc-500">Browse by topic</p>
                 </div>
                 <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 text-gray-300 dark:text-zinc-600 ml-2 group-hover:text-brand-500 group-hover:translate-x-0.5 transition-all" />
               </NuxtLink>
@@ -1034,7 +1034,7 @@
                 </div>
                 <div>
                   <p class="text-base font-semibold text-gray-900 dark:text-white">Dietary Guides</p>
-                  <p class="font-claude text-sm text-gray-400 dark:text-zinc-500">Official dietary rules</p>
+                  <p class="text-sm text-gray-400 dark:text-zinc-500">Official dietary rules</p>
                 </div>
                 <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 text-gray-300 dark:text-zinc-600 ml-2 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
               </NuxtLink>
@@ -1048,7 +1048,7 @@
                 </div>
                 <div>
                   <p class="text-base font-semibold text-gray-900 dark:text-white">Textbooks</p>
-                  <p class="font-claude text-sm text-gray-400 dark:text-zinc-500">Academic reference</p>
+                  <p class="text-sm text-gray-400 dark:text-zinc-500">Academic reference</p>
                 </div>
                 <UIcon name="i-lucide-arrow-right" class="w-3.5 h-3.5 text-gray-300 dark:text-zinc-600 ml-2 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
               </NuxtLink>
@@ -1060,7 +1060,7 @@
             <div class="flex items-center justify-between gap-4 mb-4">
               <div>
                 <p class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-zinc-500">Articles</p>
-                <h2 class="font-claude text-2xl text-gray-900 dark:text-white">Browse articles</h2>
+                <h2 class="font-serif text-2xl text-gray-900 dark:text-white">Browse articles</h2>
               </div>
               <NuxtLink
                 :to="librarySeeAllTo || '/foodscholar/catalog'"
@@ -1199,7 +1199,7 @@
             <div class="flex items-start justify-between gap-6 mb-6">
               <div>
                 <p class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-zinc-500">Explore</p>
-                <h2 class="font-claude text-2xl text-gray-900 dark:text-white">Dietary guides by region</h2>
+                <h2 class="font-serif text-2xl text-gray-900 dark:text-white">Dietary guides by region</h2>
                 <p class="mt-1 text-sm text-gray-400 dark:text-zinc-500">Click a region to open its official guides →</p>
               </div>
               <NuxtLink
@@ -1280,7 +1280,7 @@
             <div class="flex items-center justify-between gap-4 mb-6">
               <div>
                 <p class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-gray-400 dark:text-zinc-500">Textbooks</p>
-                <h2 class="font-claude text-2xl text-gray-900 dark:text-white">Academic reference</h2>
+                <h2 class="font-serif text-2xl text-gray-900 dark:text-white">Academic reference</h2>
               </div>
               <NuxtLink
                 to="/foodscholar/textbooks"
@@ -3860,15 +3860,6 @@ onUnmounted(() => {
 /* Earlier exchanges of the thread: present but receded — dimmed until the
    reader deliberately engages with them. The sticky gradient above the list
    adds the top fade while scrolling through history. */
-
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.font-claude {
-  font-family: 'ClaudeDisplay', 'Cormorant Garamond', Georgia, serif;
-  font-weight: normal;
-}
 
 .scroll-fade-in {
   opacity: 0;

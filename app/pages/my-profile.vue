@@ -2492,10 +2492,6 @@ async function deleteAccount() {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 /* On a touch screen the chip's × stays a 12px glyph, but a finger gets a
    44px-tall strip behind it: up and down into the row gap and right across
    the chip's own padding, never left into the food name or onto the

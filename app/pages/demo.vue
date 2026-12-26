@@ -181,10 +181,6 @@ onUnmounted(() => {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }

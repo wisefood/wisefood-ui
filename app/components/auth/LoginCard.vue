@@ -256,9 +256,3 @@ const handleGuestLogin = async () => {
   }
 }
 </script>
-
-<style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-</style>

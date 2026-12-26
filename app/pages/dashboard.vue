@@ -151,11 +151,11 @@
                   <NuxtLink
                     v-if="activeInsightArticleTarget"
                     :to="activeInsightArticleTarget"
-                    class="font-claude text-gray-700 dark:text-gray-200 leading-relaxed insight-text-clamp insight-tip-emphasis hover:underline underline-offset-4"
+                    class="text-gray-700 dark:text-gray-200 leading-relaxed insight-text-clamp insight-tip-emphasis hover:underline underline-offset-4"
                   >
                     {{ activeInsight.text }}
                   </NuxtLink>
-                  <p v-else class="font-claude text-gray-700 dark:text-gray-200 leading-relaxed insight-text-clamp insight-tip-emphasis">
+                  <p v-else class="text-gray-700 dark:text-gray-200 leading-relaxed insight-text-clamp insight-tip-emphasis">
                     {{ activeInsight.text }}
                   </p>
                 </div>
@@ -1214,15 +1214,6 @@ onUnmounted(() => {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.font-claude {
-  font-family: 'ClaudeDisplay', 'Cormorant Garamond', Georgia, serif;
-  font-weight: normal;
-}
-
 .scroll-fade-in {
   opacity: 0;
   transform: translateY(40px);
@@ -1257,9 +1248,11 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+/* A tip is a sentence, not a title: Quicksand, like the rest of the copy
+   (main.css keeps the display face for titles). 1.0625rem Quicksand is about
+   the size 1.2rem Cormorant read at. */
 .insight-tip-emphasis {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.2rem;
+  font-size: 1.0625rem;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
