@@ -2391,6 +2391,14 @@ const {
   reset: resetStream
 } = useFoodScholarQaStream()
 
+/**
+ * The exchange in flight is a claim check: shown as "You checked", with a verdict row.
+ * Declared here, before `liveSplit`: the watch on `liveAnswerShown` below reads
+ * it while the page sets up, and a `const` read before its line throws
+ * ("Cannot access … before initialization"), which took the whole page down.
+ */
+const pendingClaim = ref(false)
+
 // A claim's answer opens with its verdict line: shown as the verdict row
 // under the question, never as text.
 const liveSplit = computed(() => (pendingClaim.value ? splitVerdict(liveAnswer.value) : { verdict: null, body: liveAnswer.value }))
@@ -2468,8 +2476,6 @@ const handleMemoryDecision = async (suggestion: QaMemorySuggestion, decision: 'a
 const pendingClarification = ref<QaClarification | null>(null)
 const qaThreadId = ref<string | null>(null)
 const pendingQuestion = ref<string>('')
-/** The exchange in flight is a claim check: shown as "You checked", with a verdict row. */
-const pendingClaim = ref(false)
 const pendingPayload = ref<QaAskRequest | null>(null)
 const clarificationSelectedValues = ref<string[]>([])
 // number when the clarification input is type="number" (v-model coerces)
