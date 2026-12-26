@@ -2,6 +2,8 @@ import { useAuthStore } from '~/stores/auth'
 import { TokenRefreshUnavailableError } from '~/services/keycloak'
 import { analyticsHeaders } from '~/composables/useAnalyticsSession'
 import { getRecipeWranglerMode, getWisefoodApiUrl, getWisefoodRestApiUrl } from '~/utils/runtimeConfig'
+import wisefoodRestApi from '~/services/wisefoodRestApi'
+import { readSse, type SseEvent } from '~/utils/sseStream'
 
 /** Waits `ms`, or throws as soon as `signal` aborts. */
 const sleepUnlessAborted = (ms: number, signal?: AbortSignal): Promise<void> =>
@@ -350,6 +352,40 @@ export interface RecipeResponse {
   success: boolean
   result: Recipe
 }
+
+/** One line of the streamed search's progress; sent twice, running then done. */
+export interface RecipeSearchStep {
+  id: string
+  status: 'running' | 'done' | 'skipped'
+  kind?: string
+  /** i18n key for the line, chosen by the server. */
+  label_key?: string
+  count?: number
+  /** Recipes in the collection being searched. */
+  catalog?: number
+  /** What the question was read as, in the filters' own vocabularies. */
+  understood?: {
+    title?: string | null
+    diet?: string[]
+    dish_types?: string[]
+    ingredients?: string[]
+    excluded?: string[]
+    cuisines?: string[]
+    moods?: string[]
+    max_minutes?: number | null
+    min_servings?: number | null
+  }
+  /** The person's needs the search is keeping to. */
+  needs?: { allergens?: number, diets?: string[], excluded_ingredients?: number }
+  cached?: boolean
+}
+
+export type RecipeSearchStreamEvent
+  = | { type: 'step', step: RecipeSearchStep }
+    | { type: 'results', result: RecipeParamSearchResult }
+    | { type: 'error', code: string, status?: number, retryable: boolean }
+    /** This server has no streaming search; the plain one is answering. */
+    | { type: 'fallback' }
 
 export interface RecipeSearchResponse {
   help: string
@@ -892,7 +928,15 @@ type RecipeApiTransport = 'local-proxy' | 'wisefood-rest'
 // RecipeWrangler API Service
 // ============================================================================
 
+/** A stream that goes quiet this long has stalled; the server keeps-alive every 10 s. */
+const SEARCH_STREAM_IDLE_TIMEOUT = 30000
+
 class RecipeApiService {
+  /** Turned off for the session by a gateway or backend without the route. */
+  private searchStreamSupported = true
+  /** The question whose stream failed: asking it again uses the plain search. */
+  private failedStreamQuestion: string | null = null
+
   private readonly localBasePath = '/recipes'
   private readonly restBasePath = '/recipewrangler/recipes'
 
@@ -1216,6 +1260,103 @@ class RecipeApiService {
     } catch (error) {
       throw this.handleError(error, 'Failed to search recipes')
     }
+  }
+
+  /**
+   * `searchRecipes` for a typed question, reporting each stage as it happens.
+   *
+   * Errors before the stream opens are thrown as `searchRecipes` throws them.
+   * After that the server reports them as an `error` event; a dropped
+   * connection becomes one here. There is no reconnect: it would run, and
+   * charge for, the search again. Retrying a question whose stream failed,
+   * and a gateway too busy to open one (503, 504), use the plain search.
+   */
+  async* searchRecipesStream(
+    params: RecipeSearchParams,
+    options: { signal?: AbortSignal } = {}
+  ): AsyncGenerator<RecipeSearchStreamEvent> {
+    const question = String(params.question || '').trim()
+    const retrying = question === this.failedStreamQuestion
+    this.failedStreamQuestion = null
+    if (question && this.searchStreamSupported && !retrying) {
+      const body = { ...params, question }
+      let opened = false
+      try {
+        const frames = readSse(async (signal) => {
+          const response = await this.openSearchStream(body, signal)
+          opened = true
+          return response
+        }, { signal: options.signal, idleTimeoutMs: SEARCH_STREAM_IDLE_TIMEOUT })
+
+        let answered = false
+        for await (const frame of frames) {
+          const event = this.toSearchStreamEvent(frame)
+          if (!event) continue
+          if (event.type === 'error') this.failedStreamQuestion = question
+          yield event
+          if (event.type === 'error') return
+          if (event.type === 'results') answered = true
+        }
+        if (!answered) {
+          this.failedStreamQuestion = question
+          yield { type: 'error', code: 'connection', retryable: true }
+        }
+        return
+      } catch (error) {
+        if (options.signal?.aborted) throw error
+        const { status, code } = error as RecipeRequestErrorLike
+        if (!opened && (status === 404 || status === 405)) {
+          this.searchStreamSupported = false
+        } else if (code === 'TIMEOUT') {
+          this.failedStreamQuestion = question
+          yield { type: 'error', code: 'timeout', status: 408, retryable: true }
+          return
+        } else if (opened) {
+          this.failedStreamQuestion = question
+          yield { type: 'error', code: 'connection', retryable: true }
+          return
+        } else if (status !== 503 && status !== 504) {
+          throw this.handleError(error, 'Failed to search recipes')
+        }
+      }
+    }
+
+    yield { type: 'fallback' }
+    yield { type: 'results', result: await this.searchRecipes(params) }
+  }
+
+  private toSearchStreamEvent({ event, data }: SseEvent): RecipeSearchStreamEvent | null {
+    if (event === 'step') {
+      return { type: 'step', step: data as unknown as RecipeSearchStep }
+    }
+    if (event === 'results') {
+      return { type: 'results', result: this.normalizeParamSearchResult(data as unknown as RecipeSearchPayload) }
+    }
+    if (event === 'error') {
+      return {
+        type: 'error',
+        code: String(data.code || 'internal'),
+        status: typeof data.status === 'number' ? data.status : undefined,
+        retryable: data.retryable !== false
+      }
+    }
+    return null
+  }
+
+  private async openSearchStream(body: RecipeSearchParams, signal: AbortSignal): Promise<Response> {
+    const transport = this.resolveTransport()
+    const endpoint = `${this.getRecipeBasePath(transport)}/search/stream`
+    if (transport === 'local-proxy') {
+      return this.fetchResponseWithTimeout(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+        body: JSON.stringify(body),
+        signal
+      }, SEARCH_TIMEOUT, transport)
+    }
+    await this.ensureAuthToken(useAuthStore())
+    // The reader's idle timer is the deadline.
+    return wisefoodRestApi.postStream(endpoint, body, { signal, timeoutMs: 0 })
   }
 
   /**
@@ -1981,6 +2122,7 @@ class RecipeApiService {
 
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+    requestInit.signal?.addEventListener('abort', () => controller.abort(), { once: true })
 
     try {
       const doRequest = async (authToken: string) => {

@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { track } from '~/composables/useTelemetry'
+import { useRecipeSearchStream, type RecipeSearchStreamError } from '~/composables/useRecipeSearchStream'
 import recipeApi from '~/services/recipeApi'
 import type {
   Recipe,
@@ -29,6 +30,20 @@ export function useRecipes() {
   const totalRecipeCount = ref(0)
   const paramSearchTotal = ref(0)
   const paramSearchFacets = ref<RecipeFacetMap>({})
+  /** Set when the stream reported the failure, so the page can word it itself. */
+  const searchError = ref<RecipeSearchStreamError | null>(null)
+  const searchStream = useRecipeSearchStream()
+  // Only the newest search may write its results: an older one answering late
+  // would put them under a question nobody is asking any more.
+  let searchSeq = 0
+
+  const beginSearch = () => {
+    searchStream.cancel()
+    error.value = null
+    searchError.value = null
+    loading.value = false
+    return ++searchSeq
+  }
 
   // ============================================================================
   // Computed Properties
@@ -44,10 +59,13 @@ export function useRecipes() {
   // ============================================================================
 
   /**
-   * Search for recipes using natural language query
+   * Search for recipes using natural language query. The first page is
+   * streamed. Resolves to null when a newer search has replaced this one.
    */
   const searchRecipes = async (params: RecipeSearchParams, useCache = true) => {
-    error.value = null
+    const seq = beginSearch()
+    // Paging keeps the line saying what the question was read as.
+    if (!params.offset) searchStream.reset()
     const normalizedQuestion = String(params.question || '').trim()
     lastSearchQuery.value = normalizedQuestion
 
@@ -83,10 +101,12 @@ export function useRecipes() {
     loading.value = true
 
     try {
-      const { results, facets, total } = await recipeApi.searchRecipes({
-        ...params,
-        question: normalizedQuestion
-      })
+      const request = { ...params, question: normalizedQuestion }
+      const response = import.meta.client && !params.offset
+        ? await searchStream.search(request)
+        : { ...await recipeApi.searchRecipes(request), streamed: false }
+      if (!response || seq !== searchSeq) return null
+      const { results, facets, total, streamed } = response
       recipes.value = results
       totalResults.value = total || results.length
       // The filter panel reads these. Refreshing them on the question path as
@@ -104,7 +124,8 @@ export function useRecipes() {
         query_length: normalizedQuestion.length,
         results: total || results.length,
         zero_result: (total || results.length) === 0,
-        from_cache: false
+        from_cache: false,
+        streaming: streamed
       }, 'recipewrangler')
 
       // Cache the results
@@ -122,12 +143,16 @@ export function useRecipes() {
 
       return results
     } catch (err) {
+      if (seq !== searchSeq) return null
       const apiError = err as ApiError
       error.value = apiError.message || 'Failed to search recipes'
+      searchError.value = (err as RecipeSearchStreamError).retryable === undefined
+        ? null
+        : err as RecipeSearchStreamError
       recipes.value = []
       throw err
     } finally {
-      loading.value = false
+      if (seq === searchSeq) loading.value = false
     }
   }
 
@@ -140,7 +165,8 @@ export function useRecipes() {
   // the per-filter `total` + `facets`, so a cache hit would serve a stale total
   // that breaks the page selector when filters change.
   const searchRecipesByParams = async (params: RecipeParamSearchParams, _useCache = true) => {
-    error.value = null
+    const seq = beginSearch()
+    searchStream.reset()
     lastSearchQuery.value = ''
     void _useCache
 
@@ -150,6 +176,7 @@ export function useRecipes() {
       const pageLimit = params.limit ?? 12
       const offset = params.offset ?? 0
       const response = await recipeApi.searchRecipesByParams(params)
+      if (seq !== searchSeq) return null
       const { results, facets, total } = response
 
       recipes.value = results
@@ -162,6 +189,7 @@ export function useRecipes() {
 
       return response
     } catch (err) {
+      if (seq !== searchSeq) return null
       const apiError = err as ApiError
       error.value = apiError.message || 'Failed to search recipes with filters'
       recipes.value = []
@@ -170,7 +198,7 @@ export function useRecipes() {
       paramSearchFacets.value = {}
       throw err
     } finally {
-      loading.value = false
+      if (seq === searchSeq) loading.value = false
     }
   }
 
@@ -348,6 +376,7 @@ export function useRecipes() {
    */
   const clearError = () => {
     error.value = null
+    searchError.value = null
   }
 
   /**
@@ -397,6 +426,9 @@ export function useRecipes() {
     totalRecipeCount: computed(() => totalRecipeCount.value),
     paramSearchTotal: computed(() => paramSearchTotal.value),
     paramSearchFacets: computed(() => paramSearchFacets.value),
+    searchSteps: computed(() => searchStream.steps.value),
+    searchStreaming: computed(() => searchStream.streaming.value),
+    searchError: computed(() => searchError.value),
 
     // Methods
     searchRecipes,

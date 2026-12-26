@@ -372,13 +372,19 @@
     "previousPage": "Previous page",
     "nextPage": "Next page",
     "search": {
-      "placeholder": "Ask for recipes (e.g., 'pasta recipes', 'quick vegan meals')...",
+      "placeholder": "Ask in your own words…",
       "button": "Search",
       "searching": "Searching...",
       "recentSearches": "Recent searches:",
       "personalized": "Personalized",
       "personalizedHint": "Use the selected member's allergies, diet and preferences to filter and rank results",
-      "personalizedNeedsMember": "Select a household member to personalize results"
+      "personalizedNeedsMember": "Select a household member to personalize results",
+      "hint": "Say what you feel like: a meal, an ingredient, how much time you have, what to leave out.",
+      "examples": {
+        "dinner": "a quick vegetarian dinner for two",
+        "leftovers": "something with leftover chicken under 30 minutes",
+        "breakfast": "high-protein breakfast without eggs"
+      }
     },
     "analyzer": {
       "title": "AI Recipe Analyzer",
@@ -912,7 +918,45 @@
     },
     "clearCompare": "Clear comparison",
     "pageOf": "Page {page} of {total}",
-    "pageN": "Page {page}"
+    "pageN": "Page {page}",
+    "searchSteps": {
+      "lookingFor": "Looking for:",
+      "without": "no {name}",
+      "maxMinutes": "up to {minutes} min",
+      "servings": "serves {count}+ | serves {count}+",
+      "avoidingAllergens": "avoiding {count} allergen | avoiding {count} allergens",
+      "avoidingIngredients": "leaving out {count} ingredient | leaving out {count} ingredients",
+      "understand": {
+        "running": "Understanding what you're looking for…",
+        "done": "Looking for:",
+        "doneAsWritten": "Searching with your words as written"
+      },
+      "needs": {
+        "running": "Checking your allergies and diet…",
+        "done": "Keeping to your allergies and diet: {needs}"
+      },
+      "search": {
+        "running": "Searching about {catalog} recipes…",
+        "runningAny": "Searching the recipes…",
+        "done": "{count} match | {count} matches"
+      },
+      "broaden": {
+        "running": "No exact match, broadening the search…",
+        "done": "{count} match after broadening | {count} matches after broadening"
+      },
+      "found": {
+        "done": "{count} recipe found | {count} recipes found",
+        "none": "No recipes found"
+      },
+      "errors": {
+        "extractor_unavailable": "We couldn't read your question just now. Please try again.",
+        "search_unavailable": "The recipe collection is not reachable just now. Please try again.",
+        "result_window": "That is further than the search can page. Narrow it down and try again.",
+        "timeout": "The search took too long. Please try again.",
+        "connection": "The connection dropped before the results arrived. Please try again.",
+        "internal": "Something went wrong with the search. Please try again."
+      }
+    }
   },
   "library": {
     "backToDashboard": "Back to Dashboard",
