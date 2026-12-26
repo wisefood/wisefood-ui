@@ -112,7 +112,7 @@
         <Transition name="fade-verb" mode="out-in">
           <span :key="currentAction" class="action-verb font-medium text-stone-500 dark:text-stone-400">{{ displayCurrentAction }}</span>
         </Transition>
-        <span class="cooking-text text-2xl sm:text-3xl font-serif italic">{{ t('foodChatHome.cookingAnimation.yourMealPlan') }}</span>
+        <span class="cooking-text font-semibold leading-8 sm:leading-9">{{ t('foodChatHome.cookingAnimation.yourMealPlan') }}</span>
         <span class="dots text-stone-400 dark:text-stone-500">
           <span class="dot">.</span>
           <span class="dot">.</span>

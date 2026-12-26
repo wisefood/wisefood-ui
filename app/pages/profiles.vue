@@ -479,10 +479,6 @@ async function deleteMember() {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 /* Wiggle animation for manage mode */
 @keyframes wiggle {
   0%, 100% { transform: rotate(-1deg); }

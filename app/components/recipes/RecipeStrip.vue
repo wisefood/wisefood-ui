@@ -3,7 +3,7 @@
     <!-- Heading -->
     <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
       <div>
-        <h2 class="text-xl sm:text-2xl font-claude text-zinc-900 dark:text-white flex items-center gap-2">
+        <h2 class="text-xl sm:text-2xl font-serif text-zinc-900 dark:text-white flex items-center gap-2">
           <UIcon v-if="icon" :name="icon" class="w-5 h-5 text-brandg-500 shrink-0" />
           {{ title }}
         </h2>

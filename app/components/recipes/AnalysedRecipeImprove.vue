@@ -21,7 +21,7 @@
       <template #content>
         <div class="p-6 sm:p-7 bg-white dark:bg-zinc-900 max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <div class="mb-5">
-            <h3 class="text-2xl font-claude text-zinc-900 dark:text-white">
+            <h3 class="text-2xl font-serif text-zinc-900 dark:text-white">
               {{ t('recipeWrangler.detail.adaptation.panelTitle') }}
             </h3>
             <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1">

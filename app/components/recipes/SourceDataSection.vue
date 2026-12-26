@@ -4,7 +4,7 @@
     <div>
       <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-claude text-zinc-900 dark:text-white">Recipe Collections</h2>
+          <h2 class="text-2xl sm:text-3xl font-serif text-zinc-900 dark:text-white">Recipe Collections</h2>
           <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             The corpora these recipes come from. Open one to browse everything it contributed.
           </p>
@@ -76,7 +76,7 @@
     <div>
       <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-claude text-zinc-900 dark:text-white">Food Composition Tables</h2>
+          <h2 class="text-2xl sm:text-3xl font-serif text-zinc-900 dark:text-white">Food Composition Tables</h2>
           <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             The reference data behind every nutrition figure and Nutri-Score on this site.
           </p>

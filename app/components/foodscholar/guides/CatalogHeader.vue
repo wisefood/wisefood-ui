@@ -18,7 +18,7 @@
 
           <div class="space-y-2">
             <div v-if="loading" class="h-9 w-2/3 max-w-md animate-pulse rounded-lg bg-gray-200 dark:bg-zinc-700 sm:h-10" />
-            <h1 v-else class="text-3xl font-claude text-gray-900 dark:text-white sm:text-4xl">
+            <h1 v-else class="text-3xl font-serif text-gray-900 dark:text-white sm:text-4xl">
               {{ title }}
             </h1>
             <p v-if="description" class="max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300 sm:text-base">
@@ -103,10 +103,3 @@ const emit = defineEmits<{
 
 const inputClass = 'w-full h-14 rounded-2xl border border-gray-200/80 bg-gradient-to-r from-white via-earth-1/50 to-brandg-50/40 pl-11 pr-16 text-sm text-gray-900 shadow-sm shadow-slate-900/5 placeholder:text-gray-500 focus:border-brand-400/70 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-zinc-700/80 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 dark:text-zinc-100 dark:shadow-black/20 dark:placeholder:text-zinc-400 dark:focus:border-brand-500/70 dark:focus:ring-brand-500/20 sm:text-[0.9375rem]'
 </script>
-
-<style scoped>
-.font-claude {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: normal;
-}
-</style>

@@ -134,7 +134,7 @@
             </h1>
             <p
               v-if="textbook.subtitle"
-              class="mt-3 max-w-3xl font-serif text-xl italic leading-relaxed text-gray-500 dark:text-gray-400 sm:text-2xl"
+              class="mt-3 max-w-3xl text-lg font-light leading-relaxed text-gray-500 dark:text-gray-400 sm:text-xl"
             >
               {{ textbook.subtitle }}
             </p>

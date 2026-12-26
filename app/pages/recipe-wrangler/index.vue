@@ -795,12 +795,30 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-y-3 mb-6 sm:mb-8">
           <div class="flex items-center gap-3">
-            <h2 class="text-2xl sm:text-3xl font-claude text-zinc-900 dark:text-white">
-              <span v-if="!hasSearchAttempted">Search recipes to get started</span>
-              <span v-else-if="loading">Searching...</span>
-              <span v-else-if="error">Error loading recipes</span>
-              <span v-else-if="!hasUserTriggeredSearch">Explore Recipes</span>
-              <span v-else>Recipe Results</span>
+            <!-- The title states keep the display face; the prompt, the
+                 progress line and the error are messages, so Quicksand, a
+                 step smaller to read at the same size. -->
+            <h2 class="text-2xl sm:text-3xl text-zinc-900 dark:text-white">
+              <span
+                v-if="!hasSearchAttempted"
+                class="text-xl sm:text-2xl"
+              >Search recipes to get started</span>
+              <span
+                v-else-if="loading"
+                class="text-xl sm:text-2xl"
+              >Searching...</span>
+              <span
+                v-else-if="error"
+                class="text-xl sm:text-2xl"
+              >Error loading recipes</span>
+              <span
+                v-else-if="!hasUserTriggeredSearch"
+                class="font-serif"
+              >Explore Recipes</span>
+              <span
+                v-else
+                class="font-serif"
+              >Recipe Results</span>
             </h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1067,7 +1085,7 @@
 
       <!-- Categories Section -->
       <section v-if="activeTab === 'search'" class="mb-12 sm:mb-16 bg-gradient-to-br from-brandg-50 to-brandg-100 dark:from-brandg-900/20 dark:to-brandg-800/20 border border-brandg-200 dark:border-brandg-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-12">
-        <h2 class="text-2xl sm:text-3xl font-claude mb-6 sm:mb-8 text-zinc-900 dark:text-white">Browse by Category</h2>
+        <h2 class="text-2xl sm:text-3xl font-serif mb-6 sm:mb-8 text-zinc-900 dark:text-white">Browse by Category</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
           <button
             v-for="category in categories"
@@ -2316,14 +2334,3 @@ onBeforeUnmount(() => {
   }
 })
 </script>
-
-<style scoped>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.font-claude {
-  font-family: 'ClaudeDisplay', 'Cormorant Garamond', Georgia, serif;
-  font-weight: normal;
-}
-</style>

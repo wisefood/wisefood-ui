@@ -91,7 +91,7 @@
                 </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
                 <div class="absolute bottom-0 left-0 right-0 p-3">
-                  <h3 class="text-sm font-serif font-bold text-white drop-shadow-lg line-clamp-2">
+                  <h3 class="text-sm font-semibold text-white drop-shadow-lg line-clamp-2">
                     {{ recipe.title }}
                   </h3>
                 </div>
@@ -180,7 +180,7 @@
 
                       <!-- Title Overlay -->
                       <div class="absolute bottom-0 left-0 right-0 p-4">
-                        <h3 class="text-lg font-serif font-bold text-white drop-shadow-lg line-clamp-2">
+                        <h3 class="text-lg font-semibold text-white drop-shadow-lg line-clamp-2">
                           {{ recipe.title }}
                         </h3>
                       </div>
@@ -539,10 +539,6 @@ watch(
 </script>
 
 <style scoped>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

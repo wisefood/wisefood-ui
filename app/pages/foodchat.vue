@@ -3932,10 +3932,6 @@ watch(() => latestMealPlan.value?.id, (id) => {
 </script>
 
 <style>
-.font-serif {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
 /* ── Layout ── */
 .fc-split-wrap {
   /* Whatever the `app` layout leaves below the header: the shell is one
