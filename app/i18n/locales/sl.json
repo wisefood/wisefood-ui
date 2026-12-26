@@ -372,13 +372,19 @@
     "previousPage": "Prejšnja stran",
     "nextPage": "Naslednja stran",
     "search": {
-      "placeholder": "Vprašaj za recepte (npr. 'testenine', 'hitri veganski obroki')...",
+      "placeholder": "Vprašajte po svoje…",
       "button": "Išči",
       "searching": "Iskanje...",
       "recentSearches": "Nedavna iskanja:",
       "personalized": "Prilagojeno",
       "personalizedHint": "Uporabi alergije, prehrano in preference izbranega člana za filtriranje in razvrščanje rezultatov",
-      "personalizedNeedsMember": "Izberite člana gospodinjstva za prilagojene rezultate"
+      "personalizedNeedsMember": "Izberite člana gospodinjstva za prilagojene rezultate",
+      "hint": "Povejte, kaj bi radi: obrok, sestavino, koliko časa imate, česa ne želite.",
+      "examples": {
+        "dinner": "hitra vegetarijanska večerja za dva",
+        "leftovers": "nekaj z ostanki piščanca v manj kot 30 minutah",
+        "breakfast": "beljakovinski zajtrk brez jajc"
+      }
     },
     "analyzer": {
       "title": "AI analizator receptov",
@@ -912,7 +918,45 @@
     },
     "clearCompare": "Počisti primerjavo",
     "pageOf": "Stran {page} od {total}",
-    "pageN": "Stran {page}"
+    "pageN": "Stran {page}",
+    "searchSteps": {
+      "lookingFor": "Iščete:",
+      "without": "brez: {name}",
+      "maxMinutes": "do {minutes} min",
+      "servings": "za {count}+ osebo | za {count}+ osebi | za {count}+ osebe | za {count}+ oseb",
+      "avoidingAllergens": "brez {count} alergena | brez {count} alergenov | brez {count} alergenov | brez {count} alergenov",
+      "avoidingIngredients": "brez {count} sestavine | brez {count} sestavin | brez {count} sestavin | brez {count} sestavin",
+      "understand": {
+        "running": "Razbiramo, kaj iščete…",
+        "done": "Iščete:",
+        "doneAsWritten": "Iščemo z vašimi besedami, kot so zapisane"
+      },
+      "needs": {
+        "running": "Preverjamo vaše alergije in prehrano…",
+        "done": "Upoštevamo vaše alergije in prehrano: {needs}"
+      },
+      "search": {
+        "running": "Iščemo med približno {catalog} recepti…",
+        "runningAny": "Iščemo med recepti…",
+        "done": "{count} zadetek | {count} zadetka | {count} zadetki | {count} zadetkov"
+      },
+      "broaden": {
+        "running": "Ni natančnega zadetka, širimo iskanje…",
+        "done": "{count} zadetek po razširitvi | {count} zadetka po razširitvi | {count} zadetki po razširitvi | {count} zadetkov po razširitvi"
+      },
+      "found": {
+        "done": "Najden {count} recept | Najdena {count} recepta | Najdeni {count} recepti | Najdenih {count} receptov",
+        "none": "Ni najdenih receptov"
+      },
+      "errors": {
+        "extractor_unavailable": "Vašega vprašanja trenutno nismo mogli razbrati. Poskusite znova.",
+        "search_unavailable": "Zbirka receptov trenutno ni dosegljiva. Poskusite znova.",
+        "result_window": "Tako daleč iskanje ne more listati. Zožite ga in poskusite znova.",
+        "timeout": "Iskanje je trajalo predolgo. Poskusite znova.",
+        "connection": "Povezava se je prekinila, preden so prispeli rezultati. Poskusite znova.",
+        "internal": "Pri iskanju je šlo nekaj narobe. Poskusite znova."
+      }
+    }
   },
   "library": {
     "backToDashboard": "Nazaj na nadzorno ploščo",

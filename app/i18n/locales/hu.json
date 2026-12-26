@@ -372,13 +372,19 @@
     "previousPage": "Előző oldal",
     "nextPage": "Következő oldal",
     "search": {
-      "placeholder": "Kérj recepteket (pl. 'tésztareceptek', 'gyors vegán ételek')...",
+      "placeholder": "Kérdezzen saját szavaival…",
       "button": "Keresés",
       "searching": "Keresés...",
       "recentSearches": "Legutóbbi keresések:",
       "personalized": "Személyre szabott",
       "personalizedHint": "A kiválasztott tag allergiái, étrendje és preferenciái alapján szűri és rangsorolja a találatokat",
-      "personalizedNeedsMember": "Válasszon háztartási tagot a személyre szabott találatokhoz"
+      "personalizedNeedsMember": "Válasszon háztartási tagot a személyre szabott találatokhoz",
+      "hint": "Írja le, mire vágyik: étkezés, hozzávaló, mennyi ideje van, mi maradjon ki.",
+      "examples": {
+        "dinner": "gyors vegetáriánus vacsora két főre",
+        "leftovers": "valami a megmaradt csirkéből, 30 percen belül",
+        "breakfast": "fehérjedús reggeli tojás nélkül"
+      }
     },
     "analyzer": {
       "title": "MI receptelemző",
@@ -912,7 +918,45 @@
     },
     "clearCompare": "Összehasonlítás törlése",
     "pageOf": "{page}. oldal / {total}",
-    "pageN": "{page}. oldal"
+    "pageN": "{page}. oldal",
+    "searchSteps": {
+      "lookingFor": "Keresés:",
+      "without": "{name} nélkül",
+      "maxMinutes": "legfeljebb {minutes} perc",
+      "servings": "{count}+ adag | {count}+ adag",
+      "avoidingAllergens": "{count} allergén kerülése | {count} allergén kerülése",
+      "avoidingIngredients": "{count} hozzávaló kihagyása | {count} hozzávaló kihagyása",
+      "understand": {
+        "running": "Értelmezzük, mit keres…",
+        "done": "Keresés:",
+        "doneAsWritten": "Keresés a beírt szavakkal"
+      },
+      "needs": {
+        "running": "Allergiák és étrend ellenőrzése…",
+        "done": "Allergiái és étrendje szerint: {needs}"
+      },
+      "search": {
+        "running": "Keresés körülbelül {catalog} recept között…",
+        "runningAny": "Keresés a receptek között…",
+        "done": "{count} találat | {count} találat"
+      },
+      "broaden": {
+        "running": "Nincs pontos találat, bővítjük a keresést…",
+        "done": "{count} találat bővítés után | {count} találat bővítés után"
+      },
+      "found": {
+        "done": "{count} recept találat | {count} recept találat",
+        "none": "Nincs találat"
+      },
+      "errors": {
+        "extractor_unavailable": "Most nem tudtuk értelmezni a kérdését. Próbálja újra.",
+        "search_unavailable": "A receptgyűjtemény most nem érhető el. Próbálja újra.",
+        "result_window": "Eddig a keresés nem tud lapozni. Szűkítse, majd próbálja újra.",
+        "timeout": "A keresés túl sokáig tartott. Próbálja újra.",
+        "connection": "A kapcsolat megszakadt, mielőtt az eredmények megérkeztek. Próbálja újra.",
+        "internal": "Hiba történt a keresés közben. Próbálja újra."
+      }
+    }
   },
   "library": {
     "backToDashboard": "Vissza az irányítópultra",

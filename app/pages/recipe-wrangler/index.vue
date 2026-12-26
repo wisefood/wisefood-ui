@@ -59,8 +59,11 @@
             <input
               v-model="searchQuery"
               type="text"
+              enterkeyhint="search"
               :placeholder="t('recipeWrangler.search.placeholder')"
-              class="w-full pl-11 sm:pl-12 pr-12 sm:pr-16 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brandg-500 text-base"
+              :aria-label="t('recipeWrangler.search.placeholder')"
+              aria-describedby="recipe-search-hint"
+              class="w-full pl-11 sm:pl-12 pr-14 sm:pr-16 py-3 sm:py-4 rounded-2xl bg-stone-100 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-500 dark:placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brandg-500 text-base"
               @input="handleSearchInput"
               @focus="handleSearchInput"
               @keydown.enter.prevent="handleSearchEnter"
@@ -70,6 +73,7 @@
             />
             <button
               type="button"
+              :aria-label="t('recipeWrangler.search.button')"
               @click="performSearch"
               :disabled="!searchQuery.trim() || loading"
               class="absolute right-2 top-1/2 -translate-y-1/2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-brandg-500 hover:bg-brandg-600 disabled:bg-zinc-300 dark:disabled:bg-zinc-700 text-white text-sm font-medium transition-colors disabled:cursor-not-allowed"
@@ -102,6 +106,27 @@
                 </button>
               </template>
             </div>
+          </div>
+
+          <p
+            id="recipe-search-hint"
+            class="mt-3 text-sm text-zinc-600 dark:text-zinc-400"
+          >
+            {{ t('recipeWrangler.search.hint') }}
+          </p>
+          <div
+            v-if="!searchQuery"
+            class="mt-3 flex flex-wrap gap-2"
+          >
+            <button
+              v-for="example in EXAMPLE_PROMPTS"
+              :key="example"
+              type="button"
+              class="min-h-11 rounded-2xl bg-brandg-50 px-4 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-brandg-100 dark:bg-brandg-900/20 dark:text-zinc-200 dark:hover:bg-brandg-900/40"
+              @click="searchQuery = t(`recipeWrangler.search.examples.${example}`); performSearch()"
+            >
+              {{ t(`recipeWrangler.search.examples.${example}`) }}
+            </button>
           </div>
 
           <!-- Recent Searches -->
@@ -763,7 +788,11 @@
       </section>
 
       <!-- Recipe Grid -->
-      <section v-if="activeTab === 'search'" class="mb-12 sm:mb-16">
+      <section
+        v-if="activeTab === 'search'"
+        class="mb-12 sm:mb-16"
+        :aria-busy="loading"
+      >
         <div class="flex flex-wrap items-center justify-between gap-y-3 mb-6 sm:mb-8">
           <div class="flex items-center gap-3">
             <h2 class="text-2xl sm:text-3xl font-claude text-zinc-900 dark:text-white">
@@ -823,17 +852,26 @@
           </div>
         </div>
 
+        <RecipesSearchSteps
+          v-show="!showFavoritesView"
+          ref="searchStepsRef"
+          :steps="searchSteps"
+          :running="loading && searchStreaming"
+        />
+
         <!-- Error State -->
         <div
           v-if="hasSearchAttempted && error"
-          class="p-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-center"
+          role="alert"
+          class="p-6 rounded-2xl bg-red-50 dark:bg-red-900/20 text-center"
         >
           <UIcon name="i-lucide-alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-3" />
           <h3 class="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
             {{ t('recipeWrangler.results.error') }}
           </h3>
-          <p class="text-sm text-red-600 dark:text-red-300 mb-4">{{ error }}</p>
+          <p class="text-sm text-red-700 dark:text-red-300 mb-4">{{ errorText }}</p>
           <UButton
+            v-if="searchError?.retryable !== false"
             @click="performSearch"
             color="primary"
             variant="outline"
@@ -842,7 +880,8 @@
           </UButton>
         </div>
 
-        <!-- Loading State -->
+        <!-- Loading State: a streamed search shows its steps above instead -->
+        <template v-else-if="hasSearchAttempted && loading && searchStreaming" />
         <div v-else-if="hasSearchAttempted && loading" class="space-y-8">
           <!-- Cooking Animation - Clean, minimal container -->
           <div class="relative py-12 sm:py-16">
@@ -919,7 +958,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="hasSearchAttempted && showPagination" class="mt-8 sm:mt-12 flex justify-center">
+        <div v-if="hasSearchAttempted && showPagination && !(loading && searchStreaming)" class="mt-8 sm:mt-12 flex justify-center">
           <nav class="flex items-center gap-2" aria-label="Pagination">
             <!-- Previous Button -->
             <button
@@ -1080,7 +1119,7 @@ import type {
   RecipeSearchResult
 } from '~/services/recipeApi'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 definePageMeta({
   middleware: ['auth']
@@ -1097,7 +1136,7 @@ useSeoMeta({
 // ============================================================================
 // Composables & Stores
 // ============================================================================
-const { recipes, loading, error, searchRecipes, searchRecipesByParams, fetchRecipesByCategory, clearError, hasMore, paramSearchTotal, paramSearchFacets } = useRecipes()
+const { recipes, loading, error, searchRecipes, searchRecipesByParams, fetchRecipesByCategory, clearError, hasMore, paramSearchTotal, paramSearchFacets, searchSteps, searchStreaming, searchError } = useRecipes()
 const recipeStore = useRecipeStore()
 const householdStore = useHouseholdStore()
 const { isCompact } = useViewport()
@@ -1106,6 +1145,12 @@ const activeFilters = useActiveRecipeFilters()
 // ============================================================================
 // State
 // ============================================================================
+const EXAMPLE_PROMPTS = ['dinner', 'leftovers', 'breakfast'] as const
+const errorText = computed(() => {
+  if (!searchError.value) return error.value
+  const key = `recipeWrangler.searchSteps.errors.${searchError.value.code}`
+  return te(key) ? t(key) : t('recipeWrangler.searchSteps.errors.internal')
+})
 const searchQuery = ref('')
 const searchBoxRef = ref<HTMLElement | null>(null)
 const autocompleteSuggestions = ref<RecipeAutocompleteSuggestion[]>([])
@@ -1901,7 +1946,9 @@ const performSearch = async (options: { openFirstResult?: boolean } = {}) => {
     }
     lastNlSearch.value = nlParams
 
-    await searchRecipes({ ...nlParams, limit: itemsPerPage, offset: 0 }, false)
+    const found = await searchRecipes({ ...nlParams, limit: itemsPerPage, offset: 0 }, false)
+    // A newer search has taken over.
+    if (!found) return
 
     recipeStore.addSearchQuery(searchQuery.value)
 
@@ -2205,6 +2252,13 @@ watch(() => displayedRecipes.value.length, (nextLength) => {
   }
 })
 
+// On a phone the steps start below the fold, under the search box and filters.
+const searchStepsRef = ref<{ $el: HTMLElement } | null>(null)
+watch(() => loading.value && searchStreaming.value, (running) => {
+  if (!running || !isCompact.value || filtersDrawerOpen.value) return
+  searchStepsRef.value?.$el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}, { flush: 'post' })
+
 // ============================================================================
 // Lifecycle
 // ============================================================================
@@ -2238,6 +2292,8 @@ onMounted(async () => {
       limit: itemsPerPage,
       offset: 0
     })
+    // The person may have searched while the household was loading.
+    if (hasUserTriggeredSearch.value) return
     searchMode.value = 'params'
     lastParamSearch.value = initialParams
     await searchRecipesByParams(initialParams, false)
